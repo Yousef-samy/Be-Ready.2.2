@@ -1,0 +1,2865 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="نظام تسجيل الحضور - Be Ready" />
+    <meta name="author" content="Be Ready Egypt" />
+    <!-- meta name="theme-color" removed for linting -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="#0f172a" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>تسجيل الحضور - Be Ready</title>
+    <script src="notifications.js" defer></script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <script src="language.js" defer></script>
+    <link rel="stylesheet" href="style.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"
+      defer
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"
+      defer
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      /* === Attendance Page Specific Styles === */
+      .page-header {
+        padding: 2.5rem 2rem 1.5rem;
+        animation: depthSlide 0.8s ease;
+        transform-style: preserve-3d;
+        perspective: 1200px;
+      }
+
+      .page-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(
+          135deg,
+          var(--neon-blue) 0%,
+          var(--neon-cyan) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-shadow: 0 0 30px rgba(14, 165, 233, 0.3);
+        transform: translateZ(15px);
+      }
+
+      .page-header p {
+        color: var(--text-muted);
+        font-size: 1rem;
+      }
+
+      /* Date & Info Bar */
+      .info-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        animation: fadeInUp 0.6s ease 0.2s both;
+      }
+
+      .date-display {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.5rem;
+        background: var(--card-bg);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px var(--shadow-color);
+        transform-style: preserve-3d;
+      }
+
+      body.light-mode .date-display {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+
+      .date-display .date-icon {
+        font-size: 1.5rem;
+      }
+
+      .date-display .date-text {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-light);
+      }
+
+      .date-display .date-sub {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      /* Stats Cards */
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+        animation: fadeInUp 0.6s ease 0.3s both;
+      }
+
+      .stat-card {
+        background: var(--card-bg);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 4px 16px var(--shadow-color);
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        position: relative;
+        overflow: hidden;
+        transform-style: preserve-3d;
+      }
+
+      body.light-mode .stat-card {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+      }
+
+      .stat-card.total::before {
+        background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan));
+      }
+
+      .stat-card.present::before {
+        background: linear-gradient(90deg, #22c55e, #16a34a);
+      }
+
+      .stat-card.absent::before {
+        background: linear-gradient(90deg, #ef4444, #dc2626);
+      }
+
+      .stat-card.late::before {
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+      }
+
+      .stat-card.leave::before {
+        background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+      }
+
+      .stat-card:hover {
+        transform: translateY(-6px) rotateX(2deg) scale(1.02);
+        border-color: var(--neon-blue);
+        box-shadow:
+          0 10px 30px var(--shadow-color),
+          0 0 20px rgba(14, 165, 233, 0.1);
+      }
+
+      .stat-number {
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: var(--text-light);
+        margin-bottom: 0.4rem;
+        text-shadow: 0 0 15px rgba(14, 165, 233, 0.3);
+        transform: translateZ(10px);
+      }
+
+      .stat-card.present .stat-number {
+        color: #22c55e;
+      }
+
+      .stat-card.absent .stat-number {
+        color: #ef4444;
+      }
+
+      .stat-card.late .stat-number {
+        color: #f59e0b;
+      }
+
+      .stat-card.leave .stat-number {
+        color: #8b5cf6;
+      }
+
+      .stat-label {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        font-weight: 700;
+      }
+
+      /* Quick Actions */
+      .quick-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+        animation: fadeInUp 0.6s ease 0.35s both;
+      }
+
+      .quick-btn {
+        padding: 0.6rem 1.2rem;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        background: var(--social-bg);
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .quick-btn:hover {
+        border-color: var(--neon-blue);
+        color: var(--neon-blue);
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 4px 15px rgba(14, 165, 233, 0.15);
+      }
+
+      .quick-btn.present-all:hover {
+        border-color: #22c55e;
+        color: #22c55e;
+      }
+
+      .quick-btn.absent-all:hover {
+        border-color: #ef4444;
+        color: #ef4444;
+      }
+
+      .quick-btn.late-all:hover {
+        border-color: #f59e0b;
+        color: #f59e0b;
+      }
+
+      .quick-btn.leave-all:hover {
+        border-color: #8b5cf6;
+        color: #8b5cf6;
+      }
+
+      .attendance-tools {
+        margin-bottom: 1.4rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.6s ease 0.4s both;
+      }
+
+      .attendance-tools-note {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .attendance-tools .btn {
+        min-width: 210px;
+        white-space: nowrap;
+      }
+
+      .btn-save-db {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      }
+
+      /* Pending Employees Modal */
+      .pending-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.72);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2200;
+        padding: 1rem;
+      }
+
+      .pending-modal-overlay.show {
+        display: flex;
+      }
+
+      .pending-modal {
+        width: min(680px, 100%);
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        box-shadow: 0 20px 60px rgba(14, 165, 233, 0.18);
+        padding: 1.25rem;
+        max-height: 85vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      .pending-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .pending-modal-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--text-light);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .pending-close-btn {
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+      }
+
+      .pending-close-btn:hover {
+        border-color: #ef4444;
+        color: #ef4444;
+      }
+
+      .pending-modal-tools {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .pending-search {
+        width: 100%;
+        padding: 0.62rem 0.75rem;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: var(--input-bg);
+        color: var(--text-light);
+        font-size: 0.9rem;
+      }
+
+      .pending-search:focus {
+        outline: none;
+        border-color: var(--neon-blue);
+        box-shadow: 0 0 10px rgba(14, 165, 233, 0.2);
+      }
+
+      .pending-count {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .pending-list {
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        overflow-y: auto;
+        max-height: 44vh;
+        background: rgba(14, 165, 233, 0.03);
+        padding: 0.35rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .pending-item {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.65rem 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--input-bg);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .pending-item:hover {
+        border-color: var(--neon-blue);
+        background: rgba(14, 165, 233, 0.08);
+      }
+
+      .pending-item input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--neon-blue);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .pending-item-name {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-light);
+      }
+
+      .pending-item-dept {
+        margin-inline-start: auto;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .pending-empty {
+        text-align: center;
+        color: var(--text-muted);
+        padding: 1.2rem 0.8rem;
+        font-size: 0.9rem;
+      }
+
+      .pending-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+
+      /* Table */
+      .table-container {
+        background: var(--card-bg);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px var(--shadow-color);
+        animation: depthSlide 0.6s ease 0.45s both;
+        transform-style: preserve-3d;
+      }
+
+      body.light-mode .table-container {
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      }
+
+      .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .attendance-table thead th {
+        background: rgba(14, 165, 233, 0.08);
+        padding: 1rem 0.75rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--neon-blue);
+        text-align: center;
+        border-bottom: 2px solid var(--border-color);
+        white-space: nowrap;
+      }
+
+      .attendance-table tbody tr {
+        transition: background 0.2s ease;
+      }
+
+      .attendance-table tbody tr:hover {
+        background: rgba(14, 165, 233, 0.03);
+      }
+
+      .attendance-table tbody tr:not(:last-child) {
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .attendance-table td {
+        padding: 0.75rem;
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--text-light);
+        vertical-align: middle;
+      }
+
+      .attendance-table td:first-child {
+        font-weight: 700;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        width: 40px;
+      }
+
+      .employee-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        justify-content: flex-start;
+        padding-right: 0.5rem;
+      }
+
+      html[dir="ltr"] .employee-cell {
+        padding-right: 0;
+        padding-left: 0.5rem;
+      }
+
+      .emp-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        color: #fff;
+        flex-shrink: 0;
+        font-weight: 700;
+      }
+
+      .emp-name {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      .employee-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+      }
+
+      .employee-profile-link {
+        font-size: 0.75rem;
+        color: var(--neon-blue);
+        text-decoration: none;
+      }
+
+      .employee-profile-link:hover {
+        text-decoration: underline;
+      }
+
+      .dept-badge {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .dept-badge.it {
+        background: rgba(14, 165, 233, 0.15);
+        color: #0ea5e9;
+      }
+
+      .dept-badge.hr {
+        background: rgba(34, 197, 94, 0.15);
+        color: #22c55e;
+      }
+
+      .dept-badge.finance {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+      }
+
+      .dept-badge.marketing {
+        background: rgba(245, 158, 11, 0.15);
+        color: #f59e0b;
+      }
+
+      .dept-badge.operations {
+        background: rgba(168, 85, 247, 0.15);
+        color: #a855f7;
+      }
+
+      .dept-badge.security {
+        background: rgba(6, 182, 212, 0.15);
+        color: #06b6d4;
+      }
+
+      /* Status Select */
+      .status-select,
+      .car-arrival-select {
+        padding: 0.4rem 0.6rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: var(--input-bg);
+        color: var(--text-light);
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 100px;
+      }
+
+      .status-select:focus,
+      .car-arrival-select:focus {
+        outline: none;
+        border-color: var(--neon-blue);
+        box-shadow: 0 0 10px rgba(14, 165, 233, 0.2);
+      }
+
+      .status-select.present {
+        border-color: #22c55e;
+        color: #22c55e;
+      }
+
+      .status-select.absent {
+        border-color: #ef4444;
+        color: #ef4444;
+      }
+
+      .status-select.late {
+        border-color: #f59e0b;
+        color: #f59e0b;
+      }
+
+      .status-select.leave {
+        border-color: #8b5cf6;
+        color: #8b5cf6;
+      }
+
+      .attendance-table input[type="time"] {
+        padding: 0.35rem 0.5rem;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+        background: var(--input-bg);
+        color: var(--text-light);
+        font-size: 0.85rem;
+        width: 110px;
+        text-align: center;
+      }
+
+      .attendance-table input[type="time"]:focus {
+        outline: none;
+        border-color: var(--neon-blue);
+      }
+
+      .attendance-table input[type="text"].notes-input {
+        padding: 0.35rem 0.5rem;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+        background: var(--input-bg);
+        color: var(--text-light);
+        font-size: 0.8rem;
+        width: 100%;
+        min-width: 120px;
+      }
+
+      .attendance-table input[type="text"].notes-input:focus {
+        outline: none;
+        border-color: var(--neon-blue);
+      }
+
+      .remove-btn {
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .remove-btn:hover {
+        border-color: #ef4444;
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+      }
+
+      /* Bottom Actions */
+      .bottom-actions {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.6s ease 0.5s both;
+      }
+
+      .bottom-actions .btn {
+        min-width: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+
+      .export-hub {
+        position: relative;
+        display: inline-flex;
+      }
+
+      .export-hub-toggle {
+        min-width: 220px;
+        justify-content: space-between !important;
+      }
+
+      .export-hub-menu {
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        inset-inline-end: 0;
+        min-width: 220px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--card-bg);
+        box-shadow: 0 14px 28px rgba(2, 6, 23, 0.3);
+        padding: 0.35rem;
+        display: none;
+        z-index: 30;
+      }
+
+      .export-hub-menu.show {
+        display: grid;
+      }
+
+      .export-hub-menu .btn {
+        min-width: 100%;
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        .page-header {
+          padding: 2rem 1.5rem 1rem;
+        }
+
+        .stats-row {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .page-header {
+          padding: 1.5rem 1rem;
+        }
+
+        .page-header h1 {
+          font-size: 2rem;
+        }
+
+        .info-bar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .stats-row {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .table-container {
+          overflow-x: auto;
+          /*-webkit-overflow-scrolling: touch;*/
+        }
+
+        .attendance-table {
+          min-width: 700px;
+        }
+
+        .bottom-actions {
+          flex-direction: column;
+        }
+
+        .bottom-actions .btn {
+          width: 100%;
+          min-width: auto;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .page-header {
+          padding: 1.25rem 0.75rem;
+        }
+
+        .page-header h1 {
+          font-size: 1.6rem;
+        }
+
+        .stats-row {
+          grid-template-columns: 1fr 1fr;
+          gap: 0.75rem;
+        }
+
+        .stat-card {
+          padding: 1rem;
+        }
+
+        .date-display {
+          padding: 0.6rem 1rem;
+        }
+
+        .date-display .date-text {
+          font-size: 0.9rem;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .page-header h1 {
+          font-size: 1.4rem;
+        }
+
+        .stats-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>
+      <div class="inline-bedee6ac">
+        يجب تفعيل JavaScript لاستخدام هذا الموقع | JavaScript must be enabled to
+        use this site
+      </div>
+    </noscript>
+    <!-- Header -->
+    <header>
+      <div class="header-content">
+        <a href="index.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="التنقل الرئيسي">
+          <a href="index.html" data-i18n="navHome"
+            ><i class="fa-solid fa-house"></i> الرئيسية</a
+          >
+          <a href="features.html" data-i18n="navFeatures"
+            ><i class="fa-solid fa-star"></i> المميزات</a
+          >
+          <a href="dashboard.html" data-i18n="navDashboard"
+            ><i class="fa-solid fa-gauge-high"></i> لوحة التحكم</a
+          >
+          <a href="accounts.html" data-i18n="navAccounts"
+            ><i class="fa-solid fa-user-gear"></i> الحسابات</a
+          >
+          <a href="employees.html" data-i18n="navEmployees"
+            ><i class="fa-solid fa-users"></i> الموظفون</a
+          >
+          <a
+            href="attendance.html"
+            class="active"
+            aria-current="page"
+            data-i18n="navAttendance"
+            ><i class="fa-solid fa-clipboard-check"></i> الحضور</a
+          >
+          <a href="login.html" data-i18n="navLogin"
+            ><i class="fa-solid fa-right-to-bracket"></i> الدخول</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="تغيير مكان القائمة"
+            title="تغيير مكان القائمة"
+          >
+            <i class="fa-solid fa-border-top"></i>
+          </button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="تبديل المظهر"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <section class="page-header">
+          <h1 data-i18n="attTitle">
+            <i class="fa-solid fa-clipboard-check"></i> تسجيل الحضور والغياب
+          </h1>
+          <p data-i18n="attSubtitle">
+            سجل حضور وغياب الموظفين يومياً واحفظ التقارير
+          </p>
+        </section>
+
+        <!-- Date & Info -->
+        <div class="info-bar">
+          <div class="date-display">
+            <span class="date-icon"
+              ><i class="fa-solid fa-calendar-days"></i
+            ></span>
+            <div>
+              <div class="date-text" id="current-date"></div>
+              <div class="date-sub" id="current-day"></div>
+            </div>
+          </div>
+          <div class="date-display">
+            <span class="date-icon"><i class="fa-solid fa-clock"></i></span>
+            <div>
+              <div class="date-text" id="current-time"></div>
+              <div class="date-sub" data-i18n="attLocalTime">
+                التوقيت المحلي
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card total">
+            <div class="stat-number" id="stat-total">0</div>
+            <div class="stat-label" data-i18n="attStatTotal">
+              إجمالي الموظفين
+            </div>
+          </div>
+          <div class="stat-card present">
+            <div class="stat-number" id="stat-present">0</div>
+            <div class="stat-label" data-i18n="attStatPresent">حاضر</div>
+          </div>
+          <div class="stat-card absent">
+            <div class="stat-number" id="stat-absent">0</div>
+            <div class="stat-label" data-i18n="attStatAbsent">غائب</div>
+          </div>
+          <div class="stat-card late">
+            <div class="stat-number" id="stat-late">0</div>
+            <div class="stat-label" data-i18n="attStatLate">متأخر</div>
+          </div>
+          <div class="stat-card leave">
+            <div class="stat-number" id="stat-leave">0</div>
+            <div class="stat-label" data-i18n="attStatLeave">إجازة</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <button
+            class="quick-btn present-all"
+            onclick="setAllStatus('present')"
+            data-i18n="attAllPresent"
+          >
+            <i class="fa-solid fa-right-to-bracket"></i> تحضير الكل
+          </button>
+          <button
+            class="quick-btn absent-all"
+            onclick="setAllStatus('absent')"
+            data-i18n="attAllAbsent"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i> غياب الكل
+          </button>
+          <button
+            class="quick-btn late-all"
+            onclick="setAllStatus('late')"
+            data-i18n="attAllLate"
+          >
+            <i class="fa-solid fa-mug-hot"></i> تأخير الكل
+          </button>
+          <button
+            class="quick-btn leave-all"
+            onclick="setAllStatus('leave')"
+            data-i18n="attAllLeave"
+          >
+            <i class="fa-solid fa-clock"></i> إجازة الكل
+          </button>
+          <button class="quick-btn" onclick="resetAll()" data-i18n="attReset">
+            <i class="fa-solid fa-rotate-left"></i> إعادة تعيين
+          </button>
+        </div>
+
+        <div class="attendance-tools">
+          <div class="attendance-tools-note" id="attendance-tools-note">
+            اختر من الموظفين غير المحضّرين وحدد من تريد تحضيره الآن.
+          </div>
+          <button
+            class="btn btn-primary"
+            onclick="openPendingEmployeesModal()"
+            id="open-pending-btn"
+          >
+            <span><i class="fa-solid fa-users-viewfinder"></i></span>
+            <span>عرض الموظفين غير المحضّرين</span>
+          </button>
+          <button
+            class="btn btn-secondary"
+            onclick="clearAttendanceFilter()"
+            id="clear-employee-filter-btn"
+            hidden
+          >
+            <span><i class="fa-solid fa-filter-circle-xmark"></i></span>
+            <span>عرض الكل</span>
+          </button>
+        </div>
+
+        <div
+          class="pending-modal-overlay"
+          id="pending-modal-overlay"
+          onclick="closePendingEmployeesModal(event)"
+        >
+          <div
+            class="pending-modal"
+            role="dialog"
+            aria-modal="true"
+            onclick="event.stopPropagation()"
+          >
+            <div class="pending-modal-head">
+              <div class="pending-modal-title" id="pending-modal-title">
+                <i class="fa-solid fa-user-check"></i>
+                <span>اختيار موظفين لم يتم تحضيرهم</span>
+              </div>
+              <button
+                class="pending-close-btn"
+                onclick="closePendingEmployeesModal()"
+                aria-label="إغلاق"
+              >
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div class="pending-modal-tools">
+              <button
+                type="button"
+                class="quick-btn"
+                onclick="toggleSelectAllPending()"
+                id="pending-select-toggle"
+              >
+                <i class="fa-solid fa-check-double"></i>
+                <span>تحديد الكل</span>
+              </button>
+              <div class="pending-count" id="pending-count"></div>
+              <input
+                type="text"
+                class="pending-search"
+                id="pending-search"
+                placeholder="ابحث باسم الموظف أو القسم..."
+                oninput="filterPendingList(this.value)"
+                title="pending-search"
+              />
+            </div>
+
+            <div class="pending-list" id="pending-list"></div>
+
+            <div class="pending-modal-actions">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                onclick="closePendingEmployeesModal()"
+                id="pending-cancel-btn"
+              >
+                إلغاء
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                onclick="markSelectedAsPresent()"
+                id="pending-confirm-btn"
+              >
+                <i class="fa-solid fa-check"></i>
+                <span>تحضير المحدد</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+          <table class="attendance-table" id="attendance-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="attThName">الموظف</th>
+                <th data-i18n="attThDept">القسم</th>
+                <th data-i18n="attThStatus">الحالة</th>
+                <th data-i18n="attThCheckIn">الحضور</th>
+                <th data-i18n="attThCheckOut">الانصراف</th>
+                <th data-i18n="attThByCar">وصل بسيارة</th>
+                <th data-i18n="attThNotes">ملاحظات</th>
+                <th data-i18n="attThAction">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Bottom Actions -->
+        <div class="bottom-actions">
+          <button class="btn btn-primary btn-save-db" onclick="saveToDB()">
+            <span><i class="fa-solid fa-cloud-arrow-up"></i></span>
+            <span data-i18n="attSaveDB">حفظ في النظام</span>
+          </button>
+          <div class="export-hub">
+            <button
+              class="btn btn-secondary export-hub-toggle"
+              onclick="toggleAttendanceExportMenu(event)"
+              id="attendance-export-btn"
+            >
+              <span><i class="fa-solid fa-file-export"></i> تصدير التقرير</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="export-hub-menu" id="attendance-export-menu">
+              <button
+                class="btn btn-primary"
+                onclick="
+                  saveToExcel();
+                  closeAttendanceExportMenu();
+                "
+              >
+                <span><i class="fa-solid fa-file-excel"></i></span>
+                <span data-i18n="attSaveExcel">حفظ كملف Excel</span>
+              </button>
+              <button
+                class="btn btn-secondary"
+                onclick="
+                  exportToCsv();
+                  closeAttendanceExportMenu();
+                "
+              >
+                <span><i class="fa-solid fa-file-csv"></i></span>
+                <span data-i18n="attExportCsv">تصدير CSV</span>
+              </button>
+              <button
+                class="btn btn-secondary"
+                onclick="
+                  exportToPdf();
+                  closeAttendanceExportMenu();
+                "
+              >
+                <span><i class="fa-solid fa-file-pdf"></i></span>
+                <span data-i18n="attExportPdf">تصدير PDF</span>
+              </button>
+              <button
+                class="btn btn-secondary"
+                onclick="
+                  window.print();
+                  closeAttendanceExportMenu();
+                "
+              >
+                <span><i class="fa-solid fa-print"></i></span>
+                <span data-i18n="attPrint">طباعة التقرير</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            data-i18n="footerPrivacy"
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            data-i18n="footerTerms"
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            data-i18n="footerContact"
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="api.js"></script>
+    <script src="theme.js"></script>
+    <script>
+      // Toast/confirm helpers to replace blocking alerts
+      function toast(type, message) {
+        if (
+          typeof window.Toast !== "undefined" &&
+          typeof window.Toast[type] === "function"
+        ) {
+          window.Toast[type](message, 3200);
+        } else if (
+          typeof Toast !== "undefined" &&
+          typeof Toast[type] === "function"
+        ) {
+          Toast[type](message, 3200);
+        } else {
+          // Silent fallback keeps runtime clean when toast system is unavailable.
+        }
+      }
+
+      function confirmAction(message, onConfirm, onCancel) {
+        if (
+          typeof Toast !== "undefined" &&
+          typeof Toast.confirm === "function"
+        ) {
+          Toast.confirm(message, onConfirm, onCancel);
+        } else if (confirm(message)) {
+          onConfirm?.();
+        } else {
+          onCancel?.();
+        }
+      }
+
+      function closeAttendanceExportMenu() {
+        document
+          .getElementById("attendance-export-menu")
+          ?.classList.remove("show");
+      }
+
+      function toggleAttendanceExportMenu(event) {
+        event?.stopPropagation();
+        const menu = document.getElementById("attendance-export-menu");
+        if (!menu) return;
+        menu.classList.toggle("show");
+      }
+
+      /* ===== Data ===== */
+      const deptMap = {
+        it: { ar: "تكنولوجيا المعلومات", en: "IT", class: "it" },
+        hr: { ar: "الموارد البشرية", en: "HR", class: "hr" },
+        finance: { ar: "المالية", en: "Finance", class: "finance" },
+        marketing: { ar: "التسويق", en: "Marketing", class: "marketing" },
+        operations: { ar: "العمليات", en: "Operations", class: "operations" },
+        security: { ar: "الأمن", en: "Security", class: "security" },
+      };
+
+      let employees = [];
+      let vehiclesRegistry = [];
+      let attendanceState = [];
+      let loadError = null;
+      let selectedAttendanceEmployeeId = null;
+      let isSavingAttendance = false;
+      window.loadError = null;
+
+      const DEFAULT_CHECK_IN_TIME = "08:00";
+      const DEFAULT_CHECK_OUT_TIME = "16:00";
+
+      function parseEmployeeFilterFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const raw = params.get("employeeId");
+        if (!raw) return null;
+        const value = String(raw).trim();
+        return value || null;
+      }
+
+      function clearAttendanceFilter() {
+        window.location.href = "attendance.html";
+      }
+
+      function normalizeVehiclesList(payload) {
+        const source = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.vehicles)
+            ? payload.vehicles
+            : Array.isArray(payload?.data)
+              ? payload.data
+              : [];
+
+        return source
+          .map((row, idx) => {
+            const plateNumber = String(row?.plateNumber || row?.plate || "")
+              .trim()
+              .toUpperCase();
+            if (!plateNumber) return null;
+
+            return {
+              id: String(row?.id || row?._id || `veh-${idx}`).trim(),
+              plateNumber,
+              model: String(row?.model || "").trim(),
+              ownerId: String(row?.ownerId || "").trim(),
+              ownerName: String(row?.ownerName || "")
+                .trim()
+                .toLowerCase(),
+            };
+          })
+          .filter(Boolean);
+      }
+
+      async function loadVehiclesFromDB() {
+        try {
+          const payload = await API.vehicles.getAll({});
+          vehiclesRegistry = normalizeVehiclesList(payload);
+        } catch {
+          vehiclesRegistry = [];
+        }
+      }
+
+      function getEmployeeVehicles(employee) {
+        const employeeId = String(employee?.id || "").trim();
+        const employeeName = String(employee?.name || "")
+          .trim()
+          .toLowerCase();
+
+        const byId = vehiclesRegistry.filter(
+          (vehicle) => vehicle.ownerId && vehicle.ownerId === employeeId,
+        );
+
+        if (byId.length) return byId;
+
+        return vehiclesRegistry.filter(
+          (vehicle) => vehicle.ownerName && vehicle.ownerName === employeeName,
+        );
+      }
+
+      async function loadEmployeesFromDB() {
+        try {
+          const data = await API.employees.getAll();
+          const fetchedEmployees = Array.isArray(data)
+            ? data
+            : data.employees || data.data || [];
+
+          employees = fetchedEmployees.map((emp) => ({
+            id: emp._id || emp.id,
+            name: emp.name || emp.username || emp.fullName || "بدون اسم",
+            dept: (emp.deptEn || emp.dept || "it").toLowerCase(),
+          }));
+
+          attendanceState = employees.map(() => ({
+            status: "",
+            checkIn: DEFAULT_CHECK_IN_TIME,
+            checkOut: DEFAULT_CHECK_OUT_TIME,
+            arrivedByCar: false,
+            arrivalVehiclePlate: "",
+            notes: "",
+            savedToday: false,
+            checkInLocked: false,
+            checkOutLocked: false,
+          }));
+          loadError = null;
+          window.loadError = null;
+        } catch (error) {
+          loadError = error.message || "Unknown Error";
+          window.loadError = loadError;
+        }
+      }
+
+      function todayAttendanceDateKey() {
+        return new Date().toISOString().split("T")[0];
+      }
+
+      function normalizeAttendanceStatusValue(status) {
+        const normalized = String(status || "")
+          .trim()
+          .toLowerCase();
+
+        if (["present", "active", "open"].includes(normalized)) {
+          return "present";
+        }
+        if (["absent", "blocked", "closed"].includes(normalized)) {
+          return "absent";
+        }
+        if (normalized === "late") return "late";
+        if (normalized === "leave") return "leave";
+        return "";
+      }
+
+      function getAttendanceEmployeeKey(id, name, fallback = "") {
+        const normalizedId = String(id || "").trim();
+        if (normalizedId) return `id:${normalizedId}`;
+
+        const normalizedName = String(name || "")
+          .trim()
+          .toLowerCase();
+        if (normalizedName) return `name:${normalizedName}`;
+
+        return `fallback:${String(fallback || "").trim()}`;
+      }
+
+      function resolveAttendanceRows(payload) {
+        if (Array.isArray(payload)) return payload;
+        if (Array.isArray(payload?.records)) return payload.records;
+        if (Array.isArray(payload?.attendance)) return payload.attendance;
+        if (Array.isArray(payload?.data)) return payload.data;
+        if (Array.isArray(payload?.data?.records)) return payload.data.records;
+        if (Array.isArray(payload?.data?.attendance)) {
+          return payload.data.attendance;
+        }
+        return [];
+      }
+
+      function applySavedTodayAttendance(payload) {
+        if (!attendanceState.length || !employees.length) return;
+
+        const rows = resolveAttendanceRows(payload);
+        if (!rows.length) return;
+
+        const employeeIndexByKey = new Map();
+        employees.forEach((employee, idx) => {
+          employeeIndexByKey.set(
+            getAttendanceEmployeeKey(employee.id, employee.name, idx),
+            idx,
+          );
+        });
+
+        rows.forEach((row, rowIdx) => {
+          const rowId =
+            row?.employeeId || row?.id || row?.employee?._id || row?.employee?.id;
+          const rowName = row?.name || row?.employeeName || row?.employee?.name;
+          const key = getAttendanceEmployeeKey(rowId, rowName, rowIdx);
+          const idx = employeeIndexByKey.get(key);
+
+          if (typeof idx !== "number" || !attendanceState[idx]) return;
+
+          const state = attendanceState[idx];
+          const normalizedStatus = normalizeAttendanceStatusValue(row?.status);
+
+          state.status = normalizedStatus || state.status;
+
+          const checkInValue = String(
+            row?.checkIn || row?.timeIn || row?.check_in || row?.clockIn || "",
+          ).trim();
+          const checkOutValue = String(
+            row?.checkOut || row?.timeOut || row?.check_out || row?.clockOut || "",
+          ).trim();
+
+          state.checkIn = checkInValue || state.checkIn || DEFAULT_CHECK_IN_TIME;
+          state.checkOut =
+            checkOutValue || state.checkOut || DEFAULT_CHECK_OUT_TIME;
+
+          const savedPlate = String(
+            row?.arrivalVehiclePlate || row?.vehiclePlate || "",
+          )
+            .trim()
+            .toUpperCase();
+
+          state.arrivalVehiclePlate = savedPlate;
+          state.arrivedByCar = Boolean(savedPlate || row?.arrivedByCar);
+          state.notes = String(row?.notes || state.notes || "");
+
+          // Row is already recorded for today; keep it immutable for daily single-entry policy.
+          state.savedToday = true;
+          state.checkInLocked = true;
+          state.checkOutLocked = true;
+        });
+      }
+
+      async function loadTodayAttendanceFromDB() {
+        try {
+          const payload = await API.attendance.getByDate(todayAttendanceDateKey());
+          applySavedTodayAttendance(payload);
+        } catch {
+          // Keep page usable even if daily attendance fetch fails.
+        }
+      }
+
+      function isAttendanceLocked(entry) {
+        return Boolean(entry?.savedToday || entry?.checkInLocked || entry?.checkOutLocked);
+      }
+
+      /* ===== Date & Time ===== */
+      function updateDateTime() {
+        const now = new Date();
+        const lang = getCurrentLanguage();
+        const loc = lang === "en" ? "en-US" : "ar-SA";
+        document.getElementById("current-date").textContent =
+          now.toLocaleDateString(loc, {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          });
+        document.getElementById("current-day").textContent =
+          now.toLocaleDateString(loc, { weekday: "long" });
+        document.getElementById("current-time").textContent =
+          now.toLocaleTimeString(loc, {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          });
+      }
+
+      /* ===== Render Table ===== */
+      function renderTable() {
+        const tbody = document.getElementById("attendance-body");
+        const lang = getCurrentLanguage();
+        tbody.innerHTML = "";
+
+        if (window.loadError || employees.length === 0) {
+          const defaultMsg =
+            lang === "en"
+              ? "No employees found. Please add employees first."
+              : "لا يوجد موظفين. يرجى إضافة الموظفين أولاً.";
+          const errMsg = window.loadError
+            ? lang === "en"
+              ? "Fetch failed: " + window.loadError
+              : "فشل جلب البيانات: " + window.loadError
+            : defaultMsg;
+
+          tbody.innerHTML = `<tr>
+            <td colspan="9" style="text-align: center; padding: 2rem; color: var(--danger, #ef4444);">
+              <i class="fa-solid fa-triangle-exclamation"></i> <span>${errMsg}</span>
+            </td>
+          </tr>`;
+          document.getElementById("stat-total").textContent = 0;
+          updateStats();
+          return;
+        }
+
+        const visibleIndexes = selectedAttendanceEmployeeId
+          ? employees
+              .map((emp, idx) =>
+                String(emp.id || "") === String(selectedAttendanceEmployeeId)
+                  ? idx
+                  : -1,
+              )
+              .filter((idx) => idx >= 0)
+          : employees.map((_, idx) => idx);
+
+        if (selectedAttendanceEmployeeId && visibleIndexes.length === 0) {
+          const msg =
+            lang === "en"
+              ? "Employee not found. You can view all attendance records."
+              : "لم يتم العثور على الموظف. يمكنك عرض كل السجلات.";
+          tbody.innerHTML = `<tr>
+            <td colspan="9" style="text-align: center; padding: 2rem; color: var(--warning, #f59e0b);">
+              <i class="fa-solid fa-circle-info"></i> <span>${msg}</span>
+            </td>
+          </tr>`;
+          document.getElementById("clear-employee-filter-btn").hidden = false;
+          updateStats();
+          return;
+        }
+
+        document.getElementById("clear-employee-filter-btn").hidden =
+          !selectedAttendanceEmployeeId;
+
+        visibleIndexes.forEach((i, rowIndex) => {
+          const emp = employees[i];
+          const dept = deptMap[emp.dept];
+          const rowState = attendanceState[i] || {
+            status: "",
+            checkIn: DEFAULT_CHECK_IN_TIME,
+            checkOut: DEFAULT_CHECK_OUT_TIME,
+            arrivedByCar: false,
+            arrivalVehiclePlate: "",
+            notes: "",
+            savedToday: false,
+            checkInLocked: false,
+            checkOutLocked: false,
+          };
+
+          const attendanceLocked = isAttendanceLocked(rowState);
+          const lockHint =
+            lang === "en"
+              ? "Attendance is already recorded for this employee today."
+              : "تم تسجيل الحضور والانصراف لهذا الموظف اليوم بالفعل.";
+          const statusLockAttr = attendanceLocked
+            ? `disabled title="${escapeHtml(lockHint)}"`
+            : "";
+          const checkInLockAttr = rowState.checkInLocked
+            ? `disabled title="${escapeHtml(lockHint)}"`
+            : "";
+          const checkOutLockAttr = rowState.checkOutLocked
+            ? `disabled title="${escapeHtml(lockHint)}"`
+            : "";
+
+          const employeeVehicles = getEmployeeVehicles(emp);
+          const isPresentOnSite =
+            rowState.status === "present" || rowState.status === "late";
+
+          const currentPlate = String(rowState.arrivalVehiclePlate || "")
+            .trim()
+            .toUpperCase();
+
+          if (
+            currentPlate &&
+            !employeeVehicles.some(
+              (vehicle) => vehicle.plateNumber === currentPlate,
+            )
+          ) {
+            rowState.arrivalVehiclePlate = "";
+            rowState.arrivedByCar = false;
+          }
+
+          const noVehicleLabel = employeeVehicles.length
+            ? lang === "en"
+              ? "No vehicle"
+              : "بدون سيارة"
+            : lang === "en"
+              ? "No registered vehicle"
+              : "لا توجد مركبات مسجلة";
+
+          const vehicleOptions = [
+            `<option value="" ${
+              !rowState.arrivalVehiclePlate ? "selected" : ""
+            }>${noVehicleLabel}</option>`,
+            ...employeeVehicles.map((vehicle) => {
+              const selected =
+                String(rowState.arrivalVehiclePlate || "") ===
+                vehicle.plateNumber
+                  ? "selected"
+                  : "";
+              const label = vehicle.model
+                ? `${vehicle.plateNumber} - ${vehicle.model}`
+                : vehicle.plateNumber;
+              return `<option value="${escapeHtml(vehicle.plateNumber)}" ${selected}>${escapeHtml(label)}</option>`;
+            }),
+          ].join("");
+
+          const initials = emp.name
+            .split(" ")
+            .map((n) => n[0])
+            .join("")
+            .substring(0, 2);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+                    <td>${rowIndex + 1}</td>
+                    <td>
+                        <div class="employee-cell">
+                            <div class="emp-avatar">${initials}</div>
+                            <div class="employee-meta">
+                              <span class="emp-name">${emp.name}</span>
+                              <a class="employee-profile-link" href="employee-profile.html?id=${encodeURIComponent(emp.id || "")}">${lang === "en" ? "View profile" : "ملف الموظف"}</a>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="dept-badge ${dept.class}">${lang === "en" ? dept.en : dept.ar}</span></td>
+                    <td>
+                        <select class="status-select" data-row="${i}" onchange="onStatusChange(this)" ${statusLockAttr}>
+                            <option value="">${lang === "en" ? "-- Select --" : "-- اختر --"}</option>
+                        <option value="present" ${rowState.status === "present" ? "selected" : ""}>${lang === "en" ? "Present" : "حاضر"}</option>
+                        <option value="absent" ${rowState.status === "absent" ? "selected" : ""}>${lang === "en" ? "Absent" : "غائب"}</option>
+                        <option value="late" ${rowState.status === "late" ? "selected" : ""}>${lang === "en" ? "Late" : "متأخر"}</option>
+                        <option value="leave" ${rowState.status === "leave" ? "selected" : ""}>${lang === "en" ? "Leave" : "إجازة"}</option>
+                        </select>
+                    </td>
+                    <td><input type="time" class="check-in" value="${rowState.checkIn}" onchange="updateAttendanceField(${i}, 'checkIn', this.value)" ${checkInLockAttr}></td>
+                    <td><input type="time" class="check-out" value="${rowState.checkOut}" onchange="updateAttendanceField(${i}, 'checkOut', this.value)" ${checkOutLockAttr}></td>
+                    <td>
+                      <select class="car-arrival-select" onchange="onCarArrivalChange(${i}, this.value)" ${isPresentOnSite && !attendanceLocked ? "" : "disabled"}>
+                        ${vehicleOptions}
+                      </select>
+                    </td>
+                    <td><input type="text" class="notes-input" value="${escapeHtml(rowState.notes)}" oninput="updateAttendanceField(${i}, 'notes', this.value)" placeholder="${lang === "en" ? "Notes..." : "ملاحظات..."}"></td>
+                    <td><button class="remove-btn" onclick="removeEmployee(${i})" title="${lang === "en" ? "Remove" : "حذف"}"><i class="fa-solid fa-xmark"></i></button></td>
+                `;
+          tbody.appendChild(tr);
+          const select = tr.querySelector(".status-select");
+          select.className =
+            "status-select" + (rowState.status ? " " + rowState.status : "");
+        });
+        updateStats();
+      }
+
+      /* ===== Status Change ===== */
+      function onStatusChange(sel) {
+        const idx = Number(sel.dataset.row);
+        if (!Number.isNaN(idx) && attendanceState[idx]) {
+          if (isAttendanceLocked(attendanceState[idx])) {
+            sel.value = attendanceState[idx].status || "";
+            sel.className = "status-select" + (sel.value ? " " + sel.value : "");
+            const lang = getCurrentLanguage();
+            toast(
+              "warning",
+              lang === "en"
+                ? "Attendance is already saved for this employee today."
+                : "تم حفظ حضور هذا الموظف اليوم بالفعل.",
+            );
+            return;
+          }
+
+          attendanceState[idx].status = sel.value;
+
+          if (!["present", "late"].includes(sel.value)) {
+            attendanceState[idx].arrivedByCar = false;
+            attendanceState[idx].arrivalVehiclePlate = "";
+          } else if (!attendanceState[idx].arrivalVehiclePlate) {
+            autoSelectEmployeeVehicle(idx);
+          }
+        }
+        sel.className = "status-select" + (sel.value ? " " + sel.value : "");
+        updateStats();
+        renderTable();
+      }
+
+      function updateAttendanceField(index, field, value) {
+        if (!attendanceState[index]) return;
+
+        if (
+          (field === "checkIn" && attendanceState[index].checkInLocked) ||
+          (field === "checkOut" && attendanceState[index].checkOutLocked)
+        ) {
+          return;
+        }
+
+        attendanceState[index][field] = value;
+      }
+
+      function onCarArrivalChange(index, value) {
+        if (!attendanceState[index]) return;
+        if (isAttendanceLocked(attendanceState[index])) return;
+        const plate = String(value || "")
+          .trim()
+          .toUpperCase();
+        attendanceState[index].arrivalVehiclePlate = plate;
+        attendanceState[index].arrivedByCar = Boolean(plate);
+      }
+
+      function autoSelectEmployeeVehicle(index) {
+        const employee = employees[index];
+        if (!employee || !attendanceState[index]) return;
+
+        const options = getEmployeeVehicles(employee);
+        if (options.length === 1) {
+          attendanceState[index].arrivalVehiclePlate = options[0].plateNumber;
+          attendanceState[index].arrivedByCar = true;
+        }
+      }
+
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /* ===== Stats ===== */
+      function updateStats() {
+        let p = 0,
+          a = 0,
+          l = 0,
+          lv = 0;
+        document.querySelectorAll(".status-select").forEach((s) => {
+          if (s.value === "present") p++;
+          else if (s.value === "absent") a++;
+          else if (s.value === "late") l++;
+          else if (s.value === "leave") lv++;
+        });
+        const visibleRows = document.querySelectorAll(
+          "#attendance-body .status-select",
+        ).length;
+        document.getElementById("stat-total").textContent =
+          selectedAttendanceEmployeeId ? visibleRows : employees.length;
+        document.getElementById("stat-present").textContent = p;
+        document.getElementById("stat-absent").textContent = a;
+        document.getElementById("stat-late").textContent = l;
+        document.getElementById("stat-leave").textContent = lv;
+      }
+
+      /* ===== Remove ===== */
+
+      async function removeEmployee(i) {
+        const lang = getCurrentLanguage();
+        const emp = employees[i];
+
+        confirmAction(
+          lang === "en" ? "Remove " + emp.name + "?" : "حذف " + emp.name + "؟",
+          async () => {
+            if (emp.id) {
+              try {
+                // Delete from DB completely
+                await API.employees.delete(emp.id);
+              } catch (error) {
+                toast(
+                  "error",
+                  lang === "en"
+                    ? "Failed to delete from server"
+                    : "فشل الحذف من الخادم",
+                );
+                return;
+              }
+            }
+
+            employees.splice(i, 1);
+            attendanceState.splice(i, 1);
+            renderTable();
+            toast(
+              "success",
+              lang === "en" ? "Employee removed" : "تم حذف الموظف",
+            );
+          },
+        );
+      }
+
+      /* ===== Quick Actions ===== */
+      function setAllStatus(status) {
+        attendanceState.forEach((entry, idx) => {
+          if (isAttendanceLocked(entry)) return;
+
+          entry.status = status;
+          if (["present", "late"].includes(status)) {
+            if (!entry.checkIn) entry.checkIn = DEFAULT_CHECK_IN_TIME;
+            if (!entry.checkOut) entry.checkOut = DEFAULT_CHECK_OUT_TIME;
+            if (!entry.arrivalVehiclePlate) {
+              autoSelectEmployeeVehicle(idx);
+            }
+          } else {
+            entry.arrivedByCar = false;
+            entry.arrivalVehiclePlate = "";
+          }
+        });
+        renderTable();
+      }
+
+      function resetAll() {
+        attendanceState.forEach((entry) => {
+          if (isAttendanceLocked(entry)) return;
+
+          entry.status = "";
+          entry.checkIn = DEFAULT_CHECK_IN_TIME;
+          entry.checkOut = DEFAULT_CHECK_OUT_TIME;
+          entry.arrivedByCar = false;
+          entry.arrivalVehiclePlate = "";
+          entry.notes = "";
+        });
+        renderTable();
+      }
+
+      function getPendingEmployeeIndexes() {
+        const pending = [];
+        attendanceState.forEach((entry, idx) => {
+          if (isAttendanceLocked(entry)) return;
+          if (entry.status !== "present") pending.push(idx);
+        });
+        return pending;
+      }
+
+      function setPendingUiLanguage(lang) {
+        const note = document.getElementById("attendance-tools-note");
+        const openBtn = document.getElementById("open-pending-btn");
+        const clearBtn = document.getElementById("clear-employee-filter-btn");
+        const searchInput = document.getElementById("pending-search");
+
+        const baseNote =
+          lang === "en"
+            ? "Pick from employees not checked-in and mark only the selected ones."
+            : "اختر من الموظفين غير المحضّرين وحدد من تريد تحضيره الآن.";
+        const filterNote = selectedAttendanceEmployeeId
+          ? lang === "en"
+            ? "Filtered to one employee record."
+            : "يتم الآن عرض سجل موظف واحد فقط."
+          : "";
+
+        note.textContent = filterNote ? `${baseNote} ${filterNote}` : baseNote;
+
+        openBtn.innerHTML =
+          lang === "en"
+            ? '<span><i class="fa-solid fa-users-viewfinder"></i></span><span>View Not Checked-in Employees</span>'
+            : '<span><i class="fa-solid fa-users-viewfinder"></i></span><span>عرض الموظفين غير المحضّرين</span>';
+
+        clearBtn.innerHTML =
+          lang === "en"
+            ? '<span><i class="fa-solid fa-filter-circle-xmark"></i></span><span>Show All</span>'
+            : '<span><i class="fa-solid fa-filter-circle-xmark"></i></span><span>عرض الكل</span>';
+        clearBtn.hidden = !selectedAttendanceEmployeeId;
+
+        searchInput.placeholder =
+          lang === "en"
+            ? "Search by employee name or department..."
+            : "ابحث باسم الموظف أو القسم...";
+      }
+
+      function openPendingEmployeesModal() {
+        const lang = getCurrentLanguage();
+        const overlay = document.getElementById("pending-modal-overlay");
+        const list = document.getElementById("pending-list");
+        const count = document.getElementById("pending-count");
+        const title = document.getElementById("pending-modal-title");
+        const selectToggle = document.getElementById("pending-select-toggle");
+        const cancelBtn = document.getElementById("pending-cancel-btn");
+        const confirmBtn = document.getElementById("pending-confirm-btn");
+        const searchInput = document.getElementById("pending-search");
+
+        title.innerHTML =
+          lang === "en"
+            ? '<i class="fa-solid fa-user-check"></i><span>Select employees not checked-in yet</span>'
+            : '<i class="fa-solid fa-user-check"></i><span>اختيار الموظفين غير المحضّرين حتى الآن</span>';
+        selectToggle.innerHTML =
+          lang === "en"
+            ? '<i class="fa-solid fa-check-double"></i><span>Select All</span>'
+            : '<i class="fa-solid fa-check-double"></i><span>تحديد الكل</span>';
+        cancelBtn.textContent = lang === "en" ? "Cancel" : "إلغاء";
+        confirmBtn.innerHTML =
+          lang === "en"
+            ? '<i class="fa-solid fa-check"></i><span>Mark Selected Present</span>'
+            : '<i class="fa-solid fa-check"></i><span>تحضير المحدد</span>';
+        searchInput.value = "";
+
+        const pendingIndexes = getPendingEmployeeIndexes();
+        if (pendingIndexes.length === 0) {
+          list.innerHTML = `<div class="pending-empty">${lang === "en" ? "All employees are already marked present." : "تم تحضير جميع الموظفين بالفعل."}</div>`;
+          count.textContent =
+            lang === "en" ? "0 pending employees" : "0 موظف بانتظار التحضير";
+        } else {
+          list.innerHTML = "";
+          pendingIndexes.forEach((idx) => {
+            const emp = employees[idx];
+            const dept = deptMap[emp.dept];
+            const item = document.createElement("label");
+            item.className = "pending-item";
+            item.innerHTML = `
+            <input type="checkbox" class="pending-check" data-index="${idx}">
+            <span class="pending-item-name">${emp.name}</span>
+            <span class="pending-item-dept">${lang === "en" ? dept.en : dept.ar}</span>
+          `;
+            list.appendChild(item);
+          });
+          count.textContent =
+            lang === "en"
+              ? `${pendingIndexes.length} employee(s) pending`
+              : `${pendingIndexes.length} موظف بانتظار التحضير`;
+        }
+
+        overlay.classList.add("show");
+        searchInput.focus();
+      }
+
+      function closePendingEmployeesModal(event) {
+        if (
+          event &&
+          event.target &&
+          event.target.id !== "pending-modal-overlay"
+        ) {
+          return;
+        }
+        document
+          .getElementById("pending-modal-overlay")
+          .classList.remove("show");
+        document.getElementById("pending-search").value = "";
+      }
+
+      function filterPendingList(query) {
+        const q = String(query || "")
+          .trim()
+          .toLowerCase();
+        const items = Array.from(document.querySelectorAll(".pending-item"));
+        const lang = getCurrentLanguage();
+        const count = document.getElementById("pending-count");
+        let visible = 0;
+
+        items.forEach((item) => {
+          const text = item.textContent.toLowerCase();
+          const show = !q || text.includes(q);
+          item.style.display = show ? "flex" : "none";
+          if (show) visible++;
+        });
+
+        if (items.length) {
+          count.textContent =
+            lang === "en"
+              ? `${visible} employee(s) shown`
+              : `${visible} موظف ظاهر`;
+        }
+      }
+
+      function toggleSelectAllPending() {
+        const checks = Array.from(document.querySelectorAll(".pending-check"));
+        if (!checks.length) return;
+        const allChecked = checks.every((c) => c.checked);
+        checks.forEach((c) => {
+          c.checked = !allChecked;
+        });
+      }
+
+      function markSelectedAsPresent() {
+        const selected = Array.from(
+          document.querySelectorAll(".pending-check:checked"),
+        );
+        const lang = getCurrentLanguage();
+        if (!selected.length) {
+          toast(
+            "warning",
+            lang === "en"
+              ? "Select at least one employee"
+              : "اختر موظفًا واحدًا على الأقل",
+          );
+          return;
+        }
+
+        selected.forEach((check) => {
+          const idx = Number(check.dataset.index);
+          if (!Number.isNaN(idx) && attendanceState[idx]) {
+            if (isAttendanceLocked(attendanceState[idx])) return;
+            attendanceState[idx].status = "present";
+            if (!attendanceState[idx].checkIn)
+              attendanceState[idx].checkIn = DEFAULT_CHECK_IN_TIME;
+            if (!attendanceState[idx].checkOut)
+              attendanceState[idx].checkOut = DEFAULT_CHECK_OUT_TIME;
+            if (!attendanceState[idx].arrivalVehiclePlate) {
+              autoSelectEmployeeVehicle(idx);
+            }
+          }
+        });
+
+        closePendingEmployeesModal();
+        renderTable();
+      }
+
+      /* ================================================================
+         Save to Excel  Styled with ExcelJS (matches app design)
+         ================================================================ */
+      async function saveToDB() {
+        const lang = getCurrentLanguage();
+
+        if (isSavingAttendance) {
+          toast(
+            "info",
+            lang === "en"
+              ? "Attendance save is already in progress."
+              : "عملية حفظ الحضور جارية بالفعل.",
+          );
+          return;
+        }
+
+        if (attendanceState.length === 0 || employees.length === 0) {
+          toast("warning", lang === "en" ? "No data" : "لا توجد بيانات");
+          return;
+        }
+
+        isSavingAttendance = true;
+
+        try {
+          const recordsToPersist = attendanceState
+            .map((state, i) => ({ state, employee: employees[i], index: i }))
+            .filter(({ state, employee }) => Boolean(state && employee))
+            .filter(({ state }) => !isAttendanceLocked(state))
+            .map(({ state, employee, index }) => {
+            const normalizedStatus = state.status || "absent";
+            const normalizedPlate = ["present", "late"].includes(
+              normalizedStatus,
+            )
+              ? String(state.arrivalVehiclePlate || "")
+                  .trim()
+                  .toUpperCase()
+              : "";
+
+            return {
+              _index: index,
+              employeeId: employee.id || null,
+              name: employee.name,
+              status: normalizedStatus,
+              checkIn: state.checkIn,
+              checkOut: state.checkOut,
+              arrivedByCar: Boolean(normalizedPlate),
+              arrivalVehiclePlate: normalizedPlate,
+              notes: state.notes,
+            };
+          });
+
+          if (!recordsToPersist.length) {
+            toast(
+              "info",
+              lang === "en"
+                ? "Attendance for today is already saved and cannot be duplicated."
+                : "تم حفظ حضور اليوم بالفعل ولا يمكن تكراره.",
+            );
+            return;
+          }
+
+          toast(
+            "info",
+            lang === "en" ? "Saving data..." : "جاري حفظ البيانات...",
+          );
+
+          await API.attendance.saveDaily(
+            recordsToPersist.map((row) => {
+              const { _index, ...record } = row;
+              return record;
+            }),
+          );
+
+          recordsToPersist.forEach((row) => {
+            const rowState = attendanceState[row._index];
+            if (!rowState) return;
+
+            rowState.savedToday = true;
+            rowState.checkInLocked = true;
+            rowState.checkOutLocked = true;
+          });
+
+          renderTable();
+
+          toast(
+            "success",
+            lang === "en"
+              ? "Saved to system successfully!"
+              : "تم حفظ الحضور والانصراف في النظام بنجاح!",
+          );
+        } catch (error) {
+          // Fallback to error
+          toast(
+            "error",
+            lang === "en"
+              ? "Failed to save to server"
+              : "حدث خطأ أثناء حفظ البيانات في الخادم.",
+          );
+        } finally {
+          isSavingAttendance = false;
+        }
+      }
+
+      async function saveToExcel() {
+        const lang = getCurrentLanguage();
+        const rows = document.querySelectorAll("#attendance-body tr");
+        if (rows.length === 0) {
+          toast("warning", lang === "en" ? "No data" : "لا توجد بيانات");
+          return;
+        }
+
+        const now = new Date();
+        const dateStr = now.toISOString().split("T")[0];
+        const dateDisplay = now.toLocaleDateString(
+          lang === "en" ? "en-US" : "ar-SA",
+          { year: "numeric", month: "long", day: "numeric", weekday: "long" },
+        );
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = "Be Ready";
+        wb.created = now;
+
+        const ws = wb.addWorksheet(dateStr, {
+          properties: { defaultRowHeight: 22 },
+          views: [{ rightToLeft: lang === "ar" }],
+        });
+
+        /* -- Theme colors -- */
+        const C = {
+          PRIMARY: "0EA5E9",
+          PRIMARY_D: "0369A1",
+          DARK: "0A0F1F",
+          DARK2: "111827",
+          CYAN: "06B6D4",
+          GREEN: "22C55E",
+          RED: "EF4444",
+          AMBER: "F59E0B",
+          PURPLE: "8B5CF6",
+          WHITE: "FFFFFF",
+          LGRAY: "F1F5F9",
+          MGRAY: "E2E8F0",
+          TEXT: "0F172A",
+          MUTED: "64748B",
+        };
+
+        /* -- Column widths -- */
+        ws.columns = [
+          { width: 6 },
+          { width: 24 },
+          { width: 18 },
+          { width: 14 },
+          { width: 14 },
+          { width: 14 },
+          { width: 12 },
+          { width: 30 },
+        ];
+
+        /* -- Row 1: Title -- */
+        ws.addRow([""]).height = 45;
+        ws.mergeCells("A1:H1");
+        const t1 = ws.getCell("A1");
+        t1.value =
+          lang === "en"
+            ? "Be Ready - Attendance Report"
+            : "Be Ready - تقرير الحضور والغياب";
+        t1.font = {
+          name: "Segoe UI",
+          size: 18,
+          bold: true,
+          color: { argb: C.WHITE },
+        };
+        t1.alignment = { horizontal: "center", vertical: "middle" };
+        t1.fill = {
+          type: "gradient",
+          gradient: "angle",
+          degree: 135,
+          stops: [
+            { position: 0, color: { argb: C.PRIMARY_D } },
+            { position: 1, color: { argb: C.PRIMARY } },
+          ],
+        };
+
+        /* -- Row 2: Date -- */
+        ws.addRow([""]).height = 30;
+        ws.mergeCells("A2:H2");
+        const t2 = ws.getCell("A2");
+        t2.value = dateDisplay;
+        t2.font = { name: "Segoe UI", size: 12, color: { argb: C.WHITE } };
+        t2.alignment = { horizontal: "center", vertical: "middle" };
+        t2.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: C.DARK2 },
+        };
+
+        /* -- Row 3: Spacer -- */
+        ws.addRow([""]).height = 8;
+
+        /* -- Row 4: Headers -- */
+        const headers =
+          lang === "en"
+            ? [
+                "#",
+                "Employee",
+                "Department",
+                "Status",
+                "Check-In",
+                "Check-Out",
+                "By Car",
+                "Notes",
+              ]
+            : [
+                "#",
+                "الموظف",
+                "القسم",
+                "الحالة",
+                "الحضور",
+                "الانصراف",
+                "وصل بسيارة",
+                "ملاحظات",
+              ];
+        const hRow = ws.addRow(headers);
+        hRow.height = 32;
+        hRow.eachCell((cell) => {
+          cell.font = {
+            name: "Segoe UI",
+            size: 11,
+            bold: true,
+            color: { argb: C.WHITE },
+          };
+          cell.alignment = { horizontal: "center", vertical: "middle" };
+          cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: C.PRIMARY },
+          };
+          cell.border = {
+            top: { style: "thin", color: { argb: C.PRIMARY_D } },
+            bottom: { style: "medium", color: { argb: C.PRIMARY_D } },
+            left: { style: "thin", color: { argb: C.PRIMARY_D } },
+            right: { style: "thin", color: { argb: C.PRIMARY_D } },
+          };
+        });
+
+        /* -- Status & Dept colors -- */
+        const SC = {
+          present: {
+            bg: "DCFCE7",
+            text: "166534",
+            lbl: lang === "en" ? "Present " : "حاضر ",
+          },
+          absent: {
+            bg: "FEE2E2",
+            text: "991B1B",
+            lbl: lang === "en" ? "Absent " : "غائب ",
+          },
+          late: {
+            bg: "FEF3C7",
+            text: "92400E",
+            lbl: lang === "en" ? "Late " : "متأخر ",
+          },
+          leave: {
+            bg: "EDE9FE",
+            text: "5B21B6",
+            lbl: lang === "en" ? "Leave " : "إجازة ",
+          },
+          "": {
+            bg: C.LGRAY,
+            text: C.MUTED,
+            lbl: lang === "en" ? "Not Set" : "غير محدد",
+          },
+        };
+
+        const DC = {
+          it: { bg: "E0F2FE", text: "0369A1" },
+          hr: { bg: "DCFCE7", text: "166534" },
+          finance: { bg: "FEE2E2", text: "991B1B" },
+          marketing: { bg: "FEF3C7", text: "92400E" },
+          operations: { bg: "F3E8FF", text: "7C3AED" },
+          security: { bg: "CFFAFE", text: "155E75" },
+        };
+
+        /* -- Data rows -- */
+        let pCnt = 0,
+          aCnt = 0,
+          lCnt = 0,
+          lvCnt = 0;
+        rows.forEach((tr, idx) => {
+          const rowIndex = Number(
+            tr.querySelector(".status-select")?.dataset.row || "",
+          );
+          if (Number.isNaN(rowIndex)) return;
+
+          const state = attendanceState[rowIndex] || {};
+          const st = state.status || "";
+          const ci = state.checkIn || "";
+          const co = state.checkOut || "";
+          const nt = state.notes || "";
+          const byCarPlate = String(state.arrivalVehiclePlate || "")
+            .trim()
+            .toUpperCase();
+          const byCar = Boolean(byCarPlate);
+          const byCarLabel = byCar
+            ? lang === "en"
+              ? `Yes (${byCarPlate})`
+              : `نعم (${byCarPlate})`
+            : lang === "en"
+              ? "No"
+              : "لا";
+
+          const emp = employees[rowIndex];
+          if (!emp) return;
+          const dept = deptMap[emp.dept];
+          const sc = SC[st] || SC[""];
+          const dc = DC[emp.dept] || { bg: C.LGRAY, text: C.MUTED };
+
+          if (st === "present") pCnt++;
+          else if (st === "absent") aCnt++;
+          else if (st === "late") lCnt++;
+          else if (st === "leave") lvCnt++;
+
+          const dr = ws.addRow([
+            idx + 1,
+            emp.name,
+            lang === "en" ? dept.en : dept.ar,
+            sc.lbl,
+            ci,
+            co,
+            byCarLabel,
+            nt,
+          ]);
+          dr.height = 28;
+          const isEven = idx % 2 === 0;
+          const rbg = isEven ? C.WHITE : C.LGRAY;
+
+          dr.eachCell((cell, col) => {
+            cell.font = {
+              name: "Segoe UI",
+              size: 10.5,
+              color: { argb: C.TEXT },
+            };
+            cell.alignment = { horizontal: "center", vertical: "middle" };
+            cell.fill = {
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: rbg },
+            };
+            cell.border = {
+              top: { style: "hair", color: { argb: C.MGRAY } },
+              bottom: { style: "hair", color: { argb: C.MGRAY } },
+              left: { style: "hair", color: { argb: C.MGRAY } },
+              right: { style: "hair", color: { argb: C.MGRAY } },
+            };
+            if (col === 1) {
+              cell.font = {
+                name: "Segoe UI",
+                size: 10,
+                bold: true,
+                color: { argb: C.MUTED },
+              };
+            }
+            if (col === 2) {
+              cell.font = {
+                name: "Segoe UI",
+                size: 11,
+                bold: true,
+                color: { argb: C.TEXT },
+              };
+              cell.alignment = {
+                horizontal: lang === "ar" ? "right" : "left",
+                vertical: "middle",
+              };
+            }
+            if (col === 3) {
+              cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: dc.bg },
+              };
+              cell.font = {
+                name: "Segoe UI",
+                size: 10,
+                bold: true,
+                color: { argb: dc.text },
+              };
+            }
+            if (col === 4) {
+              cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: sc.bg },
+              };
+              cell.font = {
+                name: "Segoe UI",
+                size: 10.5,
+                bold: true,
+                color: { argb: sc.text },
+              };
+            }
+            if (col === 5 || col === 6) {
+              cell.font = {
+                name: "Consolas",
+                size: 10.5,
+                color: { argb: C.TEXT },
+              };
+            }
+            if (col === 7) {
+              cell.font = {
+                name: "Segoe UI",
+                size: 10,
+                bold: true,
+                color: { argb: byCar ? C.GREEN : C.MUTED },
+              };
+            }
+            if (col === 8) {
+              cell.font = {
+                name: "Segoe UI",
+                size: 10,
+                color: { argb: C.MUTED },
+              };
+              cell.alignment = {
+                horizontal: lang === "ar" ? "right" : "left",
+                vertical: "middle",
+                wrapText: true,
+              };
+            }
+          });
+        });
+
+        /* -- Spacer -- */
+        ws.addRow([""]).height = 10;
+
+        /* -- Summary Title -- */
+        const sRow = ws.addRow([""]);
+        const sn = ws.rowCount;
+        ws.mergeCells("A" + sn + ":H" + sn);
+        const sc2 = ws.getCell("A" + sn);
+        sc2.value = lang === "en" ? " Summary" : " ملخص الإحصائيات";
+        sc2.font = {
+          name: "Segoe UI",
+          size: 13,
+          bold: true,
+          color: { argb: C.WHITE },
+        };
+        sc2.alignment = { horizontal: "center", vertical: "middle" };
+        sc2.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: C.DARK2 },
+        };
+        sRow.height = 32;
+
+        /* -- Summary items -- */
+        const items = [
+          {
+            lbl: lang === "en" ? " Total Employees" : " إجمالي الموظفين",
+            val: employees.length,
+            clr: C.PRIMARY,
+          },
+          {
+            lbl: lang === "en" ? " Present" : " حاضر",
+            val: pCnt,
+            clr: C.GREEN,
+          },
+          { lbl: lang === "en" ? " Absent" : " غائب", val: aCnt, clr: C.RED },
+          { lbl: lang === "en" ? " Late" : " متأخر", val: lCnt, clr: C.AMBER },
+          {
+            lbl: lang === "en" ? " Leave" : " إجازة",
+            val: lvCnt,
+            clr: C.PURPLE,
+          },
+        ];
+
+        items.forEach((it) => {
+          const r = ws.addRow(["", it.lbl, "", it.val, "", "", "", ""]);
+          r.height = 26;
+          ws.mergeCells("B" + r.number + ":C" + r.number);
+          const lc = r.getCell(2);
+          lc.font = {
+            name: "Segoe UI",
+            size: 11,
+            bold: true,
+            color: { argb: C.TEXT },
+          };
+          lc.alignment = {
+            horizontal: lang === "ar" ? "right" : "left",
+            vertical: "middle",
+          };
+          lc.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: C.LGRAY },
+          };
+          lc.border = { bottom: { style: "hair", color: { argb: C.MGRAY } } };
+          const vc = r.getCell(4);
+          vc.font = {
+            name: "Segoe UI",
+            size: 14,
+            bold: true,
+            color: { argb: it.clr },
+          };
+          vc.alignment = { horizontal: "center", vertical: "middle" };
+          vc.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: C.LGRAY },
+          };
+          vc.border = { bottom: { style: "hair", color: { argb: C.MGRAY } } };
+        });
+
+        /* -- Attendance Rate -- */
+        const rate =
+          employees.length > 0
+            ? Math.round(((pCnt + lCnt) / employees.length) * 100)
+            : 0;
+        const rr = ws.addRow([
+          "",
+          lang === "en" ? " Attendance Rate" : " نسبة الحضور",
+          "",
+          rate + "%",
+          "",
+          "",
+          "",
+          "",
+        ]);
+        rr.height = 30;
+        ws.mergeCells("B" + rr.number + ":C" + rr.number);
+        rr.getCell(2).font = {
+          name: "Segoe UI",
+          size: 12,
+          bold: true,
+          color: { argb: C.WHITE },
+        };
+        rr.getCell(2).alignment = {
+          horizontal: lang === "ar" ? "right" : "left",
+          vertical: "middle",
+        };
+        rr.getCell(2).fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: C.PRIMARY },
+        };
+        rr.getCell(4).font = {
+          name: "Segoe UI",
+          size: 16,
+          bold: true,
+          color: { argb: C.WHITE },
+        };
+        rr.getCell(4).alignment = { horizontal: "center", vertical: "middle" };
+        rr.getCell(4).fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: {
+            argb: rate >= 80 ? C.GREEN : rate >= 50 ? C.AMBER : C.RED,
+          },
+        };
+
+        /* -- Footer -- */
+        ws.addRow([""]).height = 8;
+        const fr = ws.addRow([""]);
+        ws.mergeCells("A" + fr.number + ":H" + fr.number);
+        const fc = ws.getCell("A" + fr.number);
+        fc.value =
+          "Be Ready © 2026 | " +
+          (lang === "en" ? "Generated: " : "تم الإنشاء: ") +
+          now.toLocaleString(lang === "en" ? "en-US" : "ar-SA");
+        fc.font = {
+          name: "Segoe UI",
+          size: 9,
+          italic: true,
+          color: { argb: C.MUTED },
+        };
+        fc.alignment = { horizontal: "center", vertical: "middle" };
+        fr.height = 22;
+
+        /* -- Download -- */
+        const buf = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buf], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+
+        if (window.showSaveFilePicker) {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: dateStr + ".xlsx",
+              startIn: "downloads",
+              types: [
+                {
+                  description: "Excel",
+                  accept: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                      [".xlsx"],
+                  },
+                },
+              ],
+            });
+            const writable = await handle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+            toast("success", lang === "en" ? "Saved!" : "تم الحفظ بنجاح!");
+            return;
+          } catch (e) {
+            if (e.name === "AbortError") return;
+          }
+        }
+
+        saveAs(blob, dateStr + ".xlsx");
+        toast(
+          "success",
+          lang === "en"
+            ? '✅ File "' +
+                dateStr +
+                '.xlsx" downloaded successfully! Check your Downloads folder.'
+            : '✅ تم تحميل "' +
+                dateStr +
+                '.xlsx" بنجاح! تحقق من مجلد التنزيلات.',
+        );
+      }
+
+      function exportToCsv() {
+        const lang = getCurrentLanguage();
+        if (!employees.length || !attendanceState.length) {
+          toast(
+            "warning",
+            lang === "en" ? "No data to export" : "لا توجد بيانات للتصدير",
+          );
+          return;
+        }
+
+        const header = [
+          "Employee",
+          "Department",
+          "Status",
+          "Check In",
+          "Check Out",
+          "By Car",
+          "Notes",
+        ];
+
+        const rows = employees.map((emp, idx) => {
+          const state = attendanceState[idx] || {};
+          const dept = deptMap[emp.dept];
+          const byCarPlate = String(state.arrivalVehiclePlate || "")
+            .trim()
+            .toUpperCase();
+          const byCarLabel = byCarPlate
+            ? lang === "en"
+              ? `Yes (${byCarPlate})`
+              : `نعم (${byCarPlate})`
+            : lang === "en"
+              ? "No"
+              : "لا";
+          const statusLabel =
+            state.status === "present"
+              ? lang === "en"
+                ? "Present"
+                : "حاضر"
+              : state.status === "absent"
+                ? lang === "en"
+                  ? "Absent"
+                  : "غائب"
+                : state.status === "late"
+                  ? lang === "en"
+                    ? "Late"
+                    : "متأخر"
+                  : state.status === "leave"
+                    ? lang === "en"
+                      ? "Leave"
+                      : "إجازة"
+                    : lang === "en"
+                      ? "Not Set"
+                      : "غير محدد";
+
+          const values = [
+            emp.name,
+            lang === "en" ? dept.en : dept.ar,
+            statusLabel,
+            state.checkIn || "",
+            state.checkOut || "",
+            byCarLabel,
+            state.notes || "",
+          ]
+            .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+            .join(",");
+
+          return values;
+        });
+
+        const csv = [header.join(","), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const dateStr = new Date().toISOString().split("T")[0];
+        link.href = url;
+        link.download = `attendance-${dateStr}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        toast(
+          "success",
+          lang === "en" ? "CSV exported successfully" : "تم تصدير CSV بنجاح",
+        );
+      }
+
+      function exportToPdf() {
+        const lang = getCurrentLanguage();
+        if (!employees.length || !attendanceState.length) {
+          toast(
+            "warning",
+            lang === "en" ? "No data to export" : "لا توجد بيانات للتصدير",
+          );
+          return;
+        }
+
+        const dateLabel = new Date().toLocaleDateString(
+          lang === "en" ? "en-US" : "ar-SA",
+          { year: "numeric", month: "long", day: "numeric" },
+        );
+
+        const rowsHtml = employees
+          .map((emp, idx) => {
+            const state = attendanceState[idx] || {};
+            const dept = deptMap[emp.dept];
+            const byCarPlate = String(state.arrivalVehiclePlate || "")
+              .trim()
+              .toUpperCase();
+            const statusLabel =
+              state.status === "present"
+                ? lang === "en"
+                  ? "Present"
+                  : "حاضر"
+                : state.status === "absent"
+                  ? lang === "en"
+                    ? "Absent"
+                    : "غائب"
+                  : state.status === "late"
+                    ? lang === "en"
+                      ? "Late"
+                      : "متأخر"
+                    : state.status === "leave"
+                      ? lang === "en"
+                        ? "Leave"
+                        : "إجازة"
+                      : lang === "en"
+                        ? "Not Set"
+                        : "غير محدد";
+
+            return `
+              <tr>
+                <td>${idx + 1}</td>
+                <td>${escapeHtml(emp.name)}</td>
+                <td>${escapeHtml(lang === "en" ? dept.en : dept.ar)}</td>
+                <td>${escapeHtml(statusLabel)}</td>
+                <td>${escapeHtml(state.checkIn || "-")}</td>
+                <td>${escapeHtml(state.checkOut || "-")}</td>
+                <td>${
+                  byCarPlate
+                    ? lang === "en"
+                      ? `Yes (${escapeHtml(byCarPlate)})`
+                      : `نعم (${escapeHtml(byCarPlate)})`
+                    : lang === "en"
+                      ? "No"
+                      : "لا"
+                }</td>
+                <td>${escapeHtml(state.notes || "-")}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        const printWindow = window.open("", "_blank", "width=1100,height=700");
+        if (!printWindow) {
+          toast(
+            "error",
+            lang === "en"
+              ? "Please allow popups to export PDF"
+              : "يرجى السماح بالنوافذ المنبثقة لتصدير PDF",
+          );
+          return;
+        }
+
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>Attendance Report</title>
+              <style>
+                body { font-family: Segoe UI, Tahoma, sans-serif; padding: 20px; }
+                h1 { margin: 0 0 6px; }
+                p { margin: 0 0 14px; color: #475569; }
+                table { width: 100%; border-collapse: collapse; }
+                th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+                th { background: #e2e8f0; }
+              </style>
+            </head>
+            <body>
+              <h1>${lang === "en" ? "Be Ready Attendance Report" : "تقرير الحضور - Be Ready"}</h1>
+              <p>${lang === "en" ? "Date" : "التاريخ"}: ${dateLabel}</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>${lang === "en" ? "Employee" : "الموظف"}</th>
+                    <th>${lang === "en" ? "Department" : "القسم"}</th>
+                    <th>${lang === "en" ? "Status" : "الحالة"}</th>
+                    <th>${lang === "en" ? "Check In" : "الحضور"}</th>
+                    <th>${lang === "en" ? "Check Out" : "الانصراف"}</th>
+                    <th>${lang === "en" ? "By Car" : "وصل بسيارة"}</th>
+                    <th>${lang === "en" ? "Notes" : "ملاحظات"}</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+      }
+
+      /* ===== Language change ===== */
+      window.addEventListener("languageChanged", () => {
+        setPendingUiLanguage(getCurrentLanguage());
+        renderTable();
+        updateDateTime();
+      });
+
+      /* ===== Init ===== */
+      document.addEventListener("DOMContentLoaded", async () => {
+        // Protect page before doing any API calls
+        if (!API.requireAuth()) return;
+
+        selectedAttendanceEmployeeId = parseEmployeeFilterFromUrl();
+
+        initHeaderControls();
+        setPendingUiLanguage(getCurrentLanguage());
+        updateDateTime();
+
+        await Promise.all([loadEmployeesFromDB(), loadVehiclesFromDB()]);
+        await loadTodayAttendanceFromDB();
+        renderTable();
+        setPendingUiLanguage(getCurrentLanguage());
+
+        setInterval(updateDateTime, 1000);
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closePendingEmployeesModal();
+            closeAttendanceExportMenu();
+          }
+        });
+
+        document.addEventListener("click", (event) => {
+          if (!event.target.closest(".export-hub")) {
+            closeAttendanceExportMenu();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

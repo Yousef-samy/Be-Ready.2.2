@@ -1,0 +1,667 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="التحكم في البوابات ومراقبة الاتصال - Be Ready"
+    />
+    <meta name="author" content="Be Ready Egypt" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>التحكم في البوابات - Be Ready</title>
+    <script src="api.js"></script>
+    <script src="notifications.js" defer></script>
+    <script src="language.js" defer></script>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      .page-header {
+        padding: 2.5rem 1.8rem 1rem;
+      }
+
+      .page-header h1 {
+        font-size: 2.15rem;
+        margin-bottom: 0.45rem;
+      }
+
+      .page-header p {
+        color: var(--text-muted);
+      }
+
+      .hardware-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 0.9rem;
+        margin-bottom: 1.2rem;
+      }
+
+      .live-monitoring-shell {
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 1rem;
+        background: var(--card-bg);
+      }
+
+      .live-monitor-note {
+        color: var(--text-muted);
+        margin-bottom: 0.85rem;
+      }
+
+      .monitor-group-title {
+        margin-bottom: 0.8rem;
+        color: var(--neon-blue);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+      }
+
+      .hardware-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 1rem;
+      }
+
+      .hardware-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 800;
+        margin-bottom: 0.65rem;
+      }
+
+      .status-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        padding: 0.32rem 0.6rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .status-chip .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: currentColor;
+      }
+
+      .status-online {
+        color: #16a34a;
+        background: rgba(22, 163, 74, 0.1);
+        border-color: rgba(22, 163, 74, 0.3);
+      }
+
+      .status-offline {
+        color: #dc2626;
+        background: rgba(220, 38, 38, 0.1);
+        border-color: rgba(220, 38, 38, 0.3);
+      }
+
+      .status-active {
+        color: #2563eb;
+        background: rgba(37, 99, 235, 0.1);
+        border-color: rgba(37, 99, 235, 0.3);
+      }
+
+      .hardware-time {
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        margin-top: 0.55rem;
+      }
+
+      .hardware-actions {
+        margin-top: 0.8rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .hardware-actions .btn {
+        padding: 0.45rem 0.75rem;
+        font-size: 0.8rem;
+      }
+
+      .gate-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 0.8rem;
+      }
+
+      .gate-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 1rem;
+      }
+
+      .gate-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.65rem;
+      }
+
+      .gate-head h3 {
+        font-size: 1rem;
+      }
+
+      .gate-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+
+      .gate-actions .btn {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.8rem;
+      }
+
+      .bulk-actions {
+        margin-top: 0.9rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .bulk-actions .btn {
+        padding: 0.58rem 1rem;
+      }
+
+      @media (max-width: 768px) {
+        .page-header {
+          padding: 2rem 1rem 0.9rem;
+        }
+
+        .page-header h1 {
+          font-size: 1.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <a href="dashboard.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="dashboard.html"
+            ><i class="fa-solid fa-gauge-high"></i> Dashboard</a
+          >
+          <a href="login.html"
+            ><i class="fa-solid fa-right-to-bracket"></i> Login</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="Toggle right menu"
+          ></button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="Toggle theme"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <section class="page-header">
+          <h1 data-i18n="gatesPageTitle">
+            <i class="fa-solid fa-door-open"></i> التحكم في البوابات
+          </h1>
+          <p data-i18n="gatesPageSubtitle">
+            أوامر تشغيل البوابات مع مراقبة حالة اتصال البوابة والكاميرا بشكل
+            مباشر.
+          </p>
+        </section>
+
+        <section
+          class="dashboard-section live-monitoring-shell"
+          aria-label="Live monitoring and gate commands"
+        >
+          <h2 class="section-title">
+            <i class="fa-solid fa-satellite-dish"></i>
+            <span data-i18n="liveMonitoringTitle">المراقبة المباشرة</span>
+          </h2>
+          <p class="live-monitor-note" data-i18n="liveMonitoringNote">
+            حالة اتصال البوابة والكاميرا مع أوامر التشغيل المباشرة ضمن نفس
+            النطاق التشغيلي.
+          </p>
+
+          <div class="hardware-grid" aria-label="Hardware connectivity">
+            <article class="hardware-card" id="hardware-gate-card">
+              <div class="hardware-title">
+                <i class="fa-solid fa-tower-broadcast"></i>
+                <span data-i18n="monitorGateConnection">اتصال البوابة</span>
+              </div>
+              <div
+                class="status-chip status-online"
+                id="gate-connectivity-chip"
+              >
+                <span class="dot"></span>
+                <span
+                  id="gate-connectivity-label"
+                  data-i18n="monitorStateOnline"
+                  >متصل</span
+                >
+              </div>
+              <div class="hardware-time" id="gate-connectivity-time">-</div>
+              <div class="hardware-actions">
+                <button
+                  class="btn btn-secondary"
+                  onclick="setHardwareState('gate', 'online')"
+                  data-i18n="monitorStateOnline"
+                >
+                  متصل
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  onclick="setHardwareState('gate', 'active')"
+                  data-i18n="monitorStateActive"
+                >
+                  نشط
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  onclick="setHardwareState('gate', 'offline')"
+                  data-i18n="monitorStateOffline"
+                >
+                  غير متصل
+                </button>
+              </div>
+            </article>
+
+            <article class="hardware-card" id="hardware-camera-card">
+              <div class="hardware-title">
+                <i class="fa-solid fa-video"></i>
+                <span data-i18n="monitorCameraConnection">اتصال الكاميرا</span>
+              </div>
+              <div
+                class="status-chip status-online"
+                id="camera-connectivity-chip"
+              >
+                <span class="dot"></span>
+                <span
+                  id="camera-connectivity-label"
+                  data-i18n="monitorStateOnline"
+                  >متصل</span
+                >
+              </div>
+              <div class="hardware-time" id="camera-connectivity-time">-</div>
+              <div class="hardware-actions">
+                <button
+                  class="btn btn-secondary"
+                  onclick="setHardwareState('camera', 'online')"
+                  data-i18n="monitorStateOnline"
+                >
+                  متصل
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  onclick="setHardwareState('camera', 'active')"
+                  data-i18n="monitorStateActive"
+                >
+                  نشط
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  onclick="setHardwareState('camera', 'offline')"
+                  data-i18n="monitorStateOffline"
+                >
+                  غير متصل
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <h3 class="monitor-group-title">
+            <i class="fa-solid fa-gear"></i>
+            <span data-i18n="monitorGateCommands">أوامر البوابات</span>
+          </h3>
+          <div class="gate-grid" id="gate-grid"></div>
+          <div class="bulk-actions">
+            <button
+              class="btn btn-secondary"
+              onclick="setAllGates('open')"
+              data-i18n="monitorOpenAll"
+            >
+              فتح الكل
+            </button>
+            <button
+              class="btn btn-secondary"
+              onclick="setAllGates('closed')"
+              data-i18n="monitorCloseAll"
+            >
+              إغلاق الكل
+            </button>
+            <button
+              class="btn btn-primary"
+              onclick="setAllGates('lockdown')"
+              data-i18n="gateLockdown"
+            >
+              إغلاق طارئ
+            </button>
+          </div>
+          <div
+            class="status-inline-msg"
+            id="gates-feedback"
+            aria-live="polite"
+          ></div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+      let gatesData = [];
+      let hardwareData = null;
+      let hardwareRefreshTimer = null;
+
+      function toast(type, message) {
+        if (window.Toast && typeof window.Toast[type] === "function") {
+          window.Toast[type](message, 3200);
+        }
+      }
+
+      function langIsEnglish() {
+        return getCurrentLanguage() === "en";
+      }
+
+      function i18nGateText(key, fallbackAr, fallbackEn) {
+        const lang = langIsEnglish() ? "en" : "ar";
+        const translated =
+          typeof translations === "object" &&
+          translations?.[lang] &&
+          typeof translations[lang][key] === "string"
+            ? translations[lang][key]
+            : "";
+
+        if (translated) return translated;
+        return lang === "en" ? fallbackEn : fallbackAr;
+      }
+
+      function setFeedback(type, message) {
+        const el = document.getElementById("gates-feedback");
+        el.classList.remove("is-success", "is-error", "is-warning");
+        if (type) {
+          el.classList.add(`is-${type}`);
+        }
+        el.textContent = message || "";
+      }
+
+      function connectivityLabel(state) {
+        const normalized = String(state || "").toLowerCase();
+        if (normalized === "offline") {
+          return i18nGateText("monitorStateOffline", "غير متصل", "Offline");
+        }
+        if (normalized === "active") {
+          return i18nGateText("monitorStateActive", "نشط", "Active");
+        }
+        return i18nGateText("monitorStateOnline", "متصل", "Online");
+      }
+
+      function statusClass(state) {
+        const normalized = String(state || "").toLowerCase();
+        if (normalized === "offline") return "status-offline";
+        if (normalized === "active") return "status-active";
+        return "status-online";
+      }
+
+      function formatTime(value) {
+        if (!value) return "-";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "-";
+        return date.toLocaleString(langIsEnglish() ? "en-US" : "ar-SA");
+      }
+
+      function renderHardware() {
+        if (!hardwareData) return;
+
+        const gateState = hardwareData.gate?.state || "online";
+        const cameraState = hardwareData.camera?.state || "online";
+
+        const gateChip = document.getElementById("gate-connectivity-chip");
+        gateChip.className = `status-chip ${statusClass(gateState)}`;
+        document.getElementById("gate-connectivity-label").textContent =
+          connectivityLabel(gateState);
+        const lastUpdateLabel = i18nGateText(
+          "monitorLastUpdate",
+          "آخر تحديث",
+          "Last update",
+        );
+        document.getElementById("gate-connectivity-time").textContent =
+          `${lastUpdateLabel}: ${formatTime(hardwareData.gate?.updatedAt)}`;
+
+        const cameraChip = document.getElementById("camera-connectivity-chip");
+        cameraChip.className = `status-chip ${statusClass(cameraState)}`;
+        document.getElementById("camera-connectivity-label").textContent =
+          connectivityLabel(cameraState);
+        document.getElementById("camera-connectivity-time").textContent =
+          `${lastUpdateLabel}: ${formatTime(hardwareData.camera?.updatedAt)}`;
+      }
+
+      async function loadHardware() {
+        try {
+          hardwareData = await API.monitor.getStatus();
+          renderHardware();
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Failed to load hardware status"
+                : "تعذر تحميل حالة الاتصال"),
+          );
+        }
+      }
+
+      async function setHardwareState(component, state) {
+        try {
+          hardwareData = await API.monitor.setStatus(component, state);
+          renderHardware();
+          setFeedback(
+            "success",
+            langIsEnglish()
+              ? "Connectivity status updated"
+              : "تم تحديث حالة الاتصال",
+          );
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Failed to update connectivity"
+                : "تعذر تحديث حالة الاتصال"),
+          );
+          toast(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Connectivity update failed"
+                : "فشل تحديث الاتصال"),
+          );
+        }
+      }
+
+      function gateLabel(status) {
+        const isEn = langIsEnglish();
+        const value = String(status || "").toLowerCase();
+        if (value === "open") return isEn ? "Open" : "مفتوح";
+        if (value === "closed") return isEn ? "Closed" : "مغلق";
+        return isEn ? "Lockdown" : "إغلاق طارئ";
+      }
+
+      function gateClass(status) {
+        const value = String(status || "").toLowerCase();
+        if (value === "open") return "status-online";
+        if (value === "closed") return "status-offline";
+        return "status-active";
+      }
+
+      function gateName(gate) {
+        return langIsEnglish() ? gate.nameEn : gate.nameAr;
+      }
+
+      function renderGates() {
+        const grid = document.getElementById("gate-grid");
+
+        if (!gatesData.length) {
+          grid.innerHTML = `<div class="gate-card">${langIsEnglish() ? "No gates found" : "لا توجد بوابات متاحة"}</div>`;
+          return;
+        }
+
+        grid.innerHTML = gatesData
+          .map((gate) => {
+            return `
+              <article class="gate-card">
+                <div class="gate-head">
+                  <h3>${gateName(gate)}</h3>
+                  <span class="status-chip ${gateClass(gate.status)}">
+                    <span class="dot"></span>
+                    <span>${gateLabel(gate.status)}</span>
+                  </span>
+                </div>
+                <div class="gate-actions">
+                  <button class="btn btn-secondary" onclick="setGateStatus('${gate.id}', 'open')">${langIsEnglish() ? "Open" : "فتح"}</button>
+                  <button class="btn btn-secondary" onclick="setGateStatus('${gate.id}', 'closed')">${langIsEnglish() ? "Close" : "إغلاق"}</button>
+                  <button class="btn btn-primary" onclick="setGateStatus('${gate.id}', 'lockdown')">${langIsEnglish() ? "Lockdown" : "إغلاق طارئ"}</button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      async function loadGates() {
+        try {
+          gatesData = await API.gates.getAll();
+          renderGates();
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Failed to load gates"
+                : "تعذر تحميل بيانات البوابات"),
+          );
+        }
+      }
+
+      async function setGateStatus(gateId, status) {
+        try {
+          await API.gates.setStatus(gateId, status, "gates-page");
+          await loadGates();
+          setFeedback(
+            "success",
+            langIsEnglish() ? "Gate status updated" : "تم تحديث حالة البوابة",
+          );
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Failed to update gate"
+                : "تعذر تحديث حالة البوابة"),
+          );
+        }
+      }
+
+      async function setAllGates(status) {
+        try {
+          await API.gates.setAll(status, "gates-page");
+          await loadGates();
+          setFeedback(
+            "success",
+            langIsEnglish() ? "All gates updated" : "تم تحديث جميع البوابات",
+          );
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Bulk update failed"
+                : "تعذر تحديث جميع البوابات"),
+          );
+        }
+      }
+
+      window.addEventListener("languageChanged", () => {
+        renderHardware();
+        renderGates();
+      });
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        if (!API.requireAuth()) return;
+        initHeaderControls();
+        await Promise.all([loadHardware(), loadGates()]);
+
+        if (hardwareRefreshTimer) {
+          clearInterval(hardwareRefreshTimer);
+        }
+        hardwareRefreshTimer = setInterval(loadHardware, 15000);
+      });
+
+      window.addEventListener("beforeunload", () => {
+        if (hardwareRefreshTimer) {
+          clearInterval(hardwareRefreshTimer);
+        }
+      });
+    </script>
+  </body>
+</html>

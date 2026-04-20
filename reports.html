@@ -1,0 +1,1748 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="تقارير الحضور والتحليل التاريخي - Be Ready"
+    />
+    <meta name="author" content="Be Ready Egypt" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>التقارير - Be Ready</title>
+    <script src="api.js"></script>
+    <script src="notifications.js" defer></script>
+    <script src="language.js" defer></script>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      .page-header {
+        padding: 2.5rem 1.8rem 1rem;
+      }
+
+      .page-header h1 {
+        font-size: 2.1rem;
+      }
+
+      .page-header p {
+        margin-top: 0.5rem;
+        color: var(--text-muted);
+      }
+
+      .filters-card,
+      .results-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 1rem;
+      }
+
+      .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 0.7rem;
+      }
+
+      .filters-actions {
+        margin-top: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .filters-actions-main {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .export-hub {
+        position: relative;
+        display: inline-flex;
+      }
+
+      .export-hub-toggle {
+        min-width: 170px;
+        justify-content: space-between;
+      }
+
+      .export-hub-menu {
+        position: absolute;
+        top: calc(100% + 0.45rem);
+        inset-inline-end: 0;
+        min-width: 185px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--card-bg);
+        box-shadow: 0 14px 28px rgba(2, 6, 23, 0.3);
+        padding: 0.35rem;
+        display: none;
+        z-index: 20;
+      }
+
+      .export-hub-menu.show {
+        display: grid;
+      }
+
+      .export-hub-menu .btn {
+        width: 100%;
+        justify-content: flex-start;
+        margin: 0;
+      }
+
+      .hidden-default {
+        display: none;
+      }
+
+      .summary-grid {
+        margin-top: 0.9rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.65rem;
+      }
+
+      .summary-card {
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        padding: 0.8rem;
+        background: rgba(148, 163, 184, 0.08);
+      }
+
+      .summary-label {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+      }
+
+      .summary-value {
+        font-size: 1.45rem;
+        font-weight: 800;
+      }
+
+      .summary-present .summary-value {
+        color: #16a34a;
+      }
+
+      .summary-absent .summary-value {
+        color: #dc2626;
+      }
+
+      .summary-late .summary-value {
+        color: #d97706;
+      }
+
+      .summary-leave .summary-value {
+        color: #2563eb;
+      }
+
+      .summary-kpi .summary-value {
+        color: #0f766e;
+      }
+
+      .insights-grid {
+        margin-top: 0.9rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0.65rem;
+      }
+
+      .insight-card {
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        background: rgba(148, 163, 184, 0.08);
+        padding: 0.75rem;
+      }
+
+      .insight-card h4 {
+        margin: 0 0 0.55rem;
+        font-size: 0.92rem;
+        color: var(--neon-blue);
+      }
+
+      .insight-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 0.4rem;
+      }
+
+      .insight-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        border-bottom: 1px dashed var(--border-color);
+        padding-bottom: 0.35rem;
+        font-size: 0.85rem;
+      }
+
+      .insight-list li:last-child {
+        border-bottom: none;
+      }
+
+      .by-car-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        border-radius: 999px;
+        padding: 0.22rem 0.5rem;
+        font-size: 0.73rem;
+        font-weight: 700;
+      }
+
+      .by-car-chip.yes {
+        color: #0f766e;
+        background: rgba(20, 184, 166, 0.14);
+      }
+
+      .by-car-chip.no {
+        color: #6b7280;
+        background: rgba(107, 114, 128, 0.14);
+      }
+
+      .results-card {
+        margin-top: 0.9rem;
+      }
+
+      .results-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.75rem;
+      }
+
+      .results-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: var(--neon-blue);
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      .results-tools {
+        display: inline-flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .results-tools .btn {
+        padding: 0.42rem 0.7rem;
+        font-size: 0.78rem;
+      }
+
+      .pagination-wrap {
+        margin-top: 0.85rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+      }
+
+      .pagination-actions {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .page-btn {
+        border: 1px solid var(--border-color);
+        background: var(--card-bg);
+        color: var(--text-light);
+        border-radius: 8px;
+        min-width: 36px;
+        height: 34px;
+        padding: 0 0.5rem;
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .page-btn.active {
+        border-color: var(--neon-blue);
+        color: var(--neon-blue);
+        background: rgba(14, 165, 233, 0.12);
+      }
+
+      .page-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .page-meta {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+      }
+
+      .skeleton-cell {
+        padding: 0.72rem 0.6rem;
+      }
+
+      .status-badge-inline {
+        display: inline-flex;
+        border-radius: 999px;
+        padding: 0.22rem 0.55rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+
+      .status-present {
+        color: #16a34a;
+        background: rgba(22, 163, 74, 0.12);
+      }
+
+      .status-absent {
+        color: #dc2626;
+        background: rgba(220, 38, 38, 0.12);
+      }
+
+      .status-late {
+        color: #d97706;
+        background: rgba(217, 119, 6, 0.12);
+      }
+
+      .status-leave {
+        color: #2563eb;
+        background: rgba(37, 99, 235, 0.12);
+      }
+
+      .status-unknown {
+        color: var(--text-muted);
+        background: rgba(148, 163, 184, 0.12);
+      }
+
+      @media (max-width: 768px) {
+        .page-header {
+          padding: 2rem 1rem 0.8rem;
+        }
+
+        .page-header h1 {
+          font-size: 1.7rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <a href="dashboard.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="dashboard.html"
+            ><i class="fa-solid fa-gauge-high"></i> Dashboard</a
+          >
+          <a href="login.html"
+            ><i class="fa-solid fa-right-to-bracket"></i> Login</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="Toggle right menu"
+          ></button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="Toggle theme"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <section class="page-header">
+          <h1 id="reports-page-title">
+            <i class="fa-solid fa-file-lines"></i> التقارير والتحليل التاريخي
+          </h1>
+          <p id="reports-page-subtitle">
+            فلترة متقدمة تشمل كل الأيام، مع قراءة تاريخية دقيقة وتقارير تشغيلية
+            مرنة.
+          </p>
+        </section>
+
+        <section
+          class="filters-card prominent-filter"
+          aria-label="Report filters"
+        >
+          <div class="filters-grid">
+            <div class="form-group">
+              <label for="filter-mode" id="filter-mode-label"
+                >نطاق الفلترة</label
+              >
+              <select
+                id="filter-mode"
+                onchange="handleReportModeChange()"
+                title="filter-mode"
+              >
+                <option value="all" selected id="filter-mode-all">
+                  All Days
+                </option>
+                <option value="single" id="filter-mode-single">
+                  Single Day
+                </option>
+                <option value="range" id="filter-mode-range">Date Range</option>
+              </select>
+            </div>
+            <div class="form-group hidden-default" id="single-date-group">
+              <label for="report-date" id="report-date-label">التاريخ</label>
+              <input
+                type="date"
+                id="report-date"
+                title="report-date"
+                onchange="handleReportFilterChange()"
+                oninput="handleReportFilterChange()"
+              />
+            </div>
+            <div class="form-group hidden-default" id="from-date-group">
+              <label for="report-from-date" id="report-from-date-label"
+                >من تاريخ</label
+              >
+              <input
+                type="date"
+                id="report-from-date"
+                title="report-from-date"
+                onchange="handleReportFilterChange()"
+                oninput="handleReportFilterChange()"
+              />
+            </div>
+            <div class="form-group hidden-default" id="to-date-group">
+              <label for="report-to-date" id="report-to-date-label"
+                >إلى تاريخ</label
+              >
+              <input
+                type="date"
+                id="report-to-date"
+                title="report-to-date"
+                onchange="handleReportFilterChange()"
+                oninput="handleReportFilterChange()"
+              />
+            </div>
+            <div class="form-group">
+              <label for="report-employee" id="report-employee-label"
+                >معرّف/اسم الموظف</label
+              >
+              <input
+                id="report-employee"
+                title="report-employee"
+                list="report-employee-list"
+                oninput="handleReportEmployeeInput(this.value)"
+                oncompositionstart="setReportEmployeeComposing(true)"
+                oncompositionend="setReportEmployeeComposing(false, this.value)"
+                autocomplete="off"
+                placeholder="مثال: USR-102 أو Ahmed"
+              />
+              <datalist id="report-employee-list"></datalist>
+            </div>
+            <div class="form-group">
+              <label for="report-status" id="report-status-label">الحالة</label>
+              <select
+                id="report-status"
+                title="report-status"
+                onchange="handleReportFilterChange()"
+              >
+                <option value="" id="report-status-all">All Statuses</option>
+                <option value="present" id="report-status-present">
+                  Present
+                </option>
+                <option value="absent" id="report-status-absent">Absent</option>
+                <option value="late" id="report-status-late">Late</option>
+                <option value="leave" id="report-status-leave">Leave</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filters-actions">
+            <div class="filters-actions-main">
+              <button
+                class="btn btn-primary"
+                onclick="loadReports()"
+                id="reports-apply-btn"
+              >
+                <i class="fa-solid fa-filter"></i> تطبيق الفلاتر
+              </button>
+              <button
+                class="btn btn-secondary"
+                onclick="resetFilters()"
+                id="reports-reset-btn"
+              >
+                إعادة ضبط
+              </button>
+            </div>
+            <div class="export-hub">
+              <button
+                class="btn btn-secondary export-hub-toggle"
+                onclick="toggleReportsExportMenu(event, 'reports-export-menu')"
+                id="reports-export-btn-top"
+              >
+                <span><i class="fa-solid fa-file-export"></i> تصدير</span>
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
+              <div class="export-hub-menu" id="reports-export-menu">
+                <button
+                  class="btn btn-secondary"
+                  onclick="
+                    exportReportsCsv();
+                    closeReportsExportMenu();
+                  "
+                >
+                  <i class="fa-solid fa-file-csv"></i> CSV
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  onclick="
+                    exportReportsExcel();
+                    closeReportsExportMenu();
+                  "
+                >
+                  <i class="fa-solid fa-file-excel"></i> Excel
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  onclick="
+                    exportReportsPdf();
+                    closeReportsExportMenu();
+                  "
+                >
+                  <i class="fa-solid fa-file-pdf"></i> PDF
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="status-inline-msg"
+            id="reports-feedback"
+            aria-live="polite"
+          ></div>
+
+          <div class="summary-grid">
+            <article class="summary-card summary-total">
+              <div class="summary-label" id="sum-total-label">
+                إجمالي السجلات
+              </div>
+              <div class="summary-value" id="sum-total">0</div>
+            </article>
+            <article class="summary-card summary-present">
+              <div class="summary-label" id="sum-present-label">Present</div>
+              <div class="summary-value" id="sum-present">0</div>
+            </article>
+            <article class="summary-card summary-absent">
+              <div class="summary-label" id="sum-absent-label">Absent</div>
+              <div class="summary-value" id="sum-absent">0</div>
+            </article>
+            <article class="summary-card summary-late">
+              <div class="summary-label" id="sum-late-label">Late</div>
+              <div class="summary-value" id="sum-late">0</div>
+            </article>
+            <article class="summary-card summary-leave">
+              <div class="summary-label" id="sum-leave-label">Leave</div>
+              <div class="summary-value" id="sum-leave">0</div>
+            </article>
+            <article class="summary-card summary-kpi">
+              <div class="summary-label" id="sum-attendance-rate-label">
+                Attendance Rate
+              </div>
+              <div class="summary-value" id="sum-attendance-rate">0%</div>
+            </article>
+            <article class="summary-card summary-kpi">
+              <div class="summary-label" id="sum-absence-rate-label">
+                Absence Rate
+              </div>
+              <div class="summary-value" id="sum-absence-rate">0%</div>
+            </article>
+            <article class="summary-card summary-kpi">
+              <div class="summary-label" id="sum-avg-checkin-label">
+                Avg Check In
+              </div>
+              <div class="summary-value" id="sum-avg-checkin">-</div>
+            </article>
+            <article class="summary-card summary-kpi">
+              <div class="summary-label" id="sum-by-car-label">
+                Car Arrivals
+              </div>
+              <div class="summary-value" id="sum-by-car">0</div>
+            </article>
+          </div>
+
+          <div class="insights-grid">
+            <article class="insight-card">
+              <h4 id="top-present-title">Top 3 Attendance</h4>
+              <ul class="insight-list" id="top-present-list"></ul>
+            </article>
+            <article class="insight-card">
+              <h4 id="top-absent-title">Top 3 Absence</h4>
+              <ul class="insight-list" id="top-absent-list"></ul>
+            </article>
+            <article class="insight-card">
+              <h4 id="top-late-title">Top 3 Late</h4>
+              <ul class="insight-list" id="top-late-list"></ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="results-card" aria-label="Report results">
+          <div class="results-head">
+            <div class="results-title">
+              <i class="fa-solid fa-table"></i>
+              <span id="results-title-text">نتائج التقرير</span>
+            </div>
+            <div class="results-tools">
+              <div class="export-hub">
+                <button
+                  class="btn btn-secondary export-hub-toggle"
+                  onclick="
+                    toggleReportsExportMenu(event, 'reports-export-menu-inline')
+                  "
+                  id="reports-export-btn-inline"
+                >
+                  <span><i class="fa-solid fa-file-export"></i> تصدير</span>
+                  <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="export-hub-menu" id="reports-export-menu-inline">
+                  <button
+                    class="btn btn-secondary"
+                    onclick="
+                      exportReportsCsv();
+                      closeReportsExportMenu();
+                    "
+                  >
+                    <i class="fa-solid fa-file-csv"></i> CSV
+                  </button>
+                  <button
+                    class="btn btn-secondary"
+                    onclick="
+                      exportReportsExcel();
+                      closeReportsExportMenu();
+                    "
+                  >
+                    <i class="fa-solid fa-file-excel"></i> Excel
+                  </button>
+                  <button
+                    class="btn btn-secondary"
+                    onclick="
+                      exportReportsPdf();
+                      closeReportsExportMenu();
+                    "
+                  >
+                    <i class="fa-solid fa-file-pdf"></i> PDF
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="users-table">
+            <table>
+              <thead>
+                <tr>
+                  <th id="th-index">#</th>
+                  <th id="th-date">التاريخ</th>
+                  <th id="th-employee">الموظف</th>
+                  <th id="th-status">الحالة</th>
+                  <th id="th-checkin">الحضور</th>
+                  <th id="th-checkout">الانصراف</th>
+                  <th id="th-bycar">وصل بسيارة</th>
+                  <th id="th-notes">ملاحظات</th>
+                </tr>
+              </thead>
+              <tbody id="reports-body"></tbody>
+            </table>
+          </div>
+          <div class="pagination-wrap" id="reports-pagination-wrap" hidden>
+            <div
+              class="pagination-actions"
+              id="reports-pagination-actions"
+            ></div>
+            <div class="page-meta" id="reports-pagination-meta"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+      let reportRows = [];
+      let reportEmployeeDirectory = [];
+      let reportAutoFilterTimer = null;
+      let reportLoadRequestId = 0;
+      let reportEmployeeComposing = false;
+      let reportCurrentPage = 1;
+      const REPORT_PAGE_SIZE = 12;
+
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function langIsEnglish() {
+        return getCurrentLanguage() === "en";
+      }
+
+      function textByLang(arText, enText) {
+        return langIsEnglish() ? enText : arText;
+      }
+
+      function applyReportsLanguage() {
+        const isEn = langIsEnglish();
+
+        const setText = (id, value) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = value;
+        };
+
+        setText(
+          "reports-page-title",
+          isEn
+            ? "Reports & Historical Analytics"
+            : "التقارير والتحليل التاريخي",
+        );
+        setText(
+          "reports-page-subtitle",
+          isEn
+            ? "Advanced filtering across all days with accurate historical insights."
+            : "فلترة متقدمة تشمل كل الأيام، مع قراءة تاريخية دقيقة وتقارير تشغيلية مرنة.",
+        );
+
+        setText("filter-mode-label", isEn ? "Filter Scope" : "نطاق الفلترة");
+        setText("filter-mode-all", isEn ? "All Days" : "كل الأيام");
+        setText("filter-mode-single", isEn ? "Single Day" : "يوم واحد");
+        setText("filter-mode-range", isEn ? "Date Range" : "نطاق زمني");
+        setText("report-date-label", isEn ? "Date" : "التاريخ");
+        setText("report-from-date-label", isEn ? "From" : "من تاريخ");
+        setText("report-to-date-label", isEn ? "To" : "إلى تاريخ");
+        setText(
+          "report-employee-label",
+          isEn ? "Employee ID / Name" : "معرّف/اسم الموظف",
+        );
+        setText("report-status-label", isEn ? "Status" : "الحالة");
+        setText("report-status-all", isEn ? "All Statuses" : "كل الحالات");
+        setText("report-status-present", isEn ? "Present" : "حاضر");
+        setText("report-status-absent", isEn ? "Absent" : "غائب");
+        setText("report-status-late", isEn ? "Late" : "متأخر");
+        setText("report-status-leave", isEn ? "Leave" : "إجازة");
+
+        const employeeFilterInput = document.getElementById("report-employee");
+        if (employeeFilterInput) {
+          employeeFilterInput.placeholder = isEn
+            ? "Example: USR-102 or Ahmed"
+            : "مثال: USR-102 أو Ahmed";
+        }
+
+        const applyBtn = document.getElementById("reports-apply-btn");
+        if (applyBtn) {
+          applyBtn.innerHTML = isEn
+            ? '<i class="fa-solid fa-filter"></i> Apply Filters'
+            : '<i class="fa-solid fa-filter"></i> تطبيق الفلاتر';
+        }
+
+        const exportTopBtn = document.getElementById("reports-export-btn-top");
+        if (exportTopBtn) {
+          exportTopBtn.innerHTML = isEn
+            ? '<span><i class="fa-solid fa-file-export"></i> Export</span><i class="fa-solid fa-chevron-down"></i>'
+            : '<span><i class="fa-solid fa-file-export"></i> تصدير</span><i class="fa-solid fa-chevron-down"></i>';
+        }
+
+        const exportInlineBtn = document.getElementById(
+          "reports-export-btn-inline",
+        );
+        if (exportInlineBtn) {
+          exportInlineBtn.innerHTML = isEn
+            ? '<span><i class="fa-solid fa-file-export"></i> Export</span><i class="fa-solid fa-chevron-down"></i>'
+            : '<span><i class="fa-solid fa-file-export"></i> تصدير</span><i class="fa-solid fa-chevron-down"></i>';
+        }
+
+        setText("reports-reset-btn", isEn ? "Reset" : "إعادة ضبط");
+        setText("sum-total-label", isEn ? "Total Records" : "إجمالي السجلات");
+        setText("sum-present-label", isEn ? "Present" : "حاضر");
+        setText("sum-absent-label", isEn ? "Absent" : "غائب");
+        setText("sum-late-label", isEn ? "Late" : "متأخر");
+        setText("sum-leave-label", isEn ? "Leave" : "إجازة");
+        setText(
+          "sum-attendance-rate-label",
+          isEn ? "Attendance Rate" : "نسبة الحضور",
+        );
+        setText(
+          "sum-absence-rate-label",
+          isEn ? "Absence Rate" : "نسبة الغياب",
+        );
+        setText(
+          "sum-avg-checkin-label",
+          isEn ? "Avg Check In" : "متوسط وقت الحضور",
+        );
+        setText("sum-by-car-label", isEn ? "Car Arrivals" : "الوصول بسيارة");
+        setText("top-present-title", isEn ? "Top 3 Attendance" : "أعلى 3 حضور");
+        setText("top-absent-title", isEn ? "Top 3 Absence" : "أعلى 3 غياب");
+        setText("top-late-title", isEn ? "Top 3 Late" : "أعلى 3 تأخير");
+        setText(
+          "results-title-text",
+          isEn ? "Report Results" : "نتائج التقرير",
+        );
+
+        setText("th-date", isEn ? "Date" : "التاريخ");
+        setText("th-employee", isEn ? "Employee" : "الموظف");
+        setText("th-status", isEn ? "Status" : "الحالة");
+        setText("th-checkin", isEn ? "Check In" : "الحضور");
+        setText("th-checkout", isEn ? "Check Out" : "الانصراف");
+        setText("th-bycar", isEn ? "By Car" : "وصل بسيارة");
+        setText("th-notes", isEn ? "Notes" : "ملاحظات");
+      }
+
+      function setFeedback(type, message) {
+        const el = document.getElementById("reports-feedback");
+        el.classList.remove("is-success", "is-error", "is-warning");
+        if (type) {
+          el.classList.add(`is-${type}`);
+        }
+        el.textContent = message || "";
+      }
+
+      function updateFilterVisibility() {
+        const mode = document.getElementById("filter-mode").value;
+        document.getElementById("single-date-group").style.display =
+          mode === "single" ? "block" : "none";
+        document.getElementById("from-date-group").style.display =
+          mode === "range" ? "block" : "none";
+        document.getElementById("to-date-group").style.display =
+          mode === "range" ? "block" : "none";
+      }
+
+      function normalizeRows(input) {
+        const list = Array.isArray(input)
+          ? input
+          : Array.isArray(input?.records)
+            ? input.records
+            : Array.isArray(input?.data)
+              ? input.data
+              : [];
+
+        return list.map((row, idx) => ({
+          id: row.id || row._id || `r-${idx}`,
+          date: row.date || new Date().toISOString().slice(0, 10),
+          employeeName:
+            row.employeeName ||
+            row.name ||
+            row.employee ||
+            row.email ||
+            row.employeeId ||
+            "-",
+          status: String(row.status || "unknown").toLowerCase(),
+          checkIn: row.checkIn || row.timeIn || "-",
+          checkOut: row.checkOut || row.timeOut || "-",
+          arrivedByCar:
+            row.arrivedByCar === true ||
+            String(row.arrivedByCar || "")
+              .toLowerCase()
+              .trim() === "true",
+          arrivalVehiclePlate:
+            row.arrivalVehiclePlate || row.vehiclePlate || "",
+          notes: row.notes || "-",
+        }));
+      }
+
+      function normalizeEmployeeDirectory(payload) {
+        const source = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.employees)
+            ? payload.employees
+            : Array.isArray(payload?.data)
+              ? payload.data
+              : [];
+
+        const map = new Map();
+
+        source.forEach((row, idx) => {
+          const id = String(
+            row?.id ||
+              row?._id ||
+              row?.employeeId ||
+              row?.cardNumber ||
+              `emp-${idx}`,
+          ).trim();
+          const name = String(
+            row?.name || row?.fullName || row?.username || row?.email || "",
+          ).trim();
+
+          if (!id && !name) return;
+
+          const finalId = id || name;
+          const finalName = name || id;
+          map.set(finalId, {
+            id: finalId,
+            name: finalName,
+            searchText: `${finalId} ${finalName}`.toLowerCase(),
+          });
+        });
+
+        return [...map.values()].sort((a, b) =>
+          a.name.localeCompare(b.name, "ar", { sensitivity: "base" }),
+        );
+      }
+
+      function refreshEmployeeSuggestions(query = "") {
+        const datalist = document.getElementById("report-employee-list");
+        if (!datalist) return;
+
+        const q = String(query || "")
+          .trim()
+          .toLowerCase();
+
+        const matched = q
+          ? reportEmployeeDirectory.filter((employee) =>
+              employee.searchText.includes(q),
+            )
+          : reportEmployeeDirectory;
+
+        const limited = matched.slice(0, 25);
+
+        datalist.innerHTML = limited
+          .map(
+            (employee) =>
+              `<option value="${escapeHtml(employee.id)}">${escapeHtml(employee.name)}</option><option value="${escapeHtml(employee.name)}">${escapeHtml(employee.id)}</option>`,
+          )
+          .join("");
+      }
+
+      function closeReportsExportMenu() {
+        document
+          .querySelectorAll(".export-hub-menu")
+          .forEach((menu) => menu.classList.remove("show"));
+      }
+
+      function toggleReportsExportMenu(event, menuId) {
+        event?.stopPropagation();
+        const menu = document.getElementById(menuId);
+        if (!menu) return;
+
+        const shouldShow = !menu.classList.contains("show");
+        closeReportsExportMenu();
+        if (shouldShow) {
+          menu.classList.add("show");
+        }
+      }
+
+      function scheduleReportAutoFilter(delayMs = 320, resetPage = true) {
+        if (reportAutoFilterTimer) {
+          clearTimeout(reportAutoFilterTimer);
+        }
+
+        if (resetPage) {
+          reportCurrentPage = 1;
+        }
+
+        reportAutoFilterTimer = setTimeout(() => {
+          loadReports();
+        }, delayMs);
+      }
+
+      function handleReportFilterChange() {
+        scheduleReportAutoFilter(180, true);
+      }
+
+      function handleReportModeChange() {
+        updateFilterVisibility();
+        scheduleReportAutoFilter(180, true);
+      }
+
+      function handleReportEmployeeInput(value) {
+        refreshEmployeeSuggestions(value);
+        if (reportEmployeeComposing) return;
+        scheduleReportAutoFilter();
+      }
+
+      function setReportEmployeeComposing(isComposing, value = "") {
+        reportEmployeeComposing = Boolean(isComposing);
+        if (!reportEmployeeComposing) {
+          refreshEmployeeSuggestions(value);
+          scheduleReportAutoFilter(120, true);
+        }
+      }
+
+      async function loadReportEmployeeDirectory() {
+        try {
+          const data = await API.employees.getAll();
+          reportEmployeeDirectory = normalizeEmployeeDirectory(data);
+        } catch {
+          reportEmployeeDirectory = [];
+        }
+
+        refreshEmployeeSuggestions("");
+      }
+
+      function statusBadge(status) {
+        const normalized = String(status || "unknown").toLowerCase();
+        const cssClass = ["present", "absent", "late", "leave"].includes(
+          normalized,
+        )
+          ? normalized
+          : "unknown";
+        const labels = {
+          present: langIsEnglish() ? "Present" : "حاضر",
+          absent: langIsEnglish() ? "Absent" : "غائب",
+          late: langIsEnglish() ? "Late" : "متأخر",
+          leave: langIsEnglish() ? "Leave" : "إجازة",
+          unknown: langIsEnglish() ? "Unknown" : "غير معروف",
+        };
+        return `<span class="status-badge-inline status-${cssClass}">${labels[cssClass]}</span>`;
+      }
+
+      function reportStatusLabel(status) {
+        const normalized = String(status || "unknown").toLowerCase();
+        const labels = {
+          present: langIsEnglish() ? "Present" : "حاضر",
+          absent: langIsEnglish() ? "Absent" : "غائب",
+          late: langIsEnglish() ? "Late" : "متأخر",
+          leave: langIsEnglish() ? "Leave" : "إجازة",
+          unknown: langIsEnglish() ? "Unknown" : "غير معروف",
+        };
+
+        return labels[normalized] || labels.unknown;
+      }
+
+      function byCarBadge(value, plate = "") {
+        const isByCar = value === true;
+        const label = isByCar
+          ? langIsEnglish()
+            ? "Yes"
+            : "نعم"
+          : langIsEnglish()
+            ? "No"
+            : "لا";
+        const cleanPlate = String(plate || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+        const plateText = isByCar && cleanPlate ? ` (${cleanPlate})` : "";
+
+        return `<span class="by-car-chip ${isByCar ? "yes" : "no"}">${label}${plateText}</span>`;
+      }
+
+      function renderTopThreeInsights() {
+        const presentList = document.getElementById("top-present-list");
+        const absentList = document.getElementById("top-absent-list");
+        const lateList = document.getElementById("top-late-list");
+        if (!presentList || !absentList || !lateList) return;
+
+        if (!reportRows.length) {
+          const empty = `<li>${langIsEnglish() ? "No data" : "لا توجد بيانات"}</li>`;
+          presentList.innerHTML = empty;
+          absentList.innerHTML = empty;
+          lateList.innerHTML = empty;
+          return;
+        }
+
+        const stats = new Map();
+        reportRows.forEach((row) => {
+          const key = String(row.employeeName || "-").trim() || "-";
+          if (!stats.has(key)) {
+            stats.set(key, { present: 0, absent: 0, late: 0 });
+          }
+
+          const bucket = stats.get(key);
+          if (row.status === "present") bucket.present += 1;
+          if (row.status === "absent") bucket.absent += 1;
+          if (row.status === "late") bucket.late += 1;
+        });
+
+        const sortedBy = (field) =>
+          [...stats.entries()]
+            .sort((a, b) => b[1][field] - a[1][field])
+            .slice(0, 3)
+            .map(
+              ([name, values]) =>
+                `<li><span>${name}</span><strong>${values[field]}</strong></li>`,
+            )
+            .join("") ||
+          `<li>${langIsEnglish() ? "No data" : "لا توجد بيانات"}</li>`;
+
+        presentList.innerHTML = sortedBy("present");
+        absentList.innerHTML = sortedBy("absent");
+        lateList.innerHTML = sortedBy("late");
+      }
+
+      function formatDate(dateValue) {
+        if (!dateValue) return "-";
+        const d = new Date(dateValue);
+        if (Number.isNaN(d.getTime())) return String(dateValue);
+        return d.toLocaleDateString(langIsEnglish() ? "en-US" : "ar-SA");
+      }
+
+      function parseTimeToMinutes(value) {
+        const source = String(value || "").trim();
+        if (!source || source === "-") return null;
+
+        const match = source.match(/(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)?/);
+        if (!match) return null;
+
+        let hours = Number(match[1]);
+        const minutes = Number(match[2]);
+        const period = String(match[3] || "").toLowerCase();
+
+        if (
+          !Number.isFinite(hours) ||
+          !Number.isFinite(minutes) ||
+          minutes > 59
+        ) {
+          return null;
+        }
+
+        if (period === "pm" && hours < 12) hours += 12;
+        if (period === "am" && hours === 12) hours = 0;
+        if (hours > 23) return null;
+
+        return hours * 60 + minutes;
+      }
+
+      function formatAverageTime(minutesValue) {
+        if (!Number.isFinite(minutesValue)) return "-";
+        const hours = Math.floor(minutesValue / 60)
+          .toString()
+          .padStart(2, "0");
+        const minutes = Math.floor(minutesValue % 60)
+          .toString()
+          .padStart(2, "0");
+        return `${hours}:${minutes}`;
+      }
+
+      function updateSummary() {
+        const total = reportRows.length;
+        const present = reportRows.filter((r) => r.status === "present").length;
+        const absent = reportRows.filter((r) => r.status === "absent").length;
+        const late = reportRows.filter((r) => r.status === "late").length;
+        const leave = reportRows.filter((r) => r.status === "leave").length;
+        const byCar = reportRows.filter((r) => r.arrivedByCar === true).length;
+
+        const attendanceRate = total
+          ? Math.round(((present + late + leave) / total) * 100)
+          : 0;
+        const absenceRate = total ? Math.round((absent / total) * 100) : 0;
+
+        const checkInMinutes = reportRows
+          .map((row) => parseTimeToMinutes(row.checkIn))
+          .filter((value) => Number.isFinite(value));
+        const avgCheckIn = checkInMinutes.length
+          ? checkInMinutes.reduce((sum, value) => sum + value, 0) /
+            checkInMinutes.length
+          : NaN;
+
+        document.getElementById("sum-total").textContent = total;
+        document.getElementById("sum-present").textContent = present;
+        document.getElementById("sum-absent").textContent = absent;
+        document.getElementById("sum-late").textContent = late;
+        document.getElementById("sum-leave").textContent = leave;
+        document.getElementById("sum-attendance-rate").textContent =
+          `${attendanceRate}%`;
+        document.getElementById("sum-absence-rate").textContent =
+          `${absenceRate}%`;
+        document.getElementById("sum-avg-checkin").textContent =
+          formatAverageTime(avgCheckIn);
+        document.getElementById("sum-by-car").textContent = byCar;
+
+        renderTopThreeInsights();
+      }
+
+      function getTotalPages() {
+        return Math.max(1, Math.ceil(reportRows.length / REPORT_PAGE_SIZE));
+      }
+
+      function clampPage(page) {
+        const parsed = Number(page);
+        if (!Number.isFinite(parsed)) return 1;
+        return Math.min(Math.max(Math.floor(parsed), 1), getTotalPages());
+      }
+
+      function syncFiltersToUrl() {
+        const params = new URLSearchParams();
+        const mode = document.getElementById("filter-mode").value;
+        const date = document.getElementById("report-date").value;
+        const fromDate = document.getElementById("report-from-date").value;
+        const toDate = document.getElementById("report-to-date").value;
+        const query = document.getElementById("report-employee").value.trim();
+        const status = document.getElementById("report-status").value;
+
+        if (mode && mode !== "all") params.set("mode", mode);
+        if (mode === "single" && date) params.set("date", date);
+        if (mode === "range" && fromDate) params.set("from", fromDate);
+        if (mode === "range" && toDate) params.set("to", toDate);
+        if (query) params.set("q", query);
+        if (status) params.set("status", status);
+        if (reportCurrentPage > 1)
+          params.set("page", String(reportCurrentPage));
+
+        const nextUrl = params.toString()
+          ? `${window.location.pathname}?${params.toString()}`
+          : window.location.pathname;
+
+        window.history.replaceState({}, "", nextUrl);
+      }
+
+      function hydrateFiltersFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const mode = params.get("mode");
+        const date = params.get("date");
+        const fromDate = params.get("from");
+        const toDate = params.get("to");
+        const query = params.get("q");
+        const status = params.get("status");
+        const page = params.get("page");
+
+        if (["all", "single", "range"].includes(mode || "")) {
+          document.getElementById("filter-mode").value = mode;
+        }
+        if (date) document.getElementById("report-date").value = date;
+        if (fromDate)
+          document.getElementById("report-from-date").value = fromDate;
+        if (toDate) document.getElementById("report-to-date").value = toDate;
+        if (query) document.getElementById("report-employee").value = query;
+        if (status) document.getElementById("report-status").value = status;
+
+        const parsedPage = Number(page || 1);
+        reportCurrentPage =
+          Number.isFinite(parsedPage) && parsedPage > 0
+            ? Math.floor(parsedPage)
+            : 1;
+      }
+
+      function renderPagination() {
+        const wrap = document.getElementById("reports-pagination-wrap");
+        const actions = document.getElementById("reports-pagination-actions");
+        const meta = document.getElementById("reports-pagination-meta");
+        if (!wrap || !actions || !meta) return;
+
+        const totalRows = reportRows.length;
+        const totalPages = getTotalPages();
+
+        if (totalRows <= REPORT_PAGE_SIZE) {
+          wrap.hidden = true;
+          return;
+        }
+
+        reportCurrentPage = clampPage(reportCurrentPage);
+        const lang = getCurrentLanguage();
+
+        const prevLabel = lang === "en" ? "Prev" : "السابق";
+        const nextLabel = lang === "en" ? "Next" : "التالي";
+
+        const visiblePages = [];
+        for (let i = 1; i <= totalPages; i += 1) {
+          if (
+            i === 1 ||
+            i === totalPages ||
+            Math.abs(i - reportCurrentPage) <= 1
+          ) {
+            visiblePages.push(i);
+          }
+        }
+
+        const dedupedPages = [...new Set(visiblePages)].sort((a, b) => a - b);
+
+        const parts = [];
+        parts.push(
+          `<button class="page-btn" ${reportCurrentPage <= 1 ? "disabled" : ""} onclick="goToReportPage(${reportCurrentPage - 1})">${prevLabel}</button>`,
+        );
+
+        dedupedPages.forEach((pageNumber, index) => {
+          const prevPage = dedupedPages[index - 1];
+          if (prevPage && pageNumber - prevPage > 1) {
+            parts.push('<button class="page-btn" disabled>...</button>');
+          }
+
+          parts.push(
+            `<button class="page-btn ${pageNumber === reportCurrentPage ? "active" : ""}" onclick="goToReportPage(${pageNumber})">${pageNumber}</button>`,
+          );
+        });
+
+        parts.push(
+          `<button class="page-btn" ${reportCurrentPage >= totalPages ? "disabled" : ""} onclick="goToReportPage(${reportCurrentPage + 1})">${nextLabel}</button>`,
+        );
+
+        actions.innerHTML = parts.join("");
+
+        const start = (reportCurrentPage - 1) * REPORT_PAGE_SIZE + 1;
+        const end = Math.min(reportCurrentPage * REPORT_PAGE_SIZE, totalRows);
+        meta.textContent =
+          lang === "en"
+            ? `Showing ${start}-${end} of ${totalRows}`
+            : `عرض ${start}-${end} من ${totalRows}`;
+
+        wrap.hidden = false;
+      }
+
+      function goToReportPage(pageNumber) {
+        reportCurrentPage = clampPage(pageNumber);
+        renderTable();
+        syncFiltersToUrl();
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById("reports-body");
+
+        if (!reportRows.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="employees-empty">${langIsEnglish() ? "No report rows found" : "لا توجد سجلات مطابقة"}</td></tr>`;
+          updateSummary();
+          renderPagination();
+          return;
+        }
+
+        reportCurrentPage = clampPage(reportCurrentPage);
+        const startIndex = (reportCurrentPage - 1) * REPORT_PAGE_SIZE;
+        const pageRows = reportRows.slice(
+          startIndex,
+          startIndex + REPORT_PAGE_SIZE,
+        );
+
+        tbody.innerHTML = pageRows
+          .map((row, index) => {
+            return `
+              <tr>
+                <td>${startIndex + index + 1}</td>
+                <td>${formatDate(row.date)}</td>
+                <td>${row.employeeName}</td>
+                <td>${statusBadge(row.status)}</td>
+                <td>${row.checkIn || "-"}</td>
+                <td>${row.checkOut || "-"}</td>
+                <td>${byCarBadge(row.arrivedByCar, row.arrivalVehiclePlate)}</td>
+                <td>${row.notes || "-"}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        updateSummary();
+        renderPagination();
+      }
+
+      function renderLoadingRows(count = 6) {
+        const tbody = document.getElementById("reports-body");
+        const paginationWrap = document.getElementById(
+          "reports-pagination-wrap",
+        );
+        if (paginationWrap) paginationWrap.hidden = true;
+        const rowTemplate = `
+          <tr>
+            <td class="skeleton-cell"><div class="skeleton-line"></div></td>
+            <td class="skeleton-cell"><div class="skeleton-line"></div></td>
+            <td class="skeleton-cell"><div class="skeleton-line"></div></td>
+            <td class="skeleton-cell"><div class="skeleton-line"></div></td>
+            <td class="skeleton-cell"><div class="skeleton-line"></div></td>
+            <td class="skeleton-cell"><div class="skeleton-line"></div></td>
+            <td class="skeleton-cell"><div class="skeleton-line"></div></td>
+            <td class="skeleton-cell"><div class="skeleton-line"></div></td>
+          </tr>
+        `;
+
+        tbody.innerHTML = new Array(count).fill(rowTemplate).join("");
+      }
+
+      function getFilters() {
+        const mode = document.getElementById("filter-mode").value;
+        const status = document.getElementById("report-status").value;
+        const employeeQuery = document
+          .getElementById("report-employee")
+          .value.trim();
+
+        const filters = {
+          status,
+          query: employeeQuery,
+          allDays: mode === "all",
+        };
+
+        if (mode === "single") {
+          filters.date = document.getElementById("report-date").value;
+        }
+
+        if (mode === "range") {
+          filters.fromDate = document.getElementById("report-from-date").value;
+          filters.toDate = document.getElementById("report-to-date").value;
+        }
+
+        const normalizedEmployeeQuery = employeeQuery.toLowerCase();
+        const directMatch = reportEmployeeDirectory.find(
+          (employee) =>
+            employee.id.toLowerCase() === normalizedEmployeeQuery ||
+            employee.name.toLowerCase() === normalizedEmployeeQuery,
+        );
+
+        if (directMatch) {
+          filters.employeeId = directMatch.id;
+          return filters;
+        }
+
+        const prefixedIdMatch = employeeQuery.match(
+          /^([a-z0-9_-]{3,})\s*[-–]/i,
+        );
+        if (prefixedIdMatch) {
+          filters.employeeId = prefixedIdMatch[1];
+          return filters;
+        }
+
+        // If the user enters an id-like token, pass it to employeeId for precise filtering.
+        if (
+          /^[a-z0-9_-]{3,}$/i.test(employeeQuery) &&
+          !employeeQuery.includes(" ")
+        ) {
+          filters.employeeId = employeeQuery;
+        }
+
+        return filters;
+      }
+
+      async function loadReports() {
+        const requestId = ++reportLoadRequestId;
+        const filters = getFilters();
+
+        if (
+          filters.fromDate &&
+          filters.toDate &&
+          filters.fromDate > filters.toDate
+        ) {
+          setFeedback(
+            "warning",
+            langIsEnglish() ? "Invalid date range" : "نطاق التاريخ غير صحيح",
+          );
+          return;
+        }
+
+        renderLoadingRows();
+        setFeedback(
+          "",
+          langIsEnglish()
+            ? "Loading report data..."
+            : "جاري تحميل بيانات التقرير...",
+        );
+
+        try {
+          const rows = await API.attendance.getHistory(filters);
+          if (requestId !== reportLoadRequestId) return;
+          reportRows = normalizeRows(rows);
+          renderTable();
+          syncFiltersToUrl();
+          setFeedback(
+            "success",
+            langIsEnglish()
+              ? `Loaded ${reportRows.length} record(s)`
+              : `تم تحميل ${reportRows.length} سجل`,
+          );
+        } catch (err) {
+          if (requestId !== reportLoadRequestId) return;
+          reportRows = [];
+          renderTable();
+          syncFiltersToUrl();
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Failed to load reports"
+                : "تعذر تحميل التقارير"),
+          );
+        }
+      }
+
+      function exportReportsCsv() {
+        if (!reportRows.length) {
+          setFeedback(
+            "warning",
+            langIsEnglish() ? "No rows to export" : "لا توجد سجلات للتصدير",
+          );
+          return;
+        }
+
+        const lines = ["Date,Employee,Status,CheckIn,CheckOut,ByCar,Notes"];
+        reportRows.forEach((row) => {
+          const byCarText = row.arrivedByCar
+            ? langIsEnglish()
+              ? `Yes${row.arrivalVehiclePlate ? ` (${row.arrivalVehiclePlate})` : ""}`
+              : `نعم${row.arrivalVehiclePlate ? ` (${row.arrivalVehiclePlate})` : ""}`
+            : langIsEnglish()
+              ? "No"
+              : "لا";
+
+          lines.push(
+            [
+              row.date,
+              row.employeeName,
+              row.status,
+              row.checkIn,
+              row.checkOut,
+              byCarText,
+              row.notes,
+            ]
+              .map((cell) => `"${String(cell || "").replace(/"/g, '""')}"`)
+              .join(","),
+          );
+        });
+
+        const blob = new Blob([lines.join("\n")], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `attendance-reports-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setFeedback(
+          "success",
+          langIsEnglish() ? "CSV exported" : "تم تصدير CSV",
+        );
+      }
+
+      function exportReportsExcel() {
+        if (!reportRows.length) {
+          setFeedback(
+            "warning",
+            langIsEnglish() ? "No rows to export" : "لا توجد سجلات للتصدير",
+          );
+          return;
+        }
+
+        const header = [
+          langIsEnglish() ? "Date" : "التاريخ",
+          langIsEnglish() ? "Employee" : "الموظف",
+          langIsEnglish() ? "Status" : "الحالة",
+          langIsEnglish() ? "Check In" : "الحضور",
+          langIsEnglish() ? "Check Out" : "الانصراف",
+          langIsEnglish() ? "By Car" : "وصل بسيارة",
+          langIsEnglish() ? "Notes" : "ملاحظات",
+        ];
+
+        const rows = reportRows
+          .map((row) => {
+            const byCarText = row.arrivedByCar
+              ? langIsEnglish()
+                ? `Yes${row.arrivalVehiclePlate ? ` (${row.arrivalVehiclePlate})` : ""}`
+                : `نعم${row.arrivalVehiclePlate ? ` (${row.arrivalVehiclePlate})` : ""}`
+              : langIsEnglish()
+                ? "No"
+                : "لا";
+
+            return [
+              row.date,
+              row.employeeName,
+              reportStatusLabel(row.status || "unknown"),
+              row.checkIn || "-",
+              row.checkOut || "-",
+              byCarText,
+              row.notes || "-",
+            ];
+          })
+          .map(
+            (cells) =>
+              `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`,
+          )
+          .join("");
+
+        const html = `
+          <table border="1">
+            <thead><tr>${header.map((cell) => `<th>${escapeHtml(cell)}</th>`).join("")}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+
+        const blob = new Blob([`\ufeff${html}`], {
+          type: "application/vnd.ms-excel;charset=utf-8;",
+        });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `attendance-reports-${new Date().toISOString().slice(0, 10)}.xls`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setFeedback(
+          "success",
+          langIsEnglish() ? "Excel exported" : "تم تصدير Excel",
+        );
+      }
+
+      function exportReportsPdf() {
+        if (!reportRows.length) {
+          setFeedback(
+            "warning",
+            langIsEnglish() ? "No rows to export" : "لا توجد سجلات للتصدير",
+          );
+          return;
+        }
+
+        const dateLabel = new Date().toLocaleDateString(
+          langIsEnglish() ? "en-US" : "ar-SA",
+          { year: "numeric", month: "long", day: "numeric" },
+        );
+
+        const rowsHtml = reportRows
+          .map((row, index) => {
+            const byCarText = row.arrivedByCar
+              ? langIsEnglish()
+                ? `Yes${row.arrivalVehiclePlate ? ` (${escapeHtml(row.arrivalVehiclePlate)})` : ""}`
+                : `نعم${row.arrivalVehiclePlate ? ` (${escapeHtml(row.arrivalVehiclePlate)})` : ""}`
+              : langIsEnglish()
+                ? "No"
+                : "لا";
+
+            return `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHtml(formatDate(row.date))}</td>
+                <td>${escapeHtml(row.employeeName || "-")}</td>
+                <td>${escapeHtml(reportStatusLabel(row.status || "unknown"))}</td>
+                <td>${escapeHtml(row.checkIn || "-")}</td>
+                <td>${escapeHtml(row.checkOut || "-")}</td>
+                <td>${byCarText}</td>
+                <td>${escapeHtml(row.notes || "-")}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        const printWindow = window.open("", "_blank", "width=1120,height=760");
+        if (!printWindow) {
+          setFeedback(
+            "error",
+            langIsEnglish()
+              ? "Please allow popups to export PDF"
+              : "يرجى السماح بالنوافذ المنبثقة لتصدير PDF",
+          );
+          return;
+        }
+
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>${langIsEnglish() ? "Attendance Reports" : "تقارير الحضور"}</title>
+              <style>
+                body { font-family: Segoe UI, Tahoma, sans-serif; padding: 20px; }
+                h1 { margin: 0 0 6px; }
+                p { margin: 0 0 14px; color: #475569; }
+                table { width: 100%; border-collapse: collapse; }
+                th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+                th { background: #e2e8f0; }
+              </style>
+            </head>
+            <body>
+              <h1>${langIsEnglish() ? "Be Ready Reports" : "تقارير Be Ready"}</h1>
+              <p>${langIsEnglish() ? "Date" : "التاريخ"}: ${dateLabel}</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>${langIsEnglish() ? "Date" : "التاريخ"}</th>
+                    <th>${langIsEnglish() ? "Employee" : "الموظف"}</th>
+                    <th>${langIsEnglish() ? "Status" : "الحالة"}</th>
+                    <th>${langIsEnglish() ? "Check In" : "الحضور"}</th>
+                    <th>${langIsEnglish() ? "Check Out" : "الانصراف"}</th>
+                    <th>${langIsEnglish() ? "By Car" : "وصل بسيارة"}</th>
+                    <th>${langIsEnglish() ? "Notes" : "ملاحظات"}</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+
+        setFeedback(
+          "success",
+          langIsEnglish() ? "PDF export started" : "تم بدء تصدير PDF",
+        );
+      }
+
+      function resetFilters() {
+        reportCurrentPage = 1;
+        document.getElementById("filter-mode").value = "all";
+        document.getElementById("report-date").value = "";
+        document.getElementById("report-from-date").value = "";
+        document.getElementById("report-to-date").value = "";
+        document.getElementById("report-employee").value = "";
+        document.getElementById("report-status").value = "";
+        refreshEmployeeSuggestions("");
+        updateFilterVisibility();
+        loadReports();
+      }
+
+      window.addEventListener("languageChanged", () => {
+        applyReportsLanguage();
+        renderTable();
+        updateSummary();
+      });
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        if (!API.requireAuth()) return;
+        initHeaderControls();
+        hydrateFiltersFromUrl();
+        applyReportsLanguage();
+        updateFilterVisibility();
+        await loadReportEmployeeDirectory();
+        refreshEmployeeSuggestions(
+          document.getElementById("report-employee")?.value || "",
+        );
+        await loadReports();
+
+        document.addEventListener("click", (event) => {
+          if (!event.target.closest(".export-hub")) {
+            closeReportsExportMenu();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

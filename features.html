@@ -1,0 +1,612 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="اكتشف مميزات Be Ready - مراقبة ذكية، تنبيهات فورية، تشفير متقدم، وتكامل مع الأنظمة"
+    />
+    <meta
+      name="keywords"
+      content="مميزات أمان, مراقبة ذكية, تنبيهات, تشفير, Be Ready, مصر"
+    />
+    <meta name="author" content="Be Ready Egypt" />
+    <!-- meta name="theme-color" removed for linting -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="#0f172a" />
+    <meta property="og:title" content="المميزات - Be Ready" />
+    <meta
+      property="og:description"
+      content="جميع الميزات القوية لنظام أمان Be Ready"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="logo.svg" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>المميزات - Be Ready</title>
+    <script src="notifications.js" defer></script>
+    <script src="language.js" defer></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* === Features Page Specific Styles === */
+      .page-header {
+        padding: 5rem 2rem;
+        text-align: center;
+        background: linear-gradient(
+          180deg,
+          rgba(14, 165, 233, 0.06) 0%,
+          rgba(17, 24, 39, 0.5) 100%
+        );
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        backdrop-filter: blur(16px) saturate(180%);
+        border-bottom: 1px solid var(--border-color);
+        animation: depthSlide 0.8s ease;
+        transform-style: preserve-3d;
+        perspective: 1200px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Decorative orb behind page header */
+      .page-header::after {
+        content: "";
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(14, 165, 233, 0.08) 0%,
+          transparent 70%
+        );
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      body.light-mode .page-header {
+        background: linear-gradient(
+          180deg,
+          rgba(14, 165, 233, 0.04) 0%,
+          rgba(241, 245, 249, 0.8) 100%
+        );
+      }
+
+      .page-header h1 {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(
+          135deg,
+          var(--neon-blue) 0%,
+          var(--neon-cyan) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: scaleIn 0.6s ease;
+        text-shadow: 0 0 30px rgba(14, 165, 233, 0.3);
+        transform: translateZ(20px);
+      }
+
+      .page-header p {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        max-width: 600px;
+        margin: 0 auto;
+        animation: depthSlide 0.6s ease 0.1s both;
+        transform: translateZ(10px);
+      }
+
+      .features-section {
+        padding: 4rem 2rem;
+        animation: slideUp 0.8s ease 0.2s both;
+      }
+
+      .features-list {
+        display: grid;
+        gap: 3rem;
+      }
+
+      .feature-item {
+        background: var(--card-bg);
+        -webkit-backdrop-filter: blur(10px) saturate(160%);
+        backdrop-filter: blur(10px) saturate(160%);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 2.5rem;
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 2rem;
+        align-items: start;
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        animation: depthSlide 0.6s ease forwards;
+        opacity: 0;
+        position: relative;
+        overflow: hidden;
+        transform-style: preserve-3d;
+        box-shadow: 0 4px 24px var(--shadow-color);
+      }
+
+      .feature-item::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          135deg,
+          rgba(14, 165, 233, 0.1),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .feature-item:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+      .feature-item:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .feature-item:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      .feature-item:nth-child(4) {
+        animation-delay: 0.4s;
+      }
+      .feature-item:nth-child(5) {
+        animation-delay: 0.5s;
+      }
+      .feature-item:nth-child(6) {
+        animation-delay: 0.6s;
+      }
+
+      .feature-item:hover {
+        border-color: var(--neon-blue);
+        box-shadow:
+          0 10px 40px rgba(14, 165, 233, 0.15),
+          0 0 30px var(--shadow-color),
+          inset 0 0 60px rgba(14, 165, 233, 0.03);
+        transform: translateY(-8px) rotateX(2deg) scale(1.01);
+      }
+
+      .feature-item:hover::before {
+        opacity: 1;
+      }
+
+      .feature-number {
+        font-size: 3.5rem;
+        font-weight: 900;
+        background: linear-gradient(
+          135deg,
+          var(--neon-blue) 0%,
+          var(--neon-cyan) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        position: relative;
+        z-index: 1;
+        filter: drop-shadow(0 0 16px rgba(14, 165, 233, 0.4));
+        line-height: 1;
+        padding-top: 0.25rem;
+      }
+
+      .feature-content {
+        position: relative;
+        z-index: 1;
+      }
+
+      .feature-content h3 {
+        font-size: 1.5rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-light);
+      }
+
+      .feature-content p {
+        color: var(--text-muted);
+        line-height: 1.6;
+        margin-bottom: 1rem;
+      }
+
+      .feature-list {
+        list-style: none;
+        margin: 1rem 0 0 0;
+      }
+
+      .feature-list li {
+        padding: 0.5rem 1.5rem 0.5rem 0;
+        position: relative;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        animation: slideInRight 0.3s ease both;
+      }
+
+      html[dir="ltr"] .feature-list li {
+        padding: 0.5rem 0 0.5rem 1.5rem;
+      }
+
+      .feature-list li:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+      .feature-list li:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .feature-list li:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      .feature-list li:nth-child(4) {
+        animation-delay: 0.4s;
+      }
+
+      .feature-list li::before {
+        content: "\f00c";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        position: absolute;
+        right: 0;
+        left: auto;
+        color: var(--neon-cyan);
+        animation: popIn 0.4s ease backwards;
+        text-shadow: 0 0 8px rgba(6, 182, 212, 0.5);
+      }
+
+      html[dir="ltr"] .feature-list li::before {
+        right: auto;
+        left: 0;
+      }
+
+      .feature-list li:nth-child(1)::before {
+        animation-delay: 0.1s;
+      }
+      .feature-list li:nth-child(2)::before {
+        animation-delay: 0.2s;
+      }
+      .feature-list li:nth-child(3)::before {
+        animation-delay: 0.3s;
+      }
+      .feature-list li:nth-child(4)::before {
+        animation-delay: 0.4s;
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        .page-header {
+          padding: 3rem 1.5rem;
+        }
+        .page-header h1 {
+          font-size: 2.5rem;
+        }
+        .features-section {
+          padding: 3rem 1.5rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .page-header {
+          padding: 2.5rem 1rem;
+        }
+        .page-header h1 {
+          font-size: 2rem;
+        }
+        .page-header p {
+          font-size: 0.95rem;
+        }
+        .features-section {
+          padding: 2rem 1rem;
+        }
+        .features-list {
+          gap: 2rem;
+        }
+        .feature-item {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+          padding: 1.5rem;
+        }
+        .feature-number {
+          font-size: 2.2rem;
+        }
+        .feature-content h3 {
+          font-size: 1.3rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .page-header {
+          padding: 2rem 0.75rem;
+        }
+        .page-header h1 {
+          font-size: 1.6rem;
+        }
+        .page-header p {
+          font-size: 0.85rem;
+        }
+        .features-section {
+          padding: 1.5rem 0.75rem;
+        }
+        .features-list {
+          gap: 1.5rem;
+        }
+        .feature-item {
+          padding: 1.25rem;
+        }
+        .feature-number {
+          font-size: 1.8rem;
+        }
+        .feature-content h3 {
+          font-size: 1.1rem;
+        }
+        .feature-content p {
+          font-size: 0.85rem;
+        }
+        .feature-list li {
+          font-size: 0.8rem;
+          padding: 0.4rem 1.2rem 0.4rem 0;
+        }
+        html[dir="ltr"] .feature-list li {
+          padding: 0.4rem 0 0.4rem 1.2rem;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .page-header h1 {
+          font-size: 1.4rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript
+      ><div class="inline-f9fe1dd7">
+        يجب تفعيل JavaScript لاستخدام هذا الموقع | JavaScript must be enabled to
+        use this site
+      </div></noscript
+    >
+    <!-- Header -->
+    <header>
+      <div class="header-content">
+        <a href="index.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="التنقل الرئيسي">
+          <a href="index.html" data-i18n="navHome"
+            ><i class="fa-solid fa-house"></i> الرئيسية</a
+          >
+          <a
+            href="features.html"
+            class="active"
+            aria-current="page"
+            data-i18n="navFeatures"
+            ><i class="fa-solid fa-star"></i> المميزات</a
+          >
+          <a href="dashboard.html" data-i18n="navDashboard"
+            ><i class="fa-solid fa-gauge-high"></i> لوحة التحكم</a
+          >
+          <a href="accounts.html" data-i18n="navAccounts"
+            ><i class="fa-solid fa-user-gear"></i> الحسابات</a
+          >
+          <a href="employees.html" data-i18n="navEmployees"
+            ><i class="fa-solid fa-users"></i> الموظفون</a
+          >
+          <a href="attendance.html" data-i18n="navAttendance"
+            ><i class="fa-solid fa-clipboard-check"></i> الحضور</a
+          >
+          <a href="login.html" data-i18n="navLogin"
+            ><i class="fa-solid fa-right-to-bracket"></i> الدخول</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="تغيير مكان القائمة"
+            title="تغيير مكان القائمة"
+          >
+            <i class="fa-solid fa-border-top"></i>
+          </button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="تبديل المظهر"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      <section class="page-header">
+        <h1 data-i18n="featuresPageTitle">المميزات المتقدمة</h1>
+        <p data-i18n="featuresPageSubtitle">
+          اكتشف جميع الميزات القوية التي تجعل Be Ready الخيار الأول لأمان شركتك
+        </p>
+      </section>
+
+      <div class="container">
+        <section class="features-section">
+          <div class="features-list">
+            <div class="feature-item">
+              <div class="feature-number">1</div>
+              <div class="feature-content">
+                <h3 data-i18n="feature1DetailTitle">
+                  <i class="fa-solid fa-video"></i> المراقبة الفورية والمتقدمة
+                </h3>
+                <p data-i18n="feature1DetailDesc">
+                  احصل على بث فيديو عالي الجودة في الوقت الفعلي من جميع
+                  الكاميرات الموصولة.
+                </p>
+                <ul class="feature-list">
+                  <li data-i18n="feature1Item1">بث 4K عالي الجودة</li>
+                  <li data-i18n="feature1Item2">
+                    رؤية ليلية بالأشعة تحت الحمراء
+                  </li>
+                  <li data-i18n="feature1Item3">تسجيل محلي وسحابي</li>
+                  <li data-i18n="feature1Item4">تنبيهات حركة فورية</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-number">2</div>
+              <div class="feature-content">
+                <h3 data-i18n="feature2DetailTitle">
+                  <i class="fa-solid fa-bell"></i> التنبيهات الذكية بالذكاء
+                  الاصطناعي
+                </h3>
+                <p data-i18n="feature2DetailDesc">
+                  نظام تنبيهات ذكي يستخدم تعلم الآلة للتمييز بين الأنشطة
+                  الطبيعية والمريبة.
+                </p>
+                <ul class="feature-list">
+                  <li data-i18n="feature2Item1">كشف الأشخاص والحيوانات</li>
+                  <li data-i18n="feature2Item2">تنبيهات مخصصة حسب الوقت</li>
+                  <li data-i18n="feature2Item3">إشعارات فورية على الهاتف</li>
+                  <li data-i18n="feature2Item4">رسائل بريد إلكتروني تفصيلية</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-number">3</div>
+              <div class="feature-content">
+                <h3 data-i18n="feature3DetailTitle">
+                  <i class="fa-solid fa-shield-halved"></i> التشفير والأمان
+                  العسكري
+                </h3>
+                <p data-i18n="feature3DetailDesc">
+                  حماية شاملة لجميع البيانات والمعلومات باستخدام أحدث معايير
+                  التشفير العالمية.
+                </p>
+                <ul class="feature-list">
+                  <li data-i18n="feature3Item1">تشفير AES-256</li>
+                  <li data-i18n="feature3Item2">مصادقة ثنائية العوامل</li>
+                  <li data-i18n="feature3Item3">تحكم الوصول المتقدم</li>
+                  <li data-i18n="feature3Item4">مراجعات أمان منتظمة</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-number">4</div>
+              <div class="feature-content">
+                <h3 data-i18n="feature4DetailTitle">
+                  <i class="fa-solid fa-puzzle-piece"></i> التكامل السلس مع
+                  الأجهزة الذكية
+                </h3>
+                <p data-i18n="feature4DetailDesc">
+                  تحكم بجميع أجهزة شركتك الذكية من لوحة تحكم موحدة سهلة
+                  الاستخدام.
+                </p>
+                <ul class="feature-list">
+                  <li data-i18n="feature4Item1">التحكم بالأضواء الذكية</li>
+                  <li data-i18n="feature4Item2">إدارة الأقفال الإلكترونية</li>
+                  <li data-i18n="feature4Item3">ضبط درجة الحرارة</li>
+                  <li data-i18n="feature4Item4">أتمتة مكتبية متقدمة</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-number">5</div>
+              <div class="feature-content">
+                <h3 data-i18n="feature5DetailTitle">
+                  <i class="fa-solid fa-chart-line"></i> لوحة التحكم والتحليلات
+                </h3>
+                <p data-i18n="feature5DetailDesc">
+                  احصل على رؤى تفصيلية حول نشاط شركتك من خلال لوحة تحكم شاملة.
+                </p>
+                <ul class="feature-list">
+                  <li data-i18n="feature5Item1">تقارير أنشطة يومية</li>
+                  <li data-i18n="feature5Item2">رسوم بيانية تحليلية</li>
+                  <li data-i18n="feature5Item3">إحصائيات استهلاك الطاقة</li>
+                  <li data-i18n="feature5Item4">توقعات الأمان</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="feature-item">
+              <div class="feature-number">6</div>
+              <div class="feature-content">
+                <h3 data-i18n="feature6DetailTitle">
+                  <i class="fa-solid fa-mobile-screen-button"></i> تطبيق الهاتف
+                  الذكي المتقدم
+                </h3>
+                <p data-i18n="feature6DetailDesc">
+                  تطبيق متكامل يوفر التحكم الكامل من أي مكان في العالم.
+                </p>
+                <ul class="feature-list">
+                  <li data-i18n="feature6Item1">متوفر على iOS و Android</li>
+                  <li data-i18n="feature6Item2">التحكم في الوقت الفعلي</li>
+                  <li data-i18n="feature6Item3">دعم التعرف البيومتري</li>
+                  <li data-i18n="feature6Item4">وضع المغترب والعطلة</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            data-i18n="footerPrivacy"
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            data-i18n="footerTerms"
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            data-i18n="footerContact"
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="api.js"></script>
+    <script src="theme.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        initHeaderControls();
+      });
+    </script>
+  </body>
+</html>

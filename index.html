@@ -1,0 +1,2335 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Be Ready - نظام أمان الشركة الذكي | حلول أمنية متكاملة للشركات في مصر"
+    />
+    <meta
+      name="keywords"
+      content="أمان الشركات, نظام حماية, Be Ready, مراقبة ذكية, أمن سيبراني, مصر"
+    />
+    <meta name="author" content="Be Ready Egypt" />
+    <!-- meta name="theme-color" removed for linting -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="#0f172a" />
+    <meta property="og:title" content="Be Ready - نظام أمان الشركة الذكي" />
+    <meta
+      property="og:description"
+      content="حلول أمنية متكاملة للشركات - مراقبة ذكية وتنبيهات فورية وتشفير متقدم"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="logo.svg" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>Be Ready - نظام أمان الشركة الذكي</title>
+    <script src="notifications.js" defer></script>
+    <script src="language.js" defer></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* === Index Page Specific Styles === */
+
+      /* Animated glow rings behind hero */
+      .hero-glow {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(14, 165, 233, 0.08) 0%,
+          rgba(6, 182, 212, 0.04) 40%,
+          transparent 70%
+        );
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -60%);
+        pointer-events: none;
+        animation: pulseHeroGlow 4s ease-in-out infinite;
+        z-index: 0;
+      }
+
+      @keyframes pulseHeroGlow {
+        0%,
+        100% {
+          opacity: 0.6;
+          transform: translate(-50%, -60%) scale(1);
+        }
+
+        50% {
+          opacity: 1;
+          transform: translate(-50%, -60%) scale(1.1);
+        }
+      }
+
+      .hero {
+        padding: 5rem 2rem 4rem;
+        text-align: center;
+        min-height: calc(100vh - 84px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+      }
+
+      /* Adjust height when sidebar is active */
+      body.layout-side .hero {
+        min-height: 100vh;
+      }
+
+      .hero-content {
+        max-width: 820px;
+        animation: bounceIn 0.8s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(14, 165, 233, 0.08);
+        border: 1px solid rgba(14, 165, 233, 0.25);
+        padding: 0.5rem 1.2rem;
+        border-radius: 50px;
+        color: var(--neon-cyan);
+        font-size: 0.9rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        animation: slideDown 0.6s ease;
+        box-shadow: 0 0 20px rgba(14, 165, 233, 0.1);
+        position: relative;
+      }
+
+      /* Pulsing live indicator dot */
+      .hero-badge::before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #22c55e;
+        border-radius: 50%;
+        animation: pulseRing 1.8s ease-in-out infinite;
+        flex-shrink: 0;
+      }
+
+      .hero-badge i {
+        font-size: 1.1rem;
+      }
+
+      .hero h1 {
+        font-size: 3.8rem;
+        line-height: 1.15;
+        margin-bottom: 1.5rem;
+        font-weight: 900;
+        letter-spacing: -1.5px;
+        background: linear-gradient(
+          135deg,
+          #38bdf8 0%,
+          #0ea5e9 35%,
+          #06b6d4 65%,
+          #22d3ee 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        filter: drop-shadow(0 0 30px rgba(14, 165, 233, 0.3));
+      }
+
+      .hero p {
+        font-size: 1.2rem;
+        color: var(--text-muted);
+        margin-bottom: 2.5rem;
+        line-height: 1.7;
+        max-width: 620px;
+        animation: fadeInUp 0.8s ease 0.3s both;
+      }
+
+      .cta-buttons {
+        display: flex;
+        gap: 1.25rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.8s ease 0.5s both;
+      }
+
+      .cta-buttons .btn {
+        position: relative;
+        z-index: 1;
+        min-width: 170px;
+      }
+
+      .cta-buttons .btn-primary {
+        background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+        box-shadow:
+          0 8px 28px rgba(14, 165, 233, 0.4),
+          inset -1px -1px 3px rgba(255, 255, 255, 0.12);
+      }
+
+      .cta-buttons .btn-primary:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow:
+          0 16px 40px rgba(14, 165, 233, 0.5),
+          inset -1px -1px 3px rgba(255, 255, 255, 0.2);
+      }
+
+      .cta-buttons .btn-secondary:hover {
+        background: rgba(14, 165, 233, 0.15);
+        border-color: #06b6d4;
+        color: #06b6d4;
+      }
+
+      /* Trust indicators below CTA */
+      .hero-trust {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-top: 2.5rem;
+        animation: fadeInUp 0.8s ease 0.7s both;
+        opacity: 0;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .trust-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+
+      .trust-item i {
+        color: var(--neon-cyan);
+        font-size: 0.95rem;
+      }
+
+      .trust-divider {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--border-color);
+      }
+
+      /* Features Grid */
+      .features {
+        padding: 6rem 2rem;
+        background: linear-gradient(
+          135deg,
+          rgba(17, 24, 39, 0.35) 0%,
+          rgba(15, 23, 42, 0.5) 100%
+        );
+        margin: 3rem 0;
+        border-top: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+        animation: slideUp 0.8s ease 0.2s both;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .features::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(
+          ellipse at 20% 50%,
+          rgba(14, 165, 233, 0.04) 0%,
+          transparent 60%
+        );
+        pointer-events: none;
+      }
+
+      body.light-mode .features {
+        background: linear-gradient(
+          135deg,
+          rgba(241, 245, 249, 0.6) 0%,
+          rgba(224, 242, 254, 0.7) 100%
+        );
+      }
+
+      .section-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--neon-cyan);
+        margin-bottom: 1rem;
+        opacity: 0.9;
+      }
+
+      .section-label::before,
+      .section-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--neon-cyan),
+          transparent
+        );
+        opacity: 0.4;
+        width: 30px;
+      }
+
+      .features h2 {
+        font-size: 2.8rem;
+        margin-bottom: 0.75rem;
+        text-align: center;
+        animation: scaleIn 0.6s ease;
+        letter-spacing: -0.5px;
+      }
+
+      .features > p {
+        text-align: center;
+        color: var(--text-muted);
+        margin-bottom: 3.5rem;
+        animation: fadeInUp 0.6s ease 0.1s both;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        font-size: 1.05rem;
+        line-height: 1.65;
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.75rem;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .feature-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        padding: 2.5rem;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+        animation: slideUp 0.6s ease forwards;
+        opacity: 0;
+      }
+
+      .feature-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          135deg,
+          rgba(14, 165, 233, 0.15) 0%,
+          transparent 100%
+        );
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        z-index: 0;
+      }
+
+      /* Top accent bar on feature cards */
+      .feature-card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--neon-blue),
+          var(--neon-cyan),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.35s ease;
+      }
+
+      .feature-card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+
+      .feature-card:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .feature-card:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      .feature-card:nth-child(4) {
+        animation-delay: 0.4s;
+      }
+
+      .feature-card:hover {
+        border-color: rgba(14, 165, 233, 0.3);
+        transform: translateY(-10px) scale(1.02);
+        box-shadow:
+          0 20px 50px rgba(14, 165, 233, 0.18),
+          0 0 0 1px rgba(14, 165, 233, 0.08);
+      }
+
+      .feature-card:hover::before {
+        opacity: 1;
+      }
+
+      .feature-card:hover::after {
+        opacity: 1;
+      }
+
+      .feature-icon {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(
+          135deg,
+          rgba(14, 165, 233, 0.18) 0%,
+          rgba(6, 182, 212, 0.18) 100%
+        );
+        border: 1.5px solid rgba(14, 165, 233, 0.3);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+        z-index: 1;
+        animation: float 3s ease-in-out infinite;
+        box-shadow: 0 4px 20px rgba(14, 165, 233, 0.12);
+        transition: all 0.35s ease;
+      }
+
+      .feature-card:hover .feature-icon {
+        box-shadow: 0 8px 30px rgba(14, 165, 233, 0.25);
+        border-color: rgba(14, 165, 233, 0.5);
+        transform: scale(1.08);
+      }
+
+      .feature-card:nth-child(2) .feature-icon {
+        animation-delay: 0.5s;
+      }
+
+      .feature-card:nth-child(3) .feature-icon {
+        animation-delay: 1s;
+      }
+
+      .feature-card:nth-child(4) .feature-icon {
+        animation-delay: 1.5s;
+      }
+
+      .feature-card h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-light);
+        position: relative;
+        z-index: 1;
+        font-weight: 700;
+      }
+
+      .feature-card p {
+        color: var(--text-muted);
+        line-height: 1.65;
+        font-size: 0.95rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Stats Section */
+      .stats {
+        padding: 5rem 2rem;
+        background: rgba(17, 24, 39, 0.2);
+        animation: slideUp 0.8s ease 0.4s both;
+      }
+
+      body.light-mode .stats {
+        background: rgba(241, 245, 249, 0.4);
+      }
+
+      .stats h2 {
+        text-align: center;
+        font-size: 2.2rem;
+        margin-bottom: 0.5rem;
+        animation: scaleIn 0.6s ease;
+        letter-spacing: -0.5px;
+      }
+
+      .stats > p {
+        text-align: center;
+        color: var(--text-muted);
+        margin-bottom: 0;
+        font-size: 1rem;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-top: 3rem;
+        max-width: 1400px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .stat-card {
+        text-align: center;
+        padding: 2.5rem 2rem;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        transition: all 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+        animation: fadeInUp 0.6s ease both;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* gradient top bar per stat type */
+      .stat-card:nth-child(1)::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #0ea5e9, #06b6d4);
+      }
+
+      .stat-card:nth-child(2)::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #06b6d4, #22d3ee);
+      }
+
+      .stat-card:nth-child(3)::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #8b5cf6, #0ea5e9);
+      }
+
+      .stat-card:nth-child(4)::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #10b981, #06b6d4);
+      }
+
+      .stat-card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+
+      .stat-card:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .stat-card:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      .stat-card:nth-child(4) {
+        animation-delay: 0.4s;
+      }
+
+      .stat-card:hover {
+        border-color: rgba(14, 165, 233, 0.3);
+        box-shadow:
+          0 15px 40px var(--shadow-color),
+          0 0 0 1px rgba(14, 165, 233, 0.06);
+        transform: translateY(-6px);
+      }
+
+      .stat-number {
+        font-size: 2.8rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+        animation: countUp 2s ease-out;
+        letter-spacing: -1px;
+      }
+
+      .stat-label {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+
+      /* Subscription & Pricing Hub */
+      .subscription-hub {
+        margin: 2rem 0 3rem;
+        border: 1px solid var(--border-color);
+        border-radius: 26px;
+        background: linear-gradient(
+          145deg,
+          rgba(17, 24, 39, 0.72) 0%,
+          rgba(15, 23, 42, 0.88) 100%
+        );
+        padding: 2rem;
+        box-shadow: 0 14px 40px rgba(14, 165, 233, 0.14);
+        animation: fadeInUp 0.6s ease;
+      }
+
+      body.light-mode .subscription-hub {
+        background: linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.9) 0%,
+          rgba(240, 249, 255, 0.92) 100%
+        );
+      }
+
+      .subscription-intro {
+        text-align: center;
+        margin-bottom: 1.6rem;
+      }
+
+      .subscription-intro h2 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .subscription-intro p {
+        color: var(--text-muted);
+        max-width: 760px;
+        margin: 0 auto 1.2rem;
+        line-height: 1.7;
+      }
+
+      .subscription-flow-note {
+        margin: 0.5rem auto 1rem;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .subscription-steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(110px, 1fr));
+        gap: 0.65rem;
+        margin: 0 auto 1.2rem;
+        max-width: 740px;
+      }
+
+      .subscription-step {
+        border: 1px solid var(--border-color);
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 0.6rem 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        transition: 0.2s ease;
+      }
+
+      .subscription-step-index {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        background: rgba(14, 165, 233, 0.14);
+        color: var(--neon-blue);
+        flex-shrink: 0;
+      }
+
+      .subscription-step.is-active {
+        border-color: rgba(14, 165, 233, 0.45);
+        box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.22);
+        color: var(--text-light);
+      }
+
+      .subscription-step.is-complete {
+        border-color: rgba(22, 163, 74, 0.35);
+      }
+
+      .subscription-step.is-complete .subscription-step-index {
+        background: rgba(22, 163, 74, 0.18);
+        color: #16a34a;
+      }
+
+      .pricing-plans h3,
+      .subscription-form-wrap h3 {
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+        color: var(--text-light);
+      }
+
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+      }
+
+      .pricing-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 1.2rem;
+        transition:
+          transform 0.22s ease,
+          box-shadow 0.22s ease,
+          border-color 0.22s ease;
+        will-change: transform;
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        position: relative;
+      }
+
+      .plan-tag {
+        position: absolute;
+        top: -10px;
+        inset-inline-end: 12px;
+        background: linear-gradient(135deg, #f59e0b, #f97316);
+        color: #fff;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        box-shadow: 0 8px 20px rgba(249, 115, 22, 0.28);
+        display: none;
+      }
+
+      .pricing-card.popular .plan-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .pricing-card:hover,
+      .pricing-card.selected {
+        border-color: var(--neon-blue);
+        transform: translateY(-2px) scale(1.01);
+        box-shadow: 0 10px 28px rgba(14, 165, 233, 0.2);
+      }
+
+      .pricing-card.selected {
+        box-shadow:
+          0 14px 34px rgba(14, 165, 233, 0.3),
+          0 0 0 1px rgba(14, 165, 233, 0.2);
+      }
+
+      .pricing-card h4 {
+        font-size: 1.05rem;
+        color: var(--text-light);
+      }
+
+      .plan-price {
+        font-size: 1.85rem;
+        font-weight: 900;
+        color: var(--neon-blue);
+        line-height: 1;
+      }
+
+      .plan-price span {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-inline-start: 0.3rem;
+      }
+
+      .pricing-features {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        margin: 0;
+        padding: 0;
+      }
+
+      .pricing-features li {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .pricing-features li i {
+        color: var(--neon-cyan);
+      }
+
+      .subscription-form-wrap {
+        margin-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+        padding-top: 1.2rem;
+      }
+
+      .subscription-form-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+      }
+
+      .subscription-form-header h3 {
+        margin-bottom: 0;
+      }
+
+      .change-plan-btn {
+        border: 1px dashed var(--border-color);
+        background: transparent;
+        color: var(--text-muted);
+        border-radius: 10px;
+        padding: 0.45rem 0.75rem;
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+
+      .change-plan-btn:hover {
+        border-color: var(--neon-blue);
+        color: var(--neon-blue);
+      }
+
+      .subscription-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+      }
+
+      .subscription-form [data-form-step] {
+        display: none;
+      }
+
+      .subscription-form [data-form-step].is-active-step {
+        display: block;
+      }
+
+      .subscription-form .full {
+        grid-column: 1 / -1;
+      }
+
+      .review-card {
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        background: var(--card-bg);
+        padding: 1rem;
+      }
+
+      .review-card h4 {
+        margin-bottom: 0.7rem;
+        color: var(--text-light);
+      }
+
+      .review-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 0.65rem;
+      }
+
+      .review-item {
+        border: 1px dashed var(--border-color);
+        border-radius: 10px;
+        padding: 0.55rem 0.65rem;
+      }
+
+      .review-item .label {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 0.2rem;
+      }
+
+      .review-item .value {
+        font-weight: 700;
+        color: var(--text-light);
+        word-break: break-word;
+      }
+
+      .step-actions {
+        display: flex;
+        gap: 0.7rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .form-meta {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-top: 0.4rem;
+      }
+
+      .input-hint {
+        margin-top: 0.35rem;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .form-meta.form-meta-error {
+        color: #dc2626;
+      }
+
+      .form-meta.form-meta-success {
+        color: #16a34a;
+      }
+
+      .form-meta.form-meta-info {
+        color: var(--neon-blue);
+      }
+
+      .subscription-form .field-invalid {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16) !important;
+      }
+
+      .form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .form-check input {
+        accent-color: var(--neon-blue);
+        width: 16px;
+        height: 16px;
+      }
+
+      .subscription-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+
+      /* Particles */
+      .particle {
+        position: fixed;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.25;
+      }
+
+      /* Utility classes replacing inline styles */
+      .btn-icon-start {
+        margin-inline-start: 0.5rem;
+      }
+
+      .stats-subtitle {
+        text-align: center;
+        color: var(--text-muted);
+        margin-bottom: 0;
+        font-size: 1rem;
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        .hero {
+          padding: 4rem 1.5rem 3rem;
+          min-height: 0;
+        }
+
+        .hero h1 {
+          font-size: 2.8rem;
+        }
+
+        .features {
+          padding: 4rem 1.5rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .hero {
+          padding: 3rem 1rem;
+          min-height: 0;
+        }
+
+        .hero h1 {
+          font-size: 2.2rem;
+          letter-spacing: -0.5px;
+        }
+
+        .hero p {
+          font-size: 1rem;
+        }
+
+        .cta-buttons {
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .cta-buttons .btn {
+          width: 100%;
+          max-width: 320px;
+        }
+
+        .features {
+          padding: 3rem 1rem;
+          margin: 1.5rem 0;
+        }
+
+        .features h2 {
+          font-size: 2rem;
+        }
+
+        .features-grid {
+          grid-template-columns: 1fr;
+          gap: 1.25rem;
+        }
+
+        .feature-card {
+          padding: 1.5rem;
+        }
+
+        .stats {
+          padding: 3rem 1rem;
+        }
+
+        .subscription-hub {
+          padding: 1.25rem;
+        }
+
+        .subscription-intro h2 {
+          font-size: 1.6rem;
+        }
+
+        .subscription-steps {
+          grid-template-columns: 1fr;
+        }
+
+        .stats h2 {
+          font-size: 1.6rem;
+        }
+
+        .stats-grid {
+          gap: 1rem;
+        }
+
+        .stat-card {
+          padding: 1.5rem;
+        }
+
+        .stat-number {
+          font-size: 2rem;
+        }
+
+        .hero-trust {
+          gap: 1rem;
+          margin-top: 2rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .hero {
+          padding: 2rem 0.75rem;
+        }
+
+        .hero h1 {
+          font-size: 1.9rem;
+          letter-spacing: 0;
+        }
+
+        .hero p {
+          font-size: 0.9rem;
+          margin-bottom: 1.5rem;
+        }
+
+        .features h2 {
+          font-size: 1.6rem;
+        }
+
+        .feature-icon {
+          width: 52px;
+          height: 52px;
+          font-size: 1.5rem;
+          margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+          font-size: 1.1rem;
+        }
+
+        .feature-card p {
+          font-size: 0.85rem;
+        }
+
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .stat-number {
+          font-size: 1.8rem;
+        }
+
+        .stat-label {
+          font-size: 0.85rem;
+        }
+
+        .trust-item {
+          font-size: 0.78rem;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .hero h1 {
+          font-size: 1.55rem;
+        }
+
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>
+      <div class="inline-3fa792d8">
+        ⚠️ يجب تفعيل JavaScript لاستخدام هذا الموقع | JavaScript must be enabled
+        to use this site
+      </div>
+    </noscript>
+    <!-- Header -->
+    <header>
+      <div class="header-content">
+        <a href="index.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="التنقل الرئيسي">
+          <a
+            href="index.html"
+            class="active"
+            aria-current="page"
+            data-i18n="navHome"
+            ><i class="fa-solid fa-house"></i> الرئيسية</a
+          >
+          <a href="features.html" data-i18n="navFeatures"
+            ><i class="fa-solid fa-star"></i> المميزات</a
+          >
+          <a href="dashboard.html" data-i18n="navDashboard"
+            ><i class="fa-solid fa-gauge-high"></i> لوحة التحكم</a
+          >
+          <a href="accounts.html" data-i18n="navAccounts"
+            ><i class="fa-solid fa-user-gear"></i> الحسابات</a
+          >
+          <a href="employees.html" data-i18n="navEmployees"
+            ><i class="fa-solid fa-users"></i> الموظفون</a
+          >
+          <a href="attendance.html" data-i18n="navAttendance"
+            ><i class="fa-solid fa-clipboard-check"></i> الحضور</a
+          >
+          <a href="login.html" data-i18n="navLogin"
+            ><i class="fa-solid fa-right-to-bracket"></i> الدخول</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="تغيير مكان القائمة"
+            title="تغيير مكان القائمة"
+          >
+            <i class="fa-solid fa-border-top"></i>
+          </button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="تبديل المظهر"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      <div class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+          <!-- Animated background glow -->
+          <div class="hero-glow" aria-hidden="true"></div>
+          <div class="hero-content">
+            <div class="hero-badge">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span data-i18n="heroBadge"
+                >نظام الحماية الأول والأذكى للشركات</span
+              >
+            </div>
+            <h1 data-i18n="homeTitle">أمان شركتك الذكي المتكامل</h1>
+            <p data-i18n="homeSubtitle">
+              تحكم كامل بأمان شركتك من أي مكان. مراقبة فورية، تنبيهات فعالة،
+              وتكامل سلس مع جميع أجهزتك.
+            </p>
+            <div class="cta-buttons">
+              <a
+                href="#subscribe"
+                class="btn btn-primary"
+                onclick="
+                  openPricingPlans();
+                  return false;
+                "
+                data-i18n="subscribeCta"
+                ><i class="fa-solid fa-rocket btn-icon-start"></i>سجّل واشترك
+                الآن</a
+              >
+              <a
+                href="features.html"
+                class="btn btn-secondary"
+                data-i18n="btnLearnMore"
+                >تعرف على المميزات <i class="fa-solid fa-arrow-left"></i
+              ></a>
+            </div>
+            <!-- Trust proof indicators -->
+            <div class="hero-trust">
+              <span class="trust-item"
+                ><i class="fa-solid fa-shield-check"></i>
+                <span data-i18n="trustSsl">تشفير SSL 256-bit</span></span
+              >
+              <span class="trust-divider"></span>
+              <span class="trust-item"
+                ><i class="fa-solid fa-users"></i>
+                <span data-i18n="trustCompanies">+50K شركة</span></span
+              >
+              <span class="trust-divider"></span>
+              <span class="trust-item"
+                ><i class="fa-solid fa-clock"></i>
+                <span data-i18n="trustSupport">دعم 24/7</span></span
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features" id="features">
+          <div class="section-label" data-i18n="sectionLabelServices">
+            ✦ خدماتنا ✦
+          </div>
+          <h2 data-i18n="featuresTitle">المميزات الرئيسية</h2>
+          <p data-i18n="featuresSubtitle">
+            كل ما تحتاجه لحماية شركتك بأعلى مستويات الأمان
+          </p>
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-icon"><i class="fa-solid fa-video"></i></div>
+              <h3 data-i18n="feature1Title">المراقبة الفورية</h3>
+              <p data-i18n="feature1Desc">
+                راقب شركتك 24/7 مع بث فوري من جميع الكاميرات والمستشعرات.
+              </p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon"><i class="fa-solid fa-bell"></i></div>
+              <h3 data-i18n="feature2Title">التنبيهات الذكية</h3>
+              <p data-i18n="feature2Desc">
+                احصل على إشعارات فورية للنشاط المريب مع كشف ذكي بقوة الذكاء
+                الاصطناعي.
+              </p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <h3 data-i18n="feature3Title">التشفير المتقدم</h3>
+              <p data-i18n="feature3Desc">
+                حماية عسكرية لبياناتك مع الحفاظ على خصوصيتك طوال الوقت.
+              </p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fa-solid fa-puzzle-piece"></i>
+              </div>
+              <h3 data-i18n="feature4Title">التكامل السلس</h3>
+              <p data-i18n="feature4Desc">
+                تحكم بالأضواء والأقفال والحرارة وأكثر من لوحة تحكم موحدة.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="subscription-hub" id="subscribe">
+          <div class="subscription-intro">
+            <h2 data-i18n="subscribeTitle">ابدأ الاشتراك خلال دقائق</h2>
+            <p data-i18n="subscribeSubtitle">
+              للزوار الجدد، يمكنك استعراض الصفحة الرئيسية والمميزات ثم اختيار
+              باقة الاشتراك المناسبة والبدء بالتسجيل.
+            </p>
+            <p class="subscription-flow-note" data-i18n="subscribeFlowNote">
+              خطوات واضحة: اختر باقة → أكمل بيانات الشركة → أنشئ الحساب
+            </p>
+            <div class="subscription-steps" id="subscription-steps">
+              <div class="subscription-step is-active" data-step="1">
+                <span class="subscription-step-index">1</span>
+                <span data-i18n="subscribeStep1">اختيار الباقة</span>
+              </div>
+              <div class="subscription-step" data-step="2">
+                <span class="subscription-step-index">2</span>
+                <span data-i18n="subscribeStep2">بيانات الشركة</span>
+              </div>
+              <div class="subscription-step" data-step="3">
+                <span class="subscription-step-index">3</span>
+                <span data-i18n="subscribeStep3">إنشاء الحساب</span>
+              </div>
+            </div>
+            <button
+              class="btn btn-primary"
+              onclick="openPricingPlans()"
+              data-i18n="subscribeCta"
+            >
+              سجّل واشترك الآن
+            </button>
+          </div>
+
+          <div class="pricing-plans" id="pricing-plans" hidden>
+            <h3 data-i18n="pricingTitle">الأسعار والباقات</h3>
+            <div class="pricing-grid">
+              <article class="pricing-card" data-plan="starter">
+                <h4 data-i18n="planStarter">الباقة الأساسية</h4>
+                <p class="plan-price">
+                  $29 <span data-i18n="planMonthly">شهرياً</span>
+                </p>
+                <ul class="pricing-features">
+                  <li>
+                    <i class="fa-solid fa-check"></i>
+                    <span data-i18n="planStarterFeature1">25 موظفاً</span>
+                  </li>
+                  <li>
+                    <i class="fa-solid fa-check"></i>
+                    <span data-i18n="planStarterFeature2">تنبيهات فورية</span>
+                  </li>
+                  <li>
+                    <i class="fa-solid fa-check"></i>
+                    <span data-i18n="planStarterFeature3">تقارير يومية</span>
+                  </li>
+                </ul>
+                <button
+                  class="btn btn-secondary"
+                  onclick="selectPlan('starter')"
+                  data-i18n="planSelect"
+                >
+                  اختيار هذه الباقة
+                </button>
+              </article>
+
+              <article class="pricing-card popular" data-plan="growth">
+                <span class="plan-tag"
+                  ><i class="fa-solid fa-star"></i>
+                  <span data-i18n="planPopular">الأكثر طلباً</span></span
+                >
+                <h4 data-i18n="planGrowth">باقة النمو</h4>
+                <p class="plan-price">
+                  $79 <span data-i18n="planMonthly">شهرياً</span>
+                </p>
+                <ul class="pricing-features">
+                  <li>
+                    <i class="fa-solid fa-check"></i>
+                    <span data-i18n="planGrowthFeature1">120 موظفاً</span>
+                  </li>
+                  <li>
+                    <i class="fa-solid fa-check"></i>
+                    <span data-i18n="planGrowthFeature2">تحكم بالبوابات</span>
+                  </li>
+                  <li>
+                    <i class="fa-solid fa-check"></i>
+                    <span data-i18n="planGrowthFeature3"
+                      >لوحات تحليلات متقدمة</span
+                    >
+                  </li>
+                </ul>
+                <button
+                  class="btn btn-secondary"
+                  onclick="selectPlan('growth')"
+                  data-i18n="planSelect"
+                >
+                  اختيار هذه الباقة
+                </button>
+              </article>
+
+              <article class="pricing-card" data-plan="enterprise">
+                <h4 data-i18n="planEnterprise">باقة المؤسسات</h4>
+                <p class="plan-price">
+                  $149 <span data-i18n="planMonthly">شهرياً</span>
+                </p>
+                <ul class="pricing-features">
+                  <li>
+                    <i class="fa-solid fa-check"></i>
+                    <span data-i18n="planEnterpriseFeature1"
+                      >عدد غير محدود من الموظفين</span
+                    >
+                  </li>
+                  <li>
+                    <i class="fa-solid fa-check"></i>
+                    <span data-i18n="planEnterpriseFeature2"
+                      >إدارة متعددة الفروع</span
+                    >
+                  </li>
+                  <li>
+                    <i class="fa-solid fa-check"></i>
+                    <span data-i18n="planEnterpriseFeature3"
+                      >دعم مخصص 24/7</span
+                    >
+                  </li>
+                </ul>
+                <button
+                  class="btn btn-secondary"
+                  onclick="selectPlan('enterprise')"
+                  data-i18n="planSelect"
+                >
+                  اختيار هذه الباقة
+                </button>
+              </article>
+            </div>
+          </div>
+
+          <div
+            class="subscription-form-wrap"
+            id="subscription-form-wrap"
+            hidden
+          >
+            <div class="subscription-form-header">
+              <h3>
+                <span data-i18n="selectedPlan">الباقة المختارة</span>:
+                <span id="selected-plan-name">-</span>
+              </h3>
+              <button
+                type="button"
+                class="change-plan-btn"
+                onclick="backToPlans()"
+                data-i18n="changePlan"
+              >
+                تغيير الباقة
+              </button>
+            </div>
+            <form
+              class="subscription-form"
+              id="subscription-form"
+              onsubmit="submitSubscription(event)"
+            >
+              <div class="form-group is-active-step" data-form-step="2">
+                <label for="sub-company" data-i18n="regCompanyName"
+                  >اسم الشركة</label
+                >
+                <input
+                  type="text"
+                  id="sub-company"
+                  required
+                  autocomplete="organization"
+                  title="sub-company"
+                />
+                <div class="input-hint" data-i18n="regCompanyNameHint">
+                  استخدم الاسم القانوني للشركة.
+                </div>
+              </div>
+              <div class="form-group is-active-step" data-form-step="2">
+                <label for="sub-email" data-i18n="regCompanyEmail"
+                  >البريد الإلكتروني للشركة</label
+                >
+                <input
+                  type="email"
+                  id="sub-email"
+                  required
+                  autocomplete="email"
+                  title="sub-email"
+                />
+                <div class="input-hint" data-i18n="regCompanyEmailHint">
+                  حالياً يلزم بريد Gmail لحساب المدير.
+                </div>
+              </div>
+              <div class="form-group is-active-step" data-form-step="2">
+                <label for="sub-admin" data-i18n="regAdminName"
+                  >اسم المسؤول</label
+                >
+                <input
+                  type="text"
+                  id="sub-admin"
+                  required
+                  autocomplete="name"
+                  title="sub-admin"
+                />
+              </div>
+              <div class="form-group is-active-step" data-form-step="2">
+                <label for="sub-employees" data-i18n="regEmployeeCount"
+                  >عدد الموظفين</label
+                >
+                <input
+                  type="number"
+                  id="sub-employees"
+                  min="1"
+                  step="1"
+                  required
+                  inputmode="numeric"
+                  title="sub-employees"
+                />
+              </div>
+              <div class="form-group is-active-step" data-form-step="2">
+                <label for="sub-phone" data-i18n="regPhone">رقم الهاتف</label>
+                <input
+                  type="tel"
+                  id="sub-phone"
+                  required
+                  autocomplete="tel"
+                  inputmode="tel"
+                  title="sub-phone"
+                />
+              </div>
+              <div class="form-group is-active-step" data-form-step="2">
+                <label for="sub-country" data-i18n="regCountry">الدولة</label>
+                <select id="sub-country" required title="sub-country">
+                  <option value="" data-i18n="regCountrySelect">
+                    اختر الدولة
+                  </option>
+                  <option value="Saudi Arabia">Saudi Arabia</option>
+                  <option value="United Arab Emirates">
+                    United Arab Emirates
+                  </option>
+                  <option value="Egypt">Egypt</option>
+                  <option value="Qatar">Qatar</option>
+                  <option value="Kuwait">Kuwait</option>
+                  <option value="Bahrain">Bahrain</option>
+                  <option value="Oman">Oman</option>
+                  <option value="Jordan">Jordan</option>
+                  <option value="Lebanon">Lebanon</option>
+                  <option value="Iraq">Iraq</option>
+                  <option value="Morocco">Morocco</option>
+                  <option value="Algeria">Algeria</option>
+                  <option value="Tunisia">Tunisia</option>
+                  <option value="Libya">Libya</option>
+                  <option value="Sudan">Sudan</option>
+                  <option value="Yemen">Yemen</option>
+                  <option value="United States">United States</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="Canada">Canada</option>
+                  <option value="Germany">Germany</option>
+                  <option value="France">France</option>
+                  <option value="Turkey">Turkey</option>
+                  <option value="India">India</option>
+                  <option value="Pakistan">Pakistan</option>
+                  <option value="Australia">Australia</option>
+                </select>
+              </div>
+              <div class="form-group is-active-step" data-form-step="2">
+                <label for="sub-password" data-i18n="regPassword"
+                  >كلمة المرور</label
+                >
+                <input
+                  type="password"
+                  id="sub-password"
+                  minlength="8"
+                  required
+                  autocomplete="new-password"
+                  title="sub-password"
+                />
+              </div>
+              <div class="form-group is-active-step" data-form-step="2">
+                <label for="sub-confirm" data-i18n="regConfirmPassword"
+                  >تأكيد كلمة المرور</label
+                >
+                <input
+                  type="password"
+                  id="sub-confirm"
+                  minlength="8"
+                  required
+                  autocomplete="new-password"
+                  title="sub-confirm"
+                />
+              </div>
+
+              <div class="full form-check is-active-step" data-form-step="2">
+                <input
+                  type="checkbox"
+                  id="sub-agree"
+                  required
+                  title="sub-agree"
+                />
+                <label for="sub-agree" data-i18n="regAgreeTerms"
+                  >أوافق على الشروط وسياسة الخصوصية</label
+                >
+              </div>
+
+              <div
+                class="full review-card"
+                id="subscription-review"
+                data-form-step="3"
+              >
+                <h4 data-i18n="reviewTitle">مراجعة بيانات الاشتراك</h4>
+                <div class="review-grid">
+                  <div class="review-item">
+                    <span class="label" data-i18n="selectedPlan"
+                      >الباقة المختارة</span
+                    >
+                    <span class="value" id="review-plan">-</span>
+                  </div>
+                  <div class="review-item">
+                    <span class="label" data-i18n="regCompanyName"
+                      >اسم الشركة</span
+                    >
+                    <span class="value" id="review-company">-</span>
+                  </div>
+                  <div class="review-item">
+                    <span class="label" data-i18n="regCompanyEmail"
+                      >البريد الإلكتروني للشركة</span
+                    >
+                    <span class="value" id="review-email">-</span>
+                  </div>
+                  <div class="review-item">
+                    <span class="label" data-i18n="regAdminName"
+                      >اسم المسؤول</span
+                    >
+                    <span class="value" id="review-admin">-</span>
+                  </div>
+                  <div class="review-item">
+                    <span class="label" data-i18n="regEmployeeCount"
+                      >عدد الموظفين</span
+                    >
+                    <span class="value" id="review-employees">-</span>
+                  </div>
+                  <div class="review-item">
+                    <span class="label" data-i18n="regPhone">رقم الهاتف</span>
+                    <span class="value" id="review-phone">-</span>
+                  </div>
+                  <div class="review-item">
+                    <span class="label" data-i18n="regCountry">الدولة</span>
+                    <span class="value" id="review-country">-</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="full subscription-actions step-actions">
+                <button
+                  type="button"
+                  class="btn btn-secondary is-active-step"
+                  data-form-step="2"
+                  id="sub-next-btn"
+                  onclick="goToReviewStep()"
+                  data-i18n="nextStep"
+                >
+                  التالي
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  data-form-step="3"
+                  id="sub-prev-btn"
+                  onclick="goBackToFormStep()"
+                  data-i18n="prevStep"
+                >
+                  رجوع
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  id="sub-submit-btn"
+                  data-form-step="3"
+                  data-i18n="regSubmit"
+                >
+                  إنشاء الحساب والاشتراك
+                </button>
+                <span class="form-meta" id="sub-meta"></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats">
+          <h2 data-i18n="statsTitle">الإحصائيات والأرقام</h2>
+          <p class="stats-subtitle" data-i18n="statsSubtitle">
+            أرقام تتحدث عن نفسها
+          </p>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-number">50K+</div>
+              <div class="stat-label" data-i18n="statUsers">مستخدمون نشطون</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number">99.9%</div>
+              <div class="stat-label" data-i18n="statUptime">نسبة التوفر</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number">24/7</div>
+              <div class="stat-label" data-i18n="statSupport">دعم عملاء</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number">150+</div>
+              <div class="stat-label" data-i18n="statCountries">
+                دولة مدعومة
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            data-i18n="footerPrivacy"
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            data-i18n="footerTerms"
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            data-i18n="footerContact"
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="api.js"></script>
+    <script src="validation.js"></script>
+    <script src="theme.js"></script>
+    <noscript>
+      <style>
+        .particle,
+        .orb-3d {
+          display: none !important;
+        }
+      </style>
+      <p class="inline-961e9fa4">يرجى تفعيل JavaScript لتجربة كاملة.</p>
+    </noscript>
+    <script>
+      let selectedPlanId = null;
+      let currentFormStep = 2;
+      const SUBSCRIPTION_DRAFT_KEY = "subscriptionDraftV1";
+      const ALLOWED_COUNTRIES = new Set([
+        "Saudi Arabia",
+        "United Arab Emirates",
+        "Egypt",
+        "Qatar",
+        "Kuwait",
+        "Bahrain",
+        "Oman",
+        "Jordan",
+        "Lebanon",
+        "Iraq",
+        "Morocco",
+        "Algeria",
+        "Tunisia",
+        "Libya",
+        "Sudan",
+        "Yemen",
+        "United States",
+        "United Kingdom",
+        "Canada",
+        "Germany",
+        "France",
+        "Turkey",
+        "India",
+        "Pakistan",
+        "Australia",
+      ]);
+      const plans = {
+        starter: { ar: "الباقة الأساسية", en: "Starter Plan" },
+        growth: { ar: "باقة النمو", en: "Growth Plan" },
+        enterprise: { ar: "باقة المؤسسات", en: "Enterprise Plan" },
+      };
+
+      function currentLang() {
+        return typeof getCurrentLanguage === "function"
+          ? getCurrentLanguage()
+          : "ar";
+      }
+
+      function setSubscriptionStep(step) {
+        const steps = document.querySelectorAll(
+          "#subscription-steps .subscription-step",
+        );
+        steps.forEach((item, index) => {
+          const current = index + 1;
+          item.classList.toggle("is-active", current === step);
+          item.classList.toggle("is-complete", current < step);
+        });
+      }
+
+      function setFormStep(step) {
+        currentFormStep = step === 3 ? 3 : 2;
+        document
+          .querySelectorAll("#subscription-form [data-form-step]")
+          .forEach((node) => {
+            const nodeStep = Number.parseInt(node.dataset.formStep || "2", 10);
+            node.classList.toggle(
+              "is-active-step",
+              nodeStep === currentFormStep,
+            );
+          });
+      }
+
+      function openPricingPlans() {
+        const pricingSection = document.getElementById("pricing-plans");
+        if (pricingSection.hasAttribute("hidden")) {
+          pricingSection.removeAttribute("hidden");
+        }
+        setSubscriptionStep(1);
+        pricingSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function refreshSelectedPlanLabel() {
+        if (!selectedPlanId) return;
+        const lang = currentLang();
+        const planName =
+          plans[selectedPlanId]?.[lang] || plans[selectedPlanId]?.ar || "-";
+        document.getElementById("selected-plan-name").textContent = planName;
+      }
+
+      function selectPlan(planId) {
+        selectedPlanId = planId;
+
+        document.querySelectorAll(".pricing-card").forEach((card) => {
+          card.classList.toggle("selected", card.dataset.plan === planId);
+        });
+
+        const formWrap = document.getElementById("subscription-form-wrap");
+        formWrap.removeAttribute("hidden");
+
+        refreshSelectedPlanLabel();
+        setFormStep(2);
+        setSubscriptionStep(2);
+        saveSubscriptionDraft();
+        formWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function backToPlans() {
+        setSubscriptionMeta("");
+        setFormStep(2);
+        setSubscriptionStep(1);
+        saveSubscriptionDraft();
+        openPricingPlans();
+      }
+
+      const subFieldIds = [
+        "sub-company",
+        "sub-email",
+        "sub-admin",
+        "sub-employees",
+        "sub-phone",
+        "sub-country",
+        "sub-password",
+        "sub-confirm",
+        "sub-agree",
+      ];
+
+      function setSubscriptionMeta(message, tone = "") {
+        const meta = document.getElementById("sub-meta");
+        if (!meta) return;
+        meta.textContent = message || "";
+        meta.classList.remove(
+          "form-meta-error",
+          "form-meta-success",
+          "form-meta-info",
+        );
+        if (tone) {
+          meta.classList.add(`form-meta-${tone}`);
+        }
+      }
+
+      function clearSubscriptionFieldErrors() {
+        subFieldIds.forEach((id) => {
+          const field = document.getElementById(id);
+          if (!field) return;
+          field.classList.remove("field-invalid");
+          field.removeAttribute("aria-invalid");
+        });
+      }
+
+      function markSubscriptionFieldInvalid(fieldId) {
+        const field = document.getElementById(fieldId);
+        if (!field) return;
+        field.classList.add("field-invalid");
+        field.setAttribute("aria-invalid", "true");
+      }
+
+      function collectSubscriptionData() {
+        const companyName = document.getElementById("sub-company").value.trim();
+        const companyEmail = document.getElementById("sub-email").value.trim();
+        const adminName = document.getElementById("sub-admin").value.trim();
+        const employeeCount = Number.parseInt(
+          document.getElementById("sub-employees").value || "0",
+          10,
+        );
+        const phone = document.getElementById("sub-phone").value.trim();
+        const country = document.getElementById("sub-country").value.trim();
+        const password = document.getElementById("sub-password").value;
+        const confirm = document.getElementById("sub-confirm").value;
+        const agreed = document.getElementById("sub-agree").checked;
+        const normalizedPhone = phone.replace(/[^\d+]/g, "");
+
+        return {
+          companyName,
+          companyEmail,
+          adminName,
+          employeeCount,
+          phone,
+          country,
+          password,
+          confirm,
+          agreed,
+          normalizedPhone,
+        };
+      }
+
+      function updateSubscriptionReview(data) {
+        const lang = currentLang();
+        const planName =
+          plans[selectedPlanId]?.[lang] || plans[selectedPlanId]?.ar || "-";
+        document.getElementById("review-plan").textContent = planName;
+        document.getElementById("review-company").textContent =
+          data.companyName || "-";
+        document.getElementById("review-email").textContent =
+          data.companyEmail || "-";
+        document.getElementById("review-admin").textContent =
+          data.adminName || "-";
+        document.getElementById("review-employees").textContent =
+          data.employeeCount || "-";
+        document.getElementById("review-phone").textContent = data.phone || "-";
+        document.getElementById("review-country").textContent =
+          data.country || "-";
+      }
+
+      function validateSubscriptionData(data) {
+        const lang = currentLang();
+
+        if (!selectedPlanId) {
+          const msg =
+            lang === "en"
+              ? "Please select a plan first."
+              : "يرجى اختيار باقة أولاً.";
+          setSubscriptionMeta(msg, "error");
+          Toast.warning(msg);
+          openPricingPlans();
+          return false;
+        }
+
+        if (!data.companyName) markSubscriptionFieldInvalid("sub-company");
+        if (!data.companyEmail) markSubscriptionFieldInvalid("sub-email");
+        if (!data.adminName) markSubscriptionFieldInvalid("sub-admin");
+        if (!data.employeeCount || data.employeeCount < 1)
+          markSubscriptionFieldInvalid("sub-employees");
+        if (!data.phone) markSubscriptionFieldInvalid("sub-phone");
+        if (!data.country) markSubscriptionFieldInvalid("sub-country");
+        if (!data.password) markSubscriptionFieldInvalid("sub-password");
+        if (!data.confirm) markSubscriptionFieldInvalid("sub-confirm");
+        if (!data.agreed) markSubscriptionFieldInvalid("sub-agree");
+
+        if (
+          !data.companyName ||
+          !data.companyEmail ||
+          !data.adminName ||
+          !data.phone ||
+          !data.country ||
+          data.employeeCount < 1
+        ) {
+          const msg =
+            lang === "en"
+              ? "Please complete all required fields."
+              : "يرجى تعبئة جميع الحقول المطلوبة.";
+          setSubscriptionMeta(msg, "error");
+          Toast.warning(msg);
+          return false;
+        }
+
+        const companyNameValid =
+          /^[A-Za-z0-9\u0600-\u06FF\s&().,'_-]{2,100}$/.test(data.companyName);
+        if (!companyNameValid) {
+          markSubscriptionFieldInvalid("sub-company");
+          const msg =
+            lang === "en"
+              ? "Company name should be 2-100 characters and contain valid letters and symbols."
+              : "اسم الشركة يجب أن يكون بين 2 و100 حرف ويحتوي على رموز صالحة.";
+          setSubscriptionMeta(msg, "error");
+          Toast.error(msg);
+          return false;
+        }
+
+        const nameValidation =
+          typeof Validation !== "undefined" &&
+          typeof Validation.name === "function"
+            ? Validation.name(data.adminName, 3)
+            : { isValid: data.adminName.length >= 3 };
+        if (!nameValidation.isValid) {
+          markSubscriptionFieldInvalid("sub-admin");
+          const msg =
+            lang === "en"
+              ? "Admin name must be at least 3 characters."
+              : "اسم المسؤول يجب أن يكون 3 أحرف على الأقل.";
+          setSubscriptionMeta(msg, "error");
+          Toast.error(msg);
+          return false;
+        }
+
+        if (
+          !Number.isInteger(data.employeeCount) ||
+          data.employeeCount < 1 ||
+          data.employeeCount > 50000
+        ) {
+          markSubscriptionFieldInvalid("sub-employees");
+          const msg =
+            lang === "en"
+              ? "Employee count must be between 1 and 50,000."
+              : "عدد الموظفين يجب أن يكون بين 1 و 50,000.";
+          setSubscriptionMeta(msg, "error");
+          Toast.error(msg);
+          return false;
+        }
+
+        if (!/^\+?[0-9]{7,15}$/.test(data.normalizedPhone)) {
+          markSubscriptionFieldInvalid("sub-phone");
+          const msg =
+            lang === "en"
+              ? "Please enter a valid phone number."
+              : "يرجى إدخال رقم هاتف صالح.";
+          setSubscriptionMeta(msg, "error");
+          Toast.error(msg);
+          return false;
+        }
+
+        if (!ALLOWED_COUNTRIES.has(data.country)) {
+          markSubscriptionFieldInvalid("sub-country");
+          const msg =
+            lang === "en"
+              ? "Please choose a country from the list."
+              : "يرجى اختيار الدولة من القائمة.";
+          setSubscriptionMeta(msg, "error");
+          Toast.error(msg);
+          return false;
+        }
+
+        const emailValid =
+          typeof Validation !== "undefined"
+            ? Validation.email(data.companyEmail)
+            : /[^\s@]+@[^\s@]+\.[^\s@]+/.test(data.companyEmail);
+        if (!emailValid) {
+          markSubscriptionFieldInvalid("sub-email");
+          const msg =
+            lang === "en"
+              ? "Please enter a valid email address."
+              : "يرجى إدخال بريد إلكتروني صحيح.";
+          setSubscriptionMeta(msg, "error");
+          Toast.error(msg);
+          return false;
+        }
+
+        const authEmailValid =
+          typeof Validation !== "undefined" &&
+          typeof Validation.emailAuth === "function"
+            ? Validation.emailAuth(data.companyEmail)
+            : /@gmail\.com$/i.test(data.companyEmail);
+        if (!authEmailValid) {
+          markSubscriptionFieldInvalid("sub-email");
+          const msg =
+            lang === "en"
+              ? "The current authentication backend requires a Gmail address for the admin account."
+              : "خادم المصادقة الحالي يتطلب بريد Gmail لحساب المدير.";
+          setSubscriptionMeta(msg, "error");
+          Toast.warning(msg);
+          return false;
+        }
+
+        const passwordCheck =
+          typeof Validation !== "undefined" &&
+          typeof Validation.password === "function"
+            ? Validation.password(data.password)
+            : { isValid: data.password.length >= 8 };
+        if (!passwordCheck.isValid) {
+          markSubscriptionFieldInvalid("sub-password");
+          const msg =
+            lang === "en"
+              ? "Use a stronger password (8+ chars with mixed upper/lowercase, number, and symbol)."
+              : "استخدم كلمة مرور أقوى (8+ أحرف وتضم أحرفًا كبيرة/صغيرة وأرقامًا ورمزًا خاصًا).";
+          setSubscriptionMeta(msg, "error");
+          Toast.error(msg);
+          return false;
+        }
+
+        if (data.password !== data.confirm) {
+          markSubscriptionFieldInvalid("sub-password");
+          markSubscriptionFieldInvalid("sub-confirm");
+          const msg =
+            lang === "en"
+              ? "Passwords do not match."
+              : "كلمتا المرور غير متطابقتين.";
+          setSubscriptionMeta(msg, "error");
+          Toast.error(msg);
+          return false;
+        }
+
+        if (!data.agreed) {
+          markSubscriptionFieldInvalid("sub-agree");
+          const msg =
+            lang === "en"
+              ? "You must agree to the terms."
+              : "يجب الموافقة على الشروط أولاً.";
+          setSubscriptionMeta(msg, "error");
+          Toast.warning(msg);
+          return false;
+        }
+
+        return true;
+      }
+
+      function saveSubscriptionDraft() {
+        const draft = {
+          selectedPlanId,
+          currentFormStep,
+          fields: {
+            company: document.getElementById("sub-company")?.value || "",
+            email: document.getElementById("sub-email")?.value || "",
+            admin: document.getElementById("sub-admin")?.value || "",
+            employees: document.getElementById("sub-employees")?.value || "",
+            phone: document.getElementById("sub-phone")?.value || "",
+            country: document.getElementById("sub-country")?.value || "",
+            password: document.getElementById("sub-password")?.value || "",
+            confirm: document.getElementById("sub-confirm")?.value || "",
+            agree: Boolean(document.getElementById("sub-agree")?.checked),
+          },
+        };
+        localStorage.setItem(SUBSCRIPTION_DRAFT_KEY, JSON.stringify(draft));
+      }
+
+      function restoreSubscriptionDraft() {
+        const raw = localStorage.getItem(SUBSCRIPTION_DRAFT_KEY);
+        if (!raw) return;
+        let draft = null;
+        try {
+          draft = JSON.parse(raw);
+        } catch {
+          localStorage.removeItem(SUBSCRIPTION_DRAFT_KEY);
+          return;
+        }
+        if (!draft || typeof draft !== "object") return;
+
+        selectedPlanId = draft.selectedPlanId || null;
+        const fields = draft.fields || {};
+        document.getElementById("sub-company").value = fields.company || "";
+        document.getElementById("sub-email").value = fields.email || "";
+        document.getElementById("sub-admin").value = fields.admin || "";
+        document.getElementById("sub-employees").value = fields.employees || "";
+        document.getElementById("sub-phone").value = fields.phone || "";
+        document.getElementById("sub-country").value = fields.country || "";
+        document.getElementById("sub-password").value = fields.password || "";
+        document.getElementById("sub-confirm").value = fields.confirm || "";
+        document.getElementById("sub-agree").checked = Boolean(fields.agree);
+
+        if (!selectedPlanId) return;
+
+        document.getElementById("pricing-plans").removeAttribute("hidden");
+        document
+          .getElementById("subscription-form-wrap")
+          .removeAttribute("hidden");
+        document.querySelectorAll(".pricing-card").forEach((card) => {
+          card.classList.toggle(
+            "selected",
+            card.dataset.plan === selectedPlanId,
+          );
+        });
+        refreshSelectedPlanLabel();
+
+        const restoredStep = draft.currentFormStep === 3 ? 3 : 2;
+        setFormStep(restoredStep);
+        setSubscriptionStep(restoredStep);
+        if (restoredStep === 3) {
+          updateSubscriptionReview(collectSubscriptionData());
+        }
+      }
+
+      function clearSubscriptionDraft() {
+        localStorage.removeItem(SUBSCRIPTION_DRAFT_KEY);
+      }
+
+      function goToReviewStep() {
+        clearSubscriptionFieldErrors();
+        setSubscriptionMeta("");
+        const data = collectSubscriptionData();
+        if (!validateSubscriptionData(data)) return;
+        updateSubscriptionReview(data);
+        setFormStep(3);
+        setSubscriptionStep(3);
+        saveSubscriptionDraft();
+      }
+
+      function goBackToFormStep() {
+        setSubscriptionMeta("");
+        setFormStep(2);
+        setSubscriptionStep(2);
+        saveSubscriptionDraft();
+      }
+
+      async function submitSubscription(event) {
+        event.preventDefault();
+        const lang = currentLang();
+
+        if (currentFormStep !== 3) {
+          goToReviewStep();
+          return;
+        }
+
+        clearSubscriptionFieldErrors();
+        setSubscriptionMeta("");
+        const data = collectSubscriptionData();
+        if (!validateSubscriptionData(data)) return;
+
+        const submitBtn = document.getElementById("sub-submit-btn");
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML =
+          lang === "en"
+            ? '<i class="fa-solid fa-spinner fa-spin"></i> Creating account...'
+            : '<i class="fa-solid fa-spinner fa-spin"></i> جاري إنشاء الحساب...';
+        setSubscriptionMeta(
+          lang === "en"
+            ? "Creating account and provisioning your subscription..."
+            : "جاري إنشاء الحساب وتفعيل الاشتراك...",
+          "info",
+        );
+
+        try {
+          setSubscriptionStep(3);
+          const sanitize =
+            typeof Validation !== "undefined" &&
+            typeof Validation.sanitize === "function"
+              ? (value) => Validation.sanitize(String(value))
+              : (value) => String(value);
+
+          const companyPayload = {
+            name: sanitize(data.companyName),
+            email: sanitize(data.companyEmail),
+            phone: sanitize(data.normalizedPhone),
+            country: sanitize(data.country),
+            selectedPlan: selectedPlanId,
+            selectedPlanName:
+              plans[selectedPlanId]?.[lang] || plans[selectedPlanId]?.ar,
+            expectedEmployees: data.employeeCount,
+          };
+
+          await API.auth.signup({
+            name: data.adminName,
+            email: data.companyEmail,
+            password: data.password,
+            role: "admin",
+            company: companyPayload,
+          });
+
+          const profile = {
+            companyName: companyPayload.name,
+            companyEmail: companyPayload.email,
+            adminName: sanitize(data.adminName),
+            employeeCount: data.employeeCount,
+            phone: companyPayload.phone,
+            country: companyPayload.country,
+            selectedPlan: companyPayload.selectedPlan,
+            selectedPlanName: companyPayload.selectedPlanName,
+            companyId: "",
+            createdAt: new Date().toISOString(),
+          };
+          localStorage.setItem("subscriptionProfile", JSON.stringify(profile));
+          clearSubscriptionDraft();
+
+          Toast.success(
+            lang === "en"
+              ? "Subscription created successfully. Redirecting to dashboard..."
+              : "تم إنشاء الاشتراك بنجاح. جاري التحويل إلى لوحة التحكم...",
+          );
+
+          setSubscriptionMeta(
+            lang === "en"
+              ? "Account and subscription were created successfully."
+              : "تم إنشاء الحساب والاشتراك بنجاح.",
+            "success",
+          );
+
+          setTimeout(() => {
+            window.location.href = "dashboard.html";
+          }, 900);
+        } catch (err) {
+          const msg =
+            err.message ||
+            (lang === "en"
+              ? "Failed to create account."
+              : "تعذر إنشاء الحساب.");
+          setSubscriptionMeta(msg, "error");
+          Toast.error(msg);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        initHeaderControls();
+        createParticles("body", 20);
+        setFormStep(2);
+        setSubscriptionStep(1);
+        restoreSubscriptionDraft();
+        const formEl = document.getElementById("subscription-form");
+        if (formEl) {
+          formEl.addEventListener("input", saveSubscriptionDraft);
+          formEl.addEventListener("change", saveSubscriptionDraft);
+        }
+      });
+
+      window.addEventListener("languageChanged", () => {
+        refreshSelectedPlanLabel();
+        if (currentFormStep === 3) {
+          updateSubscriptionReview(collectSubscriptionData());
+        }
+      });
+    </script>
+  </body>
+</html>

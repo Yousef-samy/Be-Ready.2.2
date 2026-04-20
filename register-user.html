@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="تسجيل مستخدم جديد - Be Ready" />
+    <meta
+      name="keywords"
+      content="تسجيل, إنشاء حساب, Be Ready, أمان الشركات, نظام حماية, مصر"
+    />
+    <meta name="author" content="Be Ready Egypt" />
+    <!-- meta name="theme-color" removed for linting -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="#0f172a" />
+    <meta property="og:title" content="تسجيل مستخدم جديد - Be Ready" />
+    <meta
+      property="og:description"
+      content="إنشاء حساب جديد في نظام أمان Be Ready - ابدأ حماية شركتك الآن"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="logo.svg" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>تسجيل مستخدم جديد - Be Ready</title>
+    <script src="api.js"></script>
+    <script src="notifications.js" defer></script>
+    <script src="validation.js"></script>
+    <script src="language.js" defer></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      main {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 2rem;
+        min-height: calc(100vh - 180px);
+      }
+
+      .page-header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      .page-header h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        background: linear-gradient(
+          135deg,
+          var(--neon-blue) 0%,
+          var(--neon-cyan) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+      }
+
+      .page-header p {
+        color: var(--text-muted);
+        font-size: 1rem;
+        max-width: 500px;
+        margin: 0 auto;
+        line-height: 1.6;
+      }
+
+      .register-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 3rem;
+        width: 100%;
+        max-width: 650px;
+        box-shadow:
+          0 20px 60px rgba(14, 165, 233, 0.12),
+          0 0 60px rgba(14, 165, 233, 0.04);
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+
+      .register-card:hover {
+        transform: translateY(-5px);
+        box-shadow:
+          0 25px 65px rgba(14, 165, 233, 0.15),
+          0 0 70px rgba(14, 165, 233, 0.06);
+      }
+
+      .register-card .card-icon {
+        font-size: 3rem;
+        text-align: center;
+        display: block;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .register-card h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 0.4rem;
+        background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .register-card .card-subtitle {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-bottom: 2rem;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+      }
+
+      .form-grid .form-group.full-width {
+        grid-column: 1 / -1;
+      }
+
+      .form-group label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 0.4rem;
+        display: block;
+      }
+
+      .form-group label .required-star {
+        color: #ef4444;
+        margin-right: 2px;
+      }
+
+      .form-group input.error-field,
+      .form-group select.error-field,
+      .form-group textarea.error-field {
+        border-color: #ef4444;
+      }
+
+      .form-group textarea {
+        min-height: 90px;
+        resize: vertical;
+      }
+
+      .field-error {
+        color: #ef4444;
+        font-size: 0.78rem;
+        min-height: 1rem;
+        display: block;
+        margin-top: 0.2rem;
+      }
+
+      .national-id-preview {
+        margin-top: 0.4rem;
+        padding: 0.5rem 0.65rem;
+        border-radius: 10px;
+        border: 1px dashed transparent;
+        background: rgba(148, 163, 184, 0.12);
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+
+      .national-id-preview.is-valid {
+        border-color: rgba(34, 197, 94, 0.45);
+        background: rgba(34, 197, 94, 0.12);
+        color: #166534;
+      }
+
+      .national-id-preview.is-invalid {
+        border-color: rgba(239, 68, 68, 0.5);
+        background: rgba(239, 68, 68, 0.1);
+        color: #b91c1c;
+      }
+
+      .password-wrapper {
+        position: relative;
+      }
+
+      .password-wrapper input {
+        padding-left: 2.8rem;
+      }
+
+      .password-toggle {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-muted);
+        font-size: 1rem;
+        padding: 0;
+        transition: color 0.2s;
+        z-index: 2;
+      }
+
+      .password-toggle:hover {
+        color: var(--neon-blue);
+      }
+
+      .password-strength {
+        margin-top: 0.5rem;
+      }
+
+      .strength-bar {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--border-color);
+        overflow: hidden;
+      }
+
+      .strength-fill {
+        height: 100%;
+        border-radius: 2px;
+        width: 0%;
+        transition:
+          width 0.3s,
+          background 0.3s;
+      }
+
+      .strength-label {
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+        color: var(--text-muted);
+      }
+
+      .form-actions {
+        margin-top: 2rem;
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .form-actions .btn {
+        flex: 1;
+        min-width: 120px;
+        justify-content: center;
+      }
+
+      .form-error-global {
+        color: #ef4444;
+        font-size: 0.9rem;
+        text-align: center;
+        min-height: 1.2rem;
+        margin-top: 1rem;
+      }
+
+      .success-overlay {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 2rem;
+        text-align: center;
+      }
+
+      .success-overlay.show {
+        display: flex;
+      }
+
+      .success-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #22c55e, #06b6d4);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .success-overlay h3 {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-light);
+      }
+
+      .success-overlay p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+      }
+
+      @media (max-width: 480px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript
+      ><div class="inline-6bd2d2bb">
+        يجب تفعيل JavaScript لاستخدام هذا الموقع | JavaScript must be enabled to
+        use this site
+      </div></noscript
+    >
+
+    <!-- Header -->
+    <header>
+      <div class="header-content">
+        <a href="index.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="التنقل الرئيسي">
+          <a href="index.html" data-i18n="navHome"
+            ><i class="fa-solid fa-house"></i> الرئيسية</a
+          >
+          <a href="features.html" data-i18n="navFeatures"
+            ><i class="fa-solid fa-star"></i> المميزات</a
+          >
+          <a href="dashboard.html" data-i18n="navDashboard"
+            ><i class="fa-solid fa-gauge-high"></i> لوحة التحكم</a
+          >
+          <a href="accounts.html" data-i18n="navAccounts"
+            ><i class="fa-solid fa-user-gear"></i> الحسابات</a
+          >
+          <a href="employees.html" data-i18n="navEmployees"
+            ><i class="fa-solid fa-users"></i> الموظفون</a
+          >
+          <a href="attendance.html" data-i18n="navAttendance"
+            ><i class="fa-solid fa-clipboard-check"></i> الحضور</a
+          >
+          <a href="login.html" data-i18n="navLogin"
+            ><i class="fa-solid fa-right-to-bracket"></i> الدخول</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="تغيير مكان القائمة"
+            title="تغيير مكان القائمة"
+          >
+            <i class="fa-solid fa-border-top"></i>
+          </button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="تبديل المظهر"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      <div class="page-header">
+        <h1 id="page-title">
+          <i class="fa-solid fa-user-plus"></i> تسجيل مستخدم جديد
+        </h1>
+        <p id="page-subtitle">أضف مستخدماً جديداً إلى نظام Be Ready</p>
+      </div>
+
+      <div class="register-card" id="register-card">
+        <span class="card-icon"><i class="fa-solid fa-user-shield"></i></span>
+        <h2 id="form-title">بيانات المستخدم</h2>
+        <p class="card-subtitle" id="form-subtitle">
+          يرجى تعبئة جميع الحقول المطلوبة
+        </p>
+
+        <div class="form-content" id="form-content">
+          <div class="form-grid">
+            <!-- Full Name -->
+            <div class="form-group full-width">
+              <label for="user-name" id="label-name">
+                <span class="required-star">*</span> الاسم الكامل
+              </label>
+              <input
+                type="text"
+                id="user-name"
+                placeholder="أدخل الاسم الكامل"
+                autocomplete="name"
+                title="user-name"
+              />
+              <span class="field-error" id="err-name"></span>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group full-width">
+              <label for="user-email" id="label-email">
+                <span class="required-star">*</span> البريد الإلكتروني
+              </label>
+              <input
+                type="email"
+                id="user-email"
+                placeholder="example@company.com"
+                autocomplete="email"
+                title="user-email"
+              />
+              <span class="field-error" id="err-email"></span>
+            </div>
+
+            <!-- Employment Category -->
+            <div class="form-group">
+              <label for="user-category" id="label-category">
+                <span class="required-star">*</span> نوع التعيين
+              </label>
+              <select id="user-category" title="user-category">
+                <option value="" id="category-placeholder">
+                  اختر النوع...
+                </option>
+                <option value="staff" id="category-staff">موظف</option>
+                <option value="worker" id="category-worker">عامل</option>
+              </select>
+              <span class="field-error" id="err-category"></span>
+            </div>
+
+            <!-- Phone -->
+            <div class="form-group">
+              <label for="user-phone" id="label-phone">
+                <span class="required-star">*</span> رقم الهاتف
+              </label>
+              <input
+                type="tel"
+                id="user-phone"
+                placeholder="01XXXXXXXXX"
+                autocomplete="tel"
+                inputmode="numeric"
+                maxlength="20"
+                title="user-phone"
+              />
+              <span class="field-error" id="err-phone"></span>
+            </div>
+
+            <!-- National ID -->
+            <div class="form-group">
+              <label for="user-national-id" id="label-national-id">
+                <span class="required-star">*</span> الرقم القومي
+              </label>
+              <input
+                type="text"
+                id="user-national-id"
+                placeholder="14 رقم"
+                inputmode="numeric"
+                maxlength="14"
+                title="user-national-id"
+              />
+              <div
+                class="national-id-preview"
+                id="national-id-preview"
+                hidden
+                aria-live="polite"
+              ></div>
+              <span class="field-error" id="err-national-id"></span>
+            </div>
+
+            <!-- Role -->
+            <div class="form-group">
+              <label for="user-role" id="label-role">
+                <span class="required-star">*</span> الدور الوظيفي
+              </label>
+              <select id="user-role" title="user-role">
+                <option value="" id="role-placeholder">اختر الدور...</option>
+                <option value="employee" id="role-employee">موظف</option>
+                <option value="supervisor" id="role-supervisor">مشرف</option>
+                <option value="manager" id="role-manager">مدير</option>
+                <option value="admin" id="role-admin">مسؤول نظام</option>
+              </select>
+              <span class="field-error" id="err-role"></span>
+            </div>
+
+            <!-- Department -->
+            <div class="form-group">
+              <label for="user-dept" id="label-dept">القسم</label>
+              <select id="user-dept" title="user-dept">
+                <option value="" id="dept-placeholder">اختر القسم...</option>
+                <option value="it" id="dept-it">تقنية المعلومات</option>
+                <option value="hr" id="dept-hr">الموارد البشرية</option>
+                <option value="security" id="dept-security">الأمن</option>
+                <option value="finance" id="dept-finance">المالية</option>
+                <option value="operations" id="dept-operations">
+                  العمليات
+                </option>
+              </select>
+            </div>
+
+            <!-- Job Rank -->
+            <div class="form-group">
+              <label for="user-job-rank" id="label-job-rank">
+                <span class="required-star">*</span> الرتبة الوظيفية
+              </label>
+              <input
+                type="text"
+                id="user-job-rank"
+                placeholder="مثال: Senior Operator"
+                title="user-job-rank"
+              />
+              <span class="field-error" id="err-job-rank"></span>
+            </div>
+
+            <!-- Hire Date -->
+            <div class="form-group">
+              <label for="user-hire-date" id="label-hire-date">
+                <span class="required-star">*</span> تاريخ التعيين
+              </label>
+              <input type="date" id="user-hire-date" title="user-hire-date" />
+              <span class="field-error" id="err-hire-date"></span>
+            </div>
+
+            <!-- Address -->
+            <div class="form-group full-width">
+              <label for="user-address" id="label-address">
+                <span class="required-star">*</span> العنوان
+              </label>
+              <textarea
+                id="user-address"
+                placeholder="أدخل عنوان الموظف"
+                title="user-address"
+              ></textarea>
+              <span class="field-error" id="err-address"></span>
+            </div>
+
+            <!-- Extra Details -->
+            <div class="form-group full-width">
+              <label for="user-extra-details" id="label-extra-details"
+                >تفاصيل إضافية</label
+              >
+              <textarea
+                id="user-extra-details"
+                placeholder="مثل: المؤهل، الخبرة، وردية العمل..."
+                title="user-extra-details"
+              ></textarea>
+              <span class="field-error" id="err-extra-details"></span>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+              <label for="user-password" id="label-password">
+                <span class="required-star">*</span> كلمة المرور
+              </label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="user-password"
+                  placeholder="••••••••"
+                  autocomplete="new-password"
+                  oninput="checkPasswordStrength(this.value)"
+                  title="user-password"
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  onclick="togglePasswordVisibility('user-password', this)"
+                  aria-label="إظهار/إخفاء كلمة المرور"
+                >
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <div class="password-strength">
+                <div class="strength-bar">
+                  <div class="strength-fill" id="strength-fill"></div>
+                </div>
+                <div class="strength-label" id="strength-label"></div>
+              </div>
+              <span class="field-error" id="err-password"></span>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group">
+              <label for="user-confirm-password" id="label-confirm">
+                <span class="required-star">*</span> تأكيد كلمة المرور
+              </label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="user-confirm-password"
+                  placeholder="••••••••"
+                  autocomplete="new-password"
+                  title="user-confirm-password"
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  onclick="
+                    togglePasswordVisibility('user-confirm-password', this)
+                  "
+                  aria-label="إظهار/إخفاء كلمة المرور"
+                >
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <span class="field-error" id="err-confirm"></span>
+            </div>
+          </div>
+
+          <div class="form-error-global" id="err-global"></div>
+
+          <div class="form-actions">
+            <button
+              class="btn btn-secondary"
+              type="button"
+              onclick="goBack()"
+              id="btn-cancel"
+            >
+              <i class="fa-solid fa-arrow-right"></i> إلغاء
+            </button>
+            <button
+              class="btn btn-primary"
+              type="button"
+              onclick="submitRegister()"
+              id="btn-submit"
+            >
+              <i class="fa-solid fa-user-plus"></i> تسجيل المستخدم
+            </button>
+          </div>
+        </div>
+
+        <!-- Success State -->
+        <div class="success-overlay" id="success-overlay">
+          <div class="success-icon">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <h3 id="success-title">تم التسجيل بنجاح!</h3>
+          <p id="success-msg">تم إضافة المستخدم بنجاح إلى النظام.</p>
+          <button class="btn btn-primary" onclick="goBack()">
+            <i class="fa-solid fa-arrow-right"></i>
+            <span id="btn-back-dash">العودة لإدارة الموظفين</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            data-i18n="footerPrivacy"
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            data-i18n="footerTerms"
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            data-i18n="footerContact"
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="register-user.js"></script>
+  </body>
+</html>

@@ -1,0 +1,808 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="إدارة حسابات الموظفين - Be Ready" />
+    <meta name="author" content="Be Ready Egypt" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>إدارة الموظفين - Be Ready</title>
+    <script src="api.js"></script>
+    <script src="notifications.js" defer></script>
+    <script src="language.js" defer></script>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      .page-header {
+        padding: 2.6rem 2rem 1.2rem;
+      }
+
+      .page-header h1 {
+        font-size: 2.3rem;
+        margin-bottom: 0.4rem;
+        background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .page-header p {
+        color: var(--text-muted);
+      }
+
+      .employees-toolbar {
+        margin-bottom: 1.2rem;
+        display: grid;
+        grid-template-columns: minmax(240px, 1fr) auto;
+        gap: 0.8rem;
+        align-items: end;
+        padding: 0.85rem;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--card-bg);
+      }
+
+      .employees-toolbar .form-group {
+        margin-bottom: 0;
+      }
+
+      .employees-toolbar .form-group label,
+      .employee-form-grid .form-group label {
+        font-weight: 700;
+      }
+
+      .employees-toolbar input,
+      .employee-form-grid input,
+      .employee-form-grid select {
+        min-height: 44px;
+      }
+
+      .employees-toolbar .toolbar-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .toolbar-link-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        white-space: nowrap;
+      }
+
+      .employee-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+      }
+
+      .employee-stat-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 0.9rem;
+        text-align: center;
+      }
+
+      .employee-stat-num {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--neon-blue);
+      }
+
+      .employee-stat-label {
+        color: var(--text-muted);
+        font-size: 0.86rem;
+      }
+
+      .employees-table-wrap {
+        margin-bottom: 2rem;
+      }
+
+      .employees-empty {
+        text-align: center;
+        color: var(--text-muted);
+        padding: 1.5rem;
+      }
+
+      .role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border-color);
+      }
+
+      .role-employee {
+        color: #0ea5e9;
+        background: rgba(14, 165, 233, 0.1);
+      }
+
+      .role-supervisor {
+        color: #22c55e;
+        background: rgba(34, 197, 94, 0.1);
+      }
+
+      .role-manager {
+        color: #f59e0b;
+        background: rgba(245, 158, 11, 0.12);
+      }
+
+      .role-admin {
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+      }
+
+      .edit-btn {
+        background: var(--social-bg);
+        color: var(--neon-blue);
+        border: 1px solid var(--neon-blue);
+        border-radius: 8px;
+        padding: 0.45rem 0.7rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .row-actions {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+
+      .row-actions .edit-btn {
+        padding: 0.38rem 0.6rem;
+        font-size: 0.76rem;
+        min-width: 70px;
+        text-align: center;
+      }
+
+      .edit-btn:hover {
+        background: rgba(14, 165, 233, 0.25);
+      }
+
+      .edit-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.75);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2500;
+        padding: 1rem;
+      }
+
+      .edit-modal-overlay.show {
+        display: flex;
+      }
+
+      @media (max-width: 768px) {
+        .employees-toolbar {
+          grid-template-columns: 1fr;
+        }
+
+        .employees-toolbar .toolbar-actions {
+          justify-content: stretch;
+        }
+
+        .toolbar-link-btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+
+      .edit-modal {
+        width: min(720px, 100%);
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 1.2rem;
+        box-shadow: 0 18px 32px rgba(15, 23, 42, 0.18);
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+      }
+
+      .modal-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text-light);
+      }
+
+      .modal-close {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+
+      .modal-close:hover {
+        border-color: #ef4444;
+        color: #ef4444;
+      }
+
+      .employee-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem;
+      }
+
+      .employee-form-grid .full {
+        grid-column: 1 / -1;
+      }
+
+      .modal-actions {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+      }
+
+      @media (max-width: 768px) {
+        .page-header {
+          padding: 2rem 1rem 1rem;
+        }
+
+        .page-header h1 {
+          font-size: 1.8rem;
+        }
+
+        .employee-form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript
+      ><div class="inline-f9fe1dd7">
+        يجب تفعيل JavaScript لاستخدام هذا الموقع | JavaScript must be enabled to
+        use this site
+      </div></noscript
+    >
+
+    <header>
+      <div class="header-content">
+        <a href="index.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="التنقل الرئيسي">
+          <a href="index.html" data-i18n="navHome"
+            ><i class="fa-solid fa-house"></i> الرئيسية</a
+          >
+          <a href="features.html" data-i18n="navFeatures"
+            ><i class="fa-solid fa-star"></i> المميزات</a
+          >
+          <a href="dashboard.html" data-i18n="navDashboard"
+            ><i class="fa-solid fa-gauge-high"></i> لوحة التحكم</a
+          >
+          <a href="accounts.html" data-i18n="navAccounts"
+            ><i class="fa-solid fa-user-gear"></i> الحسابات</a
+          >
+          <a
+            href="employees.html"
+            class="active"
+            aria-current="page"
+            data-i18n="navEmployees"
+            ><i class="fa-solid fa-users"></i> الموظفون</a
+          >
+          <a href="attendance.html" data-i18n="navAttendance"
+            ><i class="fa-solid fa-clipboard-check"></i> الحضور</a
+          >
+          <a href="login.html" data-i18n="navLogin"
+            ><i class="fa-solid fa-right-to-bracket"></i> الدخول</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="تغيير مكان القائمة"
+            title="تغيير مكان القائمة"
+          >
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="تبديل المظهر"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <section class="page-header">
+          <h1 data-i18n="employeesTitle">
+            <i class="fa-solid fa-users"></i> إدارة الموظفين
+          </h1>
+          <p data-i18n="employeesSubtitle">
+            عرض جميع حسابات الموظفين وتعديل بياناتهم بالكامل
+          </p>
+        </section>
+
+        <section class="employee-stats" aria-label="Employee statistics">
+          <article class="employee-stat-card">
+            <div class="employee-stat-num" id="emp-stat-total">0</div>
+            <div class="employee-stat-label" data-i18n="empStatTotal">
+              إجمالي الموظفين
+            </div>
+          </article>
+          <article class="employee-stat-card">
+            <div class="employee-stat-num" id="emp-stat-admins">0</div>
+            <div class="employee-stat-label" data-i18n="empStatAdmins">
+              مسؤولو النظام
+            </div>
+          </article>
+          <article class="employee-stat-card">
+            <div class="employee-stat-num" id="emp-stat-managers">0</div>
+            <div class="employee-stat-label" data-i18n="empStatManagers">
+              المديرون
+            </div>
+          </article>
+        </section>
+
+        <div class="search-filter employees-toolbar">
+          <div class="form-group">
+            <label for="employee-search" data-i18n="empSearchLabel"
+              >البحث عن موظف</label
+            >
+            <input
+              id="employee-search"
+              data-i18n-placeholder="empSearchPlaceholder"
+              placeholder="ابحث بالاسم أو البريد الإلكتروني..."
+              oninput="renderEmployeesTable()"
+              title="employee-search"
+            />
+          </div>
+          <div class="toolbar-actions">
+            <a
+              class="btn btn-secondary toolbar-link-btn"
+              href="register-user.html"
+            >
+              <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+              <span data-i18n="empAddUserCta">إضافة مستخدم جديد</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="users-table employees-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="empTableName">الاسم</th>
+                <th data-i18n="empTableEmail">البريد الإلكتروني</th>
+                <th data-i18n="empTableRole">الدور</th>
+                <th data-i18n="empTableDept">القسم</th>
+                <th data-i18n="empTablePhone">الهاتف</th>
+                <th data-i18n="tableActions">الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="employees-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            data-i18n="footerPrivacy"
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            data-i18n="footerTerms"
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            data-i18n="footerContact"
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <div
+      class="edit-modal-overlay"
+      id="employee-modal"
+      onclick="closeEmployeeModal(event)"
+    >
+      <div class="edit-modal" onclick="event.stopPropagation()">
+        <div class="modal-head">
+          <div class="modal-title" data-i18n="empEditTitle">
+            تعديل بيانات الموظف
+          </div>
+          <button
+            class="modal-close"
+            onclick="closeEmployeeModal()"
+            aria-label="Close"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="employee-form-grid">
+          <div class="form-group full">
+            <label for="edit-name" data-i18n="empTableName">الاسم</label>
+            <input id="edit-name" type="text" title="edit-name" />
+          </div>
+          <div class="form-group">
+            <label for="edit-email" data-i18n="empTableEmail"
+              >البريد الإلكتروني</label
+            >
+            <input id="edit-email" type="email" title="edit-email" />
+          </div>
+          <div class="form-group">
+            <label for="edit-phone" data-i18n="empTablePhone">الهاتف</label>
+            <input id="edit-phone" type="text" title="edit-phone" />
+          </div>
+          <div class="form-group">
+            <label for="edit-role" data-i18n="empTableRole">الدور</label>
+            <select id="edit-role" title="edit-role">
+              <option value="employee" data-i18n="roleEmployee">موظف</option>
+              <option value="supervisor" data-i18n="roleSupervisor">
+                مشرف
+              </option>
+              <option value="manager" data-i18n="roleManager">مدير</option>
+              <option value="admin" data-i18n="roleAdmin">مسؤول نظام</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-dept" data-i18n="empTableDept">القسم</label>
+            <input id="edit-dept" type="text" title="edit-dept" />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button
+            class="btn btn-secondary"
+            onclick="closeEmployeeModal()"
+            data-i18n="empCancel"
+          >
+            إلغاء
+          </button>
+          <button
+            class="btn btn-primary"
+            id="save-employee-btn"
+            onclick="saveEmployeeEdits()"
+            data-i18n="empSave"
+          >
+            حفظ التعديلات
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="theme.js"></script>
+    <script>
+      let employeesData = [];
+      let editingEmployeeId = null;
+
+      function i18nValue(key, fallback) {
+        const lang = getCurrentLanguage();
+        return translations?.[lang]?.[key] || fallback;
+      }
+
+      function roleLabel(role) {
+        const roleKeyMap = {
+          employee: "roleEmployee",
+          supervisor: "roleSupervisor",
+          manager: "roleManager",
+          admin: "roleAdmin",
+        };
+        const key =
+          roleKeyMap[String(role || "employee").toLowerCase()] ||
+          "roleEmployee";
+        return i18nValue(key, role || "employee");
+      }
+
+      function roleClass(role) {
+        const normalized = String(role || "employee").toLowerCase();
+        if (
+          ["employee", "supervisor", "manager", "admin"].includes(normalized)
+        ) {
+          return `role-${normalized}`;
+        }
+        return "role-employee";
+      }
+
+      function toast(type, message) {
+        if (window.Toast && typeof window.Toast[type] === "function") {
+          window.Toast[type](message, 3200);
+        }
+      }
+
+      function updateEmployeeStats() {
+        const total = employeesData.length;
+        const admins = employeesData.filter(
+          (emp) => String(emp.role).toLowerCase() === "admin",
+        ).length;
+        const managers = employeesData.filter(
+          (emp) => String(emp.role).toLowerCase() === "manager",
+        ).length;
+
+        document.getElementById("emp-stat-total").textContent = total;
+        document.getElementById("emp-stat-admins").textContent = admins;
+        document.getElementById("emp-stat-managers").textContent = managers;
+      }
+
+      function mapEmployee(emp, index) {
+        return {
+          id: emp._id || emp.id || `local-${index}`,
+          name: emp.name || emp.username || "-",
+          email: emp.email || "-",
+          role: emp.role || "employee",
+          department: emp.dept || emp.deptEn || "-",
+          phone: emp.phone || "-",
+        };
+      }
+
+      async function loadEmployees() {
+        try {
+          const response = await API.employees.getAll();
+          const list = Array.isArray(response)
+            ? response
+            : response.employees || response.data || [];
+          employeesData = list.map(mapEmployee);
+        } catch (err) {
+          employeesData = [];
+          toast("error", err.message || "Failed to load employees");
+        }
+
+        renderEmployeesTable();
+      }
+
+      function renderEmployeesTable() {
+        const tbody = document.getElementById("employees-body");
+        const query = document
+          .getElementById("employee-search")
+          .value.trim()
+          .toLowerCase();
+
+        const visibleRows = employeesData.filter((emp) => {
+          return (
+            !query ||
+            emp.name.toLowerCase().includes(query) ||
+            emp.email.toLowerCase().includes(query)
+          );
+        });
+
+        if (!visibleRows.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="employees-empty">${i18nValue("employeesNoRecords", "No employee records found.")}</td></tr>`;
+          updateEmployeeStats();
+          return;
+        }
+
+        tbody.innerHTML = visibleRows
+          .map(
+            (emp, idx) => `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${emp.name}</td>
+              <td>${emp.email}</td>
+              <td><span class="role-badge ${roleClass(emp.role)}">${roleLabel(emp.role)}</span></td>
+              <td>${emp.department}</td>
+              <td>${emp.phone}</td>
+              <td>
+                <div class="row-actions">
+                  <button class="edit-btn" onclick="openEmployeeProfile('${emp.id}')">
+                    ${getCurrentLanguage() === "en" ? "Profile" : "الملف"}
+                  </button>
+                  <button class="edit-btn" onclick="openEmployeeEditor('${emp.id}')" data-i18n="empEdit">
+                    ${getCurrentLanguage() === "en" ? "Edit" : "تعديل"}
+                  </button>
+                  <button class="edit-btn" onclick="openEmployeeAttendance('${emp.id}')">
+                    ${getCurrentLanguage() === "en" ? "Attendance" : "الحضور"}
+                  </button>
+                  <button class="edit-btn" onclick="deleteEmployee('${emp.id}')">
+                    ${getCurrentLanguage() === "en" ? "Delete" : "حذف"}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `,
+          )
+          .join("");
+
+        updateEmployeeStats();
+      }
+
+      function openEmployeeEditor(employeeId) {
+        const employee = employeesData.find(
+          (item) => String(item.id) === String(employeeId),
+        );
+        if (!employee) return;
+
+        editingEmployeeId = employee.id;
+        document.getElementById("edit-name").value = employee.name;
+        document.getElementById("edit-email").value = employee.email;
+        document.getElementById("edit-phone").value = employee.phone;
+        document.getElementById("edit-role").value = employee.role;
+        document.getElementById("edit-dept").value = employee.department;
+
+        document.getElementById("employee-modal").classList.add("show");
+      }
+
+      function closeEmployeeModal(event) {
+        if (event && event.target && event.target.id !== "employee-modal") {
+          return;
+        }
+        editingEmployeeId = null;
+        document.getElementById("employee-modal").classList.remove("show");
+      }
+
+      function openEmployeeProfile(employeeId) {
+        if (!employeeId) return;
+        window.location.href = `employee-profile.html?id=${encodeURIComponent(employeeId)}`;
+      }
+
+      function openEmployeeAttendance(employeeId) {
+        if (!employeeId) return;
+        window.location.href = `attendance.html?employeeId=${encodeURIComponent(employeeId)}`;
+      }
+
+      async function deleteEmployee(employeeId) {
+        const lang = getCurrentLanguage();
+        const message =
+          lang === "en"
+            ? "Are you sure you want to delete this employee?"
+            : "هل تريد حذف هذا الموظف؟";
+
+        const doDelete = async () => {
+          try {
+            await API.employees.delete(employeeId);
+            employeesData = employeesData.filter(
+              (item) => String(item.id) !== String(employeeId),
+            );
+            renderEmployeesTable();
+            toast(
+              "success",
+              lang === "en"
+                ? "Employee deleted successfully"
+                : "تم حذف الموظف بنجاح",
+            );
+          } catch (err) {
+            toast(
+              "error",
+              err.message ||
+                (lang === "en"
+                  ? "Failed to delete employee"
+                  : "فشل حذف الموظف"),
+            );
+          }
+        };
+
+        if (window.Toast && typeof window.Toast.confirm === "function") {
+          window.Toast.confirm(message, doDelete);
+          return;
+        }
+
+        if (confirm(message)) {
+          await doDelete();
+        }
+      }
+
+      async function saveEmployeeEdits() {
+        if (!editingEmployeeId) return;
+
+        const name = document.getElementById("edit-name").value.trim();
+        const email = document.getElementById("edit-email").value.trim();
+        const phone = document.getElementById("edit-phone").value.trim();
+        const role = document.getElementById("edit-role").value;
+        const department = document.getElementById("edit-dept").value.trim();
+        const lang = getCurrentLanguage();
+
+        if (!name || !email) {
+          toast(
+            "warning",
+            lang === "en"
+              ? "Name and email are required"
+              : "الاسم والبريد الإلكتروني مطلوبان",
+          );
+          return;
+        }
+
+        const btn = document.getElementById("save-employee-btn");
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML =
+          lang === "en"
+            ? '<i class="fa-solid fa-spinner fa-spin"></i> Saving...'
+            : '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...';
+
+        try {
+          await API.employees.update(editingEmployeeId, {
+            name,
+            email,
+            phone,
+            role,
+            dept: department,
+          });
+
+          employeesData = employeesData.map((item) =>
+            String(item.id) === String(editingEmployeeId)
+              ? {
+                  ...item,
+                  name,
+                  email,
+                  phone,
+                  role,
+                  department,
+                }
+              : item,
+          );
+
+          renderEmployeesTable();
+          closeEmployeeModal();
+          toast(
+            "success",
+            lang === "en"
+              ? "Employee updated successfully"
+              : "تم تحديث بيانات الموظف بنجاح",
+          );
+        } catch (err) {
+          toast(
+            "error",
+            err.message ||
+              (lang === "en" ? "Update failed" : "فشل تحديث بيانات الموظف"),
+          );
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = original;
+        }
+      }
+
+      window.addEventListener("languageChanged", () => {
+        renderEmployeesTable();
+      });
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        if (!API.requireAuth()) return;
+        initHeaderControls();
+        await loadEmployees();
+      });
+    </script>
+  </body>
+</html>

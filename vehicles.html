@@ -1,0 +1,799 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="إدارة المركبات - Be Ready" />
+    <meta name="author" content="Be Ready Egypt" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>إدارة المركبات - Be Ready</title>
+    <script src="api.js"></script>
+    <script src="notifications.js" defer></script>
+    <script src="language.js" defer></script>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      .page-header {
+        padding: 2.4rem 1.8rem 1rem;
+      }
+
+      .page-header h1 {
+        font-size: 2.05rem;
+      }
+
+      .vehicles-layout {
+        display: grid;
+        grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+        gap: 0.9rem;
+      }
+
+      .vehicle-form-card,
+      .vehicle-table-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 1rem;
+      }
+
+      .vehicle-form-card h2,
+      .vehicle-table-card h2 {
+        margin-bottom: 0.45rem;
+      }
+
+      .vehicle-form-hint {
+        color: var(--text-muted);
+        font-size: 0.84rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .vehicle-form-card .form-group label,
+      .vehicle-filter label {
+        font-weight: 700;
+      }
+
+      .vehicle-form-card input,
+      .vehicle-form-card select,
+      .vehicle-form-card textarea,
+      .vehicle-filter input,
+      .vehicle-filter select {
+        min-height: 44px;
+      }
+
+      .vehicle-form-actions {
+        margin-top: 0.75rem;
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .vehicle-filter {
+        margin-bottom: 0.8rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(170px, 210px);
+        gap: 0.55rem;
+      }
+
+      .vehicle-status {
+        display: inline-flex;
+        border-radius: 999px;
+        padding: 0.25rem 0.55rem;
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .vehicle-active {
+        color: #16a34a;
+        background: rgba(22, 163, 74, 0.1);
+      }
+
+      .vehicle-inactive {
+        color: #d97706;
+        background: rgba(217, 119, 6, 0.1);
+      }
+
+      .vehicle-maintenance {
+        color: #dc2626;
+        background: rgba(220, 38, 38, 0.1);
+      }
+
+      .vehicle-actions {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+
+      .vehicle-actions .btn {
+        padding: 0.4rem 0.62rem;
+        font-size: 0.75rem;
+      }
+
+      @media (max-width: 1024px) {
+        .vehicles-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .page-header {
+          padding: 2rem 1rem 0.85rem;
+        }
+
+        .vehicle-filter {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <a href="dashboard.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="dashboard.html"
+            ><i class="fa-solid fa-gauge-high"></i> Dashboard</a
+          >
+          <a href="login.html"
+            ><i class="fa-solid fa-right-to-bracket"></i> Login</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="Toggle right menu"
+          ></button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="Toggle theme"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <section class="page-header">
+          <h1><i class="fa-solid fa-car-side"></i> إدارة المركبات</h1>
+          <p>
+            وحدة CRUD لإضافة المركبات ومتابعة حالتها وتحديث البيانات التشغيلية.
+          </p>
+        </section>
+
+        <section class="vehicles-layout">
+          <article class="vehicle-form-card">
+            <h2><i class="fa-solid fa-plus"></i> إضافة/تعديل مركبة</h2>
+            <p class="vehicle-form-hint">
+              أدخل بيانات المركبة الأساسية ثم احفظ. يمكنك التعديل أو الحذف
+              مباشرة من جدول السجل.
+            </p>
+            <div class="form-group">
+              <label for="vehicle-plate">رقم اللوحة</label>
+              <input
+                id="vehicle-plate"
+                type="text"
+                title="vehicle-plate"
+                placeholder="مثال: EG-4512"
+              />
+            </div>
+            <div class="form-group">
+              <label for="vehicle-model">الموديل</label>
+              <input
+                id="vehicle-model"
+                type="text"
+                title="vehicle-model"
+                placeholder="مثال: Toyota Hiace"
+              />
+            </div>
+            <div class="form-group">
+              <label for="vehicle-owner-select">صاحب المركبة (موظف)</label>
+              <input
+                id="vehicle-owner-search"
+                type="text"
+                title="vehicle-owner-search"
+                placeholder="ابحث باسم أو معرف الموظف..."
+                oninput="onOwnerSearchInput(this.value)"
+                autocomplete="off"
+              />
+              <select
+                id="vehicle-owner-select"
+                title="vehicle-owner-select"
+                onchange="syncOwnerSearchFromSelect()"
+              >
+                <option value="">اختر الموظف صاحب المركبة...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="vehicle-status">الحالة</label>
+              <select id="vehicle-status" title="vehicle-status">
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="maintenance">Maintenance</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="vehicle-notes">ملاحظات</label>
+              <textarea
+                id="vehicle-notes"
+                rows="4"
+                title="vehicle-notes"
+                placeholder="ملاحظات تشغيلية أو تعليمات دخول"
+              ></textarea>
+            </div>
+            <div class="vehicle-form-actions">
+              <button
+                class="btn btn-primary"
+                id="vehicle-save-btn"
+                onclick="submitVehicle()"
+              >
+                <i class="fa-solid fa-floppy-disk"></i> حفظ
+              </button>
+              <button class="btn btn-secondary" onclick="resetVehicleForm()">
+                إعادة تعيين
+              </button>
+            </div>
+            <div
+              class="status-inline-msg"
+              id="vehicles-feedback"
+              aria-live="polite"
+            ></div>
+          </article>
+
+          <article class="vehicle-table-card">
+            <h2><i class="fa-solid fa-list"></i> سجل المركبات</h2>
+            <div class="vehicle-filter">
+              <input
+                id="vehicle-search"
+                placeholder="ابحث برقم اللوحة أو الموديل أو المالك"
+                title="vehicle-search"
+                oninput="loadVehicles()"
+              />
+              <select
+                id="vehicle-status-filter"
+                title="vehicle-status-filter"
+                onchange="loadVehicles()"
+              >
+                <option value="">All</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="maintenance">Maintenance</option>
+              </select>
+            </div>
+
+            <div class="users-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>اللوحة</th>
+                    <th>الموديل</th>
+                    <th>المالك</th>
+                    <th>الحالة</th>
+                    <th>آخر تحديث</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="vehicles-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+      let vehiclesRows = [];
+      let employeeOwners = [];
+      let editingVehicleId = null;
+      let ownerSearchQuery = "";
+
+      function langIsEnglish() {
+        return getCurrentLanguage() === "en";
+      }
+
+      function setFeedback(type, message) {
+        const el = document.getElementById("vehicles-feedback");
+        el.classList.remove("is-success", "is-error", "is-warning");
+        if (type) {
+          el.classList.add(`is-${type}`);
+        }
+        el.textContent = message || "";
+      }
+
+      function statusLabel(status) {
+        const value = String(status || "active").toLowerCase();
+        if (langIsEnglish()) {
+          if (value === "inactive") return "Inactive";
+          if (value === "maintenance") return "Maintenance";
+          return "Active";
+        }
+        if (value === "inactive") return "غير نشط";
+        if (value === "maintenance") return "صيانة";
+        return "نشط";
+      }
+
+      function statusClass(status) {
+        const value = String(status || "active").toLowerCase();
+        if (value === "inactive") return "vehicle-inactive";
+        if (value === "maintenance") return "vehicle-maintenance";
+        return "vehicle-active";
+      }
+
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      async function logVehicleAudit(
+        action,
+        targetId,
+        message,
+        details = {},
+        level = "info",
+      ) {
+        try {
+          if (API?.audit?.log) {
+            await API.audit.log({
+              action,
+              targetId,
+              targetType: "vehicle",
+              message,
+              details,
+              level,
+            });
+          }
+        } catch {
+          // Keep vehicle workflow smooth when audit logging is unavailable.
+        }
+      }
+
+      function normalizeEmployeesList(payload) {
+        const source = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.employees)
+            ? payload.employees
+            : Array.isArray(payload?.data)
+              ? payload.data
+              : [];
+
+        return source
+          .map((row, idx) => {
+            const id = String(
+              row?.id ||
+                row?._id ||
+                row?.employeeId ||
+                row?.cardNumber ||
+                `emp-${idx}`,
+            ).trim();
+            const name = String(
+              row?.name || row?.fullName || row?.username || row?.email || id,
+            ).trim();
+            return id && name ? { id, name } : null;
+          })
+          .filter(Boolean)
+          .sort((a, b) =>
+            a.name.localeCompare(b.name, "ar", { sensitivity: "base" }),
+          );
+      }
+
+      function populateOwnerSelect(selectedOwnerId = "") {
+        const select = document.getElementById("vehicle-owner-select");
+        if (!select) return;
+
+        const prompt = langIsEnglish()
+          ? "Select vehicle owner employee..."
+          : "اختر الموظف صاحب المركبة...";
+
+        const normalizedSearch = String(ownerSearchQuery || "")
+          .trim()
+          .toLowerCase();
+
+        const filteredOwners = normalizedSearch
+          ? employeeOwners.filter((employee) => {
+              const haystack = `${employee.name} ${employee.id}`.toLowerCase();
+              return haystack.includes(normalizedSearch);
+            })
+          : employeeOwners;
+
+        const options = [
+          `<option value="">${prompt}</option>`,
+          ...filteredOwners.map(
+            (employee) =>
+              `<option value="${escapeHtml(employee.id)}" data-owner-name="${escapeHtml(employee.name)}">${escapeHtml(employee.name)} (${escapeHtml(employee.id)})</option>`,
+          ),
+        ];
+
+        if (!filteredOwners.length) {
+          options.push(
+            `<option value="" disabled>${langIsEnglish() ? "No matching employee" : "لا يوجد موظف مطابق"}</option>`,
+          );
+        }
+
+        select.innerHTML = options.join("");
+
+        if (
+          selectedOwnerId &&
+          employeeOwners.some((employee) => employee.id === selectedOwnerId)
+        ) {
+          select.value = selectedOwnerId;
+        }
+      }
+
+      function onOwnerSearchInput(value) {
+        ownerSearchQuery = String(value || "");
+        const selectedOwnerId =
+          document.getElementById("vehicle-owner-select")?.value || "";
+        populateOwnerSelect(selectedOwnerId);
+      }
+
+      function syncOwnerSearchFromSelect() {
+        const select = document.getElementById("vehicle-owner-select");
+        const input = document.getElementById("vehicle-owner-search");
+        if (!select || !input) return;
+
+        const option = select.selectedOptions?.[0];
+        if (!option || !select.value) return;
+
+        const ownerName = String(
+          option.getAttribute("data-owner-name") || option.textContent || "",
+        )
+          .split("(")[0]
+          .trim();
+
+        input.value = ownerName;
+      }
+
+      async function loadVehicleOwners() {
+        try {
+          const data = await API.employees.getAll();
+          employeeOwners = normalizeEmployeesList(data);
+          populateOwnerSelect();
+        } catch {
+          employeeOwners = [];
+          populateOwnerSelect();
+          setFeedback(
+            "warning",
+            langIsEnglish()
+              ? "Employees list is unavailable now."
+              : "قائمة الموظفين غير متاحة حالياً.",
+          );
+        }
+      }
+
+      function formatDate(value) {
+        if (!value) return "-";
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return "-";
+        return d.toLocaleString(langIsEnglish() ? "en-US" : "ar-SA");
+      }
+
+      async function loadVehicles() {
+        const query = document.getElementById("vehicle-search").value.trim();
+        const status = document.getElementById("vehicle-status-filter").value;
+
+        try {
+          vehiclesRows = await API.vehicles.getAll({ query, status });
+          renderVehicles();
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Failed to load vehicles"
+                : "تعذر تحميل المركبات"),
+          );
+        }
+      }
+
+      function renderVehicles() {
+        const body = document.getElementById("vehicles-body");
+
+        if (!vehiclesRows.length) {
+          body.innerHTML = `<tr><td colspan="7" class="employees-empty">${langIsEnglish() ? "No vehicles found" : "لا توجد مركبات"}</td></tr>`;
+          return;
+        }
+
+        body.innerHTML = vehiclesRows
+          .map((row, index) => {
+            return `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${row.plateNumber}</td>
+                <td>${row.model}</td>
+                <td>${row.ownerName}</td>
+                <td><span class="vehicle-status ${statusClass(row.status)}">${statusLabel(row.status)}</span></td>
+                <td>${formatDate(row.updatedAt)}</td>
+                <td>
+                  <div class="vehicle-actions">
+                    <button class="btn btn-secondary" onclick="editVehicle('${row.id}')">${langIsEnglish() ? "Edit" : "تعديل"}</button>
+                    <button class="btn btn-secondary" onclick="deleteVehicle('${row.id}')">${langIsEnglish() ? "Delete" : "حذف"}</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function resetVehicleForm() {
+        editingVehicleId = null;
+        document.getElementById("vehicle-plate").value = "";
+        document.getElementById("vehicle-model").value = "";
+        const ownerSearchInput = document.getElementById(
+          "vehicle-owner-search",
+        );
+        if (ownerSearchInput) ownerSearchInput.value = "";
+        ownerSearchQuery = "";
+        populateOwnerSelect();
+        document.getElementById("vehicle-status").value = "active";
+        document.getElementById("vehicle-notes").value = "";
+
+        document.getElementById("vehicle-save-btn").innerHTML = langIsEnglish()
+          ? '<i class="fa-solid fa-floppy-disk"></i> Save'
+          : '<i class="fa-solid fa-floppy-disk"></i> حفظ';
+      }
+
+      function editVehicle(id) {
+        const found = vehiclesRows.find((row) => String(row.id) === String(id));
+        if (!found) return;
+
+        editingVehicleId = found.id;
+        document.getElementById("vehicle-plate").value = found.plateNumber;
+        document.getElementById("vehicle-model").value = found.model;
+
+        const ownerId = String(found.ownerId || "").trim();
+        const matchedOwner =
+          ownerId ||
+          employeeOwners.find(
+            (employee) =>
+              String(employee.name || "").toLowerCase() ===
+              String(found.ownerName || "").toLowerCase(),
+          )?.id ||
+          "";
+
+        ownerSearchQuery = "";
+        populateOwnerSelect(matchedOwner);
+
+        const ownerSearchInput = document.getElementById(
+          "vehicle-owner-search",
+        );
+        if (ownerSearchInput) {
+          const matchedOwnerName =
+            employeeOwners.find((employee) => employee.id === matchedOwner)
+              ?.name ||
+            found.ownerName ||
+            "";
+          ownerSearchInput.value = matchedOwnerName;
+        }
+
+        document.getElementById("vehicle-status").value = found.status;
+        document.getElementById("vehicle-notes").value = found.notes || "";
+
+        document.getElementById("vehicle-save-btn").innerHTML = langIsEnglish()
+          ? '<i class="fa-solid fa-pen"></i> Update'
+          : '<i class="fa-solid fa-pen"></i> تحديث';
+      }
+
+      async function submitVehicle() {
+        const plateNumber = document
+          .getElementById("vehicle-plate")
+          .value.trim();
+        const model = document.getElementById("vehicle-model").value.trim();
+        const ownerSelect = document.getElementById("vehicle-owner-select");
+        const ownerId = String(ownerSelect?.value || "").trim();
+        const ownerName = ownerId
+          ? String(
+              ownerSelect?.selectedOptions?.[0]?.getAttribute(
+                "data-owner-name",
+              ) ||
+                ownerSelect?.selectedOptions?.[0]?.textContent ||
+                "",
+            )
+              .split("(")[0]
+              .trim()
+          : "";
+        const status = document.getElementById("vehicle-status").value;
+        const notes = document.getElementById("vehicle-notes").value.trim();
+
+        if (!plateNumber || !model || !ownerId || !ownerName) {
+          setFeedback(
+            "warning",
+            langIsEnglish()
+              ? "Please complete vehicle details and select an employee owner"
+              : "يرجى استكمال بيانات المركبة واختيار الموظف صاحب المركبة",
+          );
+          return;
+        }
+
+        try {
+          if (editingVehicleId) {
+            await API.vehicles.update(editingVehicleId, {
+              plateNumber,
+              model,
+              ownerId,
+              ownerName,
+              status,
+              notes,
+            });
+            await logVehicleAudit(
+              "vehicle.update",
+              editingVehicleId,
+              langIsEnglish()
+                ? `Updated vehicle ${plateNumber}`
+                : `تم تحديث المركبة ${plateNumber}`,
+              {
+                plateNumber,
+                model,
+                ownerId,
+                ownerName,
+                status,
+              },
+            );
+            setFeedback(
+              "success",
+              langIsEnglish() ? "Vehicle updated" : "تم تحديث المركبة",
+            );
+          } else {
+            const created = await API.vehicles.add({
+              plateNumber,
+              model,
+              ownerId,
+              ownerName,
+              status,
+              notes,
+            });
+            await logVehicleAudit(
+              "vehicle.create",
+              created?.id || plateNumber,
+              langIsEnglish()
+                ? `Created vehicle ${plateNumber}`
+                : `تم إنشاء مركبة جديدة ${plateNumber}`,
+              {
+                plateNumber,
+                model,
+                ownerId,
+                ownerName,
+                status,
+              },
+            );
+            setFeedback(
+              "success",
+              langIsEnglish() ? "Vehicle added" : "تمت إضافة المركبة",
+            );
+          }
+
+          resetVehicleForm();
+          await loadVehicles();
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish() ? "Failed to save vehicle" : "تعذر حفظ المركبة"),
+          );
+        }
+      }
+
+      async function deleteVehicle(id) {
+        const msg = langIsEnglish()
+          ? "Delete this vehicle?"
+          : "هل تريد حذف هذه المركبة؟";
+
+        if (window.Toast && typeof window.Toast.confirm === "function") {
+          Toast.confirm(msg, async () => {
+            await removeVehicle(id);
+          });
+          return;
+        }
+
+        if (confirm(msg)) {
+          await removeVehicle(id);
+        }
+      }
+
+      async function removeVehicle(id) {
+        try {
+          const removed = vehiclesRows.find(
+            (row) => String(row.id) === String(id),
+          );
+          await API.vehicles.delete(id);
+          await logVehicleAudit(
+            "vehicle.delete",
+            id,
+            langIsEnglish()
+              ? `Deleted vehicle ${removed?.plateNumber || id}`
+              : `تم حذف المركبة ${removed?.plateNumber || id}`,
+            {
+              plateNumber: removed?.plateNumber || "",
+              ownerId: removed?.ownerId || "",
+              ownerName: removed?.ownerName || "",
+            },
+            "warning",
+          );
+          await loadVehicles();
+          setFeedback(
+            "success",
+            langIsEnglish() ? "Vehicle deleted" : "تم حذف المركبة",
+          );
+          if (editingVehicleId === id) {
+            resetVehicleForm();
+          }
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Failed to delete vehicle"
+                : "تعذر حذف المركبة"),
+          );
+        }
+      }
+
+      window.addEventListener("languageChanged", () => {
+        const selectedOwnerId =
+          document.getElementById("vehicle-owner-select")?.value || "";
+        populateOwnerSelect(selectedOwnerId);
+        renderVehicles();
+      });
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        if (!API.requireAuth()) return;
+        initHeaderControls();
+        await loadVehicleOwners();
+        await loadVehicles();
+      });
+    </script>
+  </body>
+</html>

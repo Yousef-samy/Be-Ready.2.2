@@ -1,0 +1,1429 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="ملف الموظف وتصدير السجل إلى Excel - Be Ready"
+    />
+    <meta name="author" content="Be Ready Egypt" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>ملف الموظف - Be Ready</title>
+    <script src="api.js"></script>
+    <script src="notifications.js" defer></script>
+    <script src="language.js" defer></script>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"
+      defer
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"
+      defer
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      .page-header {
+        padding: 2.4rem 1.8rem 1rem;
+      }
+
+      .page-header h1 {
+        font-size: 2.05rem;
+      }
+
+      .profile-grid {
+        display: grid;
+        grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+        gap: 0.85rem;
+      }
+
+      .profile-card,
+      .history-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 1rem;
+      }
+
+      .profile-meta {
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+      }
+
+      .profile-actions {
+        margin-top: 0.8rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .history-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+      }
+
+      .history-head h2 {
+        margin: 0;
+      }
+
+      .history-actions {
+        display: inline-flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .summary-row {
+        margin-top: 0.7rem;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      .summary-mini {
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 0.55rem;
+        text-align: center;
+      }
+
+      .summary-mini .value {
+        font-weight: 800;
+        font-size: 1.2rem;
+      }
+
+      .summary-mini .label {
+        color: var(--text-muted);
+        font-size: 0.74rem;
+      }
+
+      .history-table-wrap {
+        margin-top: 0.85rem;
+      }
+
+      .history-filters {
+        margin-top: 0.75rem;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      .history-filters .form-group {
+        margin: 0;
+      }
+
+      .history-filters .form-group label {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+      }
+
+      .history-filters .form-group input,
+      .history-filters .form-group select {
+        height: 38px;
+        font-size: 0.84rem;
+      }
+
+      .history-filter-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.45rem;
+      }
+
+      .history-filter-actions .btn {
+        height: 38px;
+        min-width: 86px;
+      }
+
+      .profile-status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.24rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .admin-controls {
+        margin-top: 0.9rem;
+        border: 1px dashed var(--border-color);
+        border-radius: 12px;
+        padding: 0.85rem;
+        background: rgba(15, 23, 42, 0.22);
+      }
+
+      .admin-controls.is-disabled {
+        opacity: 0.72;
+      }
+
+      .admin-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+      }
+
+      .admin-head h3 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .admin-only-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid rgba(14, 165, 233, 0.35);
+        background: rgba(14, 165, 233, 0.13);
+        color: var(--neon-blue);
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .admin-note {
+        margin: 0.45rem 0 0.7rem;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+      }
+
+      .admin-edit-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      .admin-edit-grid .form-group {
+        margin: 0;
+      }
+
+      .admin-actions {
+        margin-top: 0.7rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+
+      .btn-danger {
+        background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);
+        border: 1px solid #b91c1c;
+        color: #fff;
+      }
+
+      .btn-danger:hover {
+        filter: brightness(1.08);
+      }
+
+      @media (max-width: 1024px) {
+        .profile-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .history-filters {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 768px) {
+        .page-header {
+          padding: 2rem 1rem 0.85rem;
+        }
+
+        .page-header h1 {
+          font-size: 1.65rem;
+        }
+
+        .summary-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .history-filters {
+          grid-template-columns: 1fr;
+        }
+
+        .history-filter-actions {
+          align-items: stretch;
+        }
+
+        .admin-edit-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <a href="dashboard.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="dashboard.html"
+            ><i class="fa-solid fa-gauge-high"></i> Dashboard</a
+          >
+          <a href="login.html"
+            ><i class="fa-solid fa-right-to-bracket"></i> Login</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="Toggle right menu"
+          ></button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="Toggle theme"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <section class="page-header">
+          <h1><i class="fa-solid fa-id-card"></i> ملف الموظف</h1>
+          <p>عرض السجل الفردي للموظف مع إمكانية حفظ بياناته إلى Excel.</p>
+        </section>
+
+        <section class="profile-grid">
+          <article class="profile-card">
+            <h2><i class="fa-solid fa-user"></i> بيانات الموظف</h2>
+            <div class="profile-meta">
+              <strong>ID:</strong> <span id="profile-id">-</span>
+            </div>
+            <div class="profile-meta">
+              <strong>الاسم:</strong> <span id="profile-name">-</span>
+            </div>
+            <div class="profile-meta">
+              <strong>البريد:</strong> <span id="profile-email">-</span>
+            </div>
+            <div class="profile-meta">
+              <strong>الدور:</strong> <span id="profile-role">-</span>
+            </div>
+            <div class="profile-meta">
+              <strong>القسم:</strong> <span id="profile-dept">-</span>
+            </div>
+            <div class="profile-meta">
+              <strong>الحالة:</strong>
+              <span
+                id="profile-status"
+                class="profile-status-badge status-badge status-active"
+                >نشط</span
+              >
+            </div>
+
+            <div class="profile-actions">
+              <a class="btn btn-secondary" href="employees.html">
+                <i class="fa-solid fa-arrow-right"></i> العودة للموظفين
+              </a>
+              <button class="btn btn-secondary" onclick="refreshProfileData()">
+                <i class="fa-solid fa-rotate"></i> تحديث البيانات
+              </button>
+            </div>
+
+            <section class="admin-controls" id="admin-controls">
+              <div class="admin-head">
+                <h3>
+                  <i class="fa-solid fa-shield-halved"></i>
+                  <span id="admin-controls-title">تحكمات مسؤول النظام</span>
+                </h3>
+                <span class="admin-only-badge" id="admin-only-badge"
+                  >System Admin</span
+                >
+              </div>
+              <p class="admin-note" id="admin-controls-note">
+                هذه الأدوات متاحة فقط لحسابات مسؤول النظام.
+              </p>
+
+              <div class="admin-edit-grid">
+                <div class="form-group">
+                  <label for="edit-profile-name" id="label-edit-name"
+                    >اسم الموظف</label
+                  >
+                  <input
+                    type="text"
+                    id="edit-profile-name"
+                    placeholder="اسم الموظف"
+                    title="edit-profile-name"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="edit-profile-email" id="label-edit-email"
+                    >البريد الإلكتروني</label
+                  >
+                  <input
+                    type="email"
+                    id="edit-profile-email"
+                    placeholder="name@example.com"
+                    title="edit-profile-email"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="edit-profile-role" id="label-edit-role"
+                    >الدور الوظيفي</label
+                  >
+                  <select id="edit-profile-role" title="edit-profile-role">
+                    <option value="employee" id="role-option-employee">
+                      موظف
+                    </option>
+                    <option value="supervisor" id="role-option-supervisor">
+                      مشرف
+                    </option>
+                    <option value="manager" id="role-option-manager">
+                      مدير
+                    </option>
+                    <option value="admin" id="role-option-admin">
+                      مسؤول نظام
+                    </option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="edit-profile-dept" id="label-edit-dept"
+                    >القسم</label
+                  >
+                  <input
+                    type="text"
+                    id="edit-profile-dept"
+                    placeholder="IT / HR / Security"
+                    title="edit-profile-dept"
+                  />
+                </div>
+              </div>
+
+              <div class="admin-actions">
+                <button
+                  class="btn btn-primary"
+                  id="admin-save-btn"
+                  onclick="saveAccountChanges()"
+                >
+                  <i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  id="admin-ban-btn"
+                  onclick="banEmployeeAccount()"
+                >
+                  <i class="fa-solid fa-lock"></i> حظر الحساب
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  id="admin-unban-btn"
+                  onclick="unbanEmployeeAccount()"
+                >
+                  <i class="fa-solid fa-lock-open"></i> إلغاء الحظر
+                </button>
+                <button
+                  class="btn btn-danger"
+                  id="admin-delete-btn"
+                  onclick="deleteEmployeeAccount()"
+                >
+                  <i class="fa-solid fa-trash"></i> حذف الحساب
+                </button>
+              </div>
+            </section>
+
+            <div
+              class="status-inline-msg"
+              id="profile-feedback"
+              aria-live="polite"
+            ></div>
+          </article>
+
+          <article class="history-card">
+            <div class="history-head">
+              <h2>
+                <i class="fa-solid fa-clock-rotate-left"></i> سجل الحضور الفردي
+              </h2>
+              <div class="history-actions">
+                <button class="btn btn-primary" onclick="exportEmployeeExcel()">
+                  <i class="fa-solid fa-file-excel"></i> Save to Excel
+                </button>
+              </div>
+            </div>
+
+            <div class="summary-row">
+              <div class="summary-mini">
+                <div class="value" id="sum-total">0</div>
+                <div class="label">All</div>
+              </div>
+              <div class="summary-mini">
+                <div class="value" id="sum-present">0</div>
+                <div class="label">Present</div>
+              </div>
+              <div class="summary-mini">
+                <div class="value" id="sum-absent">0</div>
+                <div class="label">Absent</div>
+              </div>
+              <div class="summary-mini">
+                <div class="value" id="sum-other">0</div>
+                <div class="label">Other</div>
+              </div>
+            </div>
+
+            <div class="history-filters" id="history-filters">
+              <div class="form-group">
+                <label for="history-from-date" id="history-from-label"
+                  >من تاريخ</label
+                >
+                <input
+                  type="date"
+                  id="history-from-date"
+                  title="history-from-date"
+                />
+              </div>
+              <div class="form-group">
+                <label for="history-to-date" id="history-to-label"
+                  >إلى تاريخ</label
+                >
+                <input
+                  type="date"
+                  id="history-to-date"
+                  title="history-to-date"
+                />
+              </div>
+              <div class="form-group">
+                <label for="history-status-filter" id="history-status-label"
+                  >الحالة</label
+                >
+                <select
+                  id="history-status-filter"
+                  title="history-status-filter"
+                >
+                  <option value="" id="history-status-all">كل الحالات</option>
+                  <option value="present" id="history-status-present">
+                    حاضر
+                  </option>
+                  <option value="absent" id="history-status-absent">
+                    غائب
+                  </option>
+                  <option value="late" id="history-status-late">متأخر</option>
+                  <option value="leave" id="history-status-leave">إجازة</option>
+                </select>
+              </div>
+              <div class="history-filter-actions">
+                <button
+                  class="btn btn-secondary"
+                  id="history-apply-btn"
+                  onclick="applyHistoryFilters()"
+                >
+                  تطبيق
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  id="history-reset-btn"
+                  onclick="resetHistoryFilters()"
+                >
+                  إعادة
+                </button>
+              </div>
+            </div>
+
+            <div class="users-table history-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>التاريخ</th>
+                    <th>الحالة</th>
+                    <th>الحضور</th>
+                    <th>الانصراف</th>
+                    <th>ملاحظات</th>
+                  </tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+      let employee = null;
+      let historyRows = [];
+      let currentUser = null;
+      let canManageAccounts = false;
+
+      function toast(type, message) {
+        if (window.Toast && typeof window.Toast[type] === "function") {
+          window.Toast[type](message, 3200);
+          return;
+        }
+        setFeedback(type, message);
+      }
+
+      function confirmAction(message, onConfirm) {
+        if (window.Toast && typeof window.Toast.confirm === "function") {
+          window.Toast.confirm(message, onConfirm);
+          return;
+        }
+        if (confirm(message)) {
+          onConfirm?.();
+        }
+      }
+
+      function langIsEnglish() {
+        return getCurrentLanguage() === "en";
+      }
+
+      function isSystemAdminUser(user) {
+        if (
+          window.Authz &&
+          typeof window.Authz.canManageAccounts === "function"
+        ) {
+          return window.Authz.canManageAccounts();
+        }
+        if (!user || typeof user !== "object") return false;
+        const normalizedRole = String(user.role || "")
+          .toLowerCase()
+          .replace(/[\s_-]+/g, "");
+        return ["admin", "systemadmin", "superadmin", "root"].includes(
+          normalizedRole,
+        );
+      }
+
+      function friendlyError(error, fallbackAr, fallbackEn) {
+        if (API?.utils?.getFriendlyErrorMessage) {
+          return API.utils.getFriendlyErrorMessage(
+            error,
+            fallbackAr,
+            fallbackEn,
+          );
+        }
+
+        if (
+          error &&
+          typeof error.message === "string" &&
+          error.message.trim()
+        ) {
+          return error.message;
+        }
+
+        return langIsEnglish()
+          ? fallbackEn || "An unexpected error occurred."
+          : fallbackAr || "حدث خطأ غير متوقع.";
+      }
+
+      async function logAdminAction(
+        action,
+        targetId,
+        message,
+        details = {},
+        level = "info",
+      ) {
+        try {
+          if (API?.audit?.log) {
+            await API.audit.log({
+              action,
+              targetId,
+              targetType: "employee",
+              message,
+              details,
+              level,
+            });
+          }
+        } catch {
+          // Keep page flow resilient when audit API is unavailable.
+        }
+      }
+
+      function normalizeAccountStatus(raw = {}) {
+        const status = String(
+          raw.status || raw.accountStatus || raw.state || "",
+        ).toLowerCase();
+
+        if (
+          raw.isBanned === true ||
+          raw.banned === true ||
+          raw.isSuspended === true ||
+          ["banned", "suspended", "disabled", "deleted"].includes(status)
+        ) {
+          return "banned";
+        }
+
+        if (
+          raw.isBlocked === true ||
+          raw.blocked === true ||
+          raw.isLocked === true ||
+          ["blocked", "locked", "inactive", "pending"].includes(status)
+        ) {
+          return "blocked";
+        }
+
+        return "active";
+      }
+
+      function accountStatusText(status) {
+        const value = String(status || "active").toLowerCase();
+        if (langIsEnglish()) {
+          if (value === "blocked") return "Blocked";
+          if (value === "banned") return "Banned";
+          return "Active";
+        }
+        if (value === "blocked") return "محظور";
+        if (value === "banned") return "ممنوع";
+        return "نشط";
+      }
+
+      function accountStatusClass(status) {
+        const value = String(status || "active").toLowerCase();
+        if (value === "blocked") return "status-blocked";
+        if (value === "banned") return "status-banned";
+        return "status-active";
+      }
+
+      function normalizeAttendanceStatus(rawStatus, row = {}) {
+        const normalized = String(
+          rawStatus || row.attendanceStatus || row.state || row.result || "",
+        )
+          .toLowerCase()
+          .trim();
+
+        if (
+          [
+            "present",
+            "active",
+            "open",
+            "success",
+            "ok",
+            "checked-in",
+            "checkin",
+          ].includes(normalized)
+        ) {
+          return "present";
+        }
+
+        if (
+          ["absent", "failed", "failure", "closed", "blocked"].includes(
+            normalized,
+          )
+        ) {
+          return "absent";
+        }
+
+        if (["late", "delay", "delayed"].includes(normalized)) return "late";
+        if (["leave", "vacation", "off"].includes(normalized)) return "leave";
+
+        if (typeof row.isPresent === "boolean") {
+          return row.isPresent ? "present" : "absent";
+        }
+
+        return "unknown";
+      }
+
+      function setFeedback(type, message) {
+        const el = document.getElementById("profile-feedback");
+        el.classList.remove("is-success", "is-error", "is-warning");
+        if (type) {
+          el.classList.add(`is-${type}`);
+        }
+        el.textContent = message || "";
+      }
+
+      function statusText(status) {
+        const value = String(status || "unknown").toLowerCase();
+        if (langIsEnglish()) {
+          if (value === "present") return "Present";
+          if (value === "absent") return "Absent";
+          if (value === "late") return "Late";
+          if (value === "leave") return "Leave";
+          return "Unknown";
+        }
+        if (value === "present") return "حاضر";
+        if (value === "absent") return "غائب";
+        if (value === "late") return "متأخر";
+        if (value === "leave") return "إجازة";
+        return "غير معروف";
+      }
+
+      function formatDate(value) {
+        if (!value) return "-";
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return String(value);
+        return d.toLocaleDateString(langIsEnglish() ? "en-US" : "ar-SA");
+      }
+
+      function updateSummary() {
+        const total = historyRows.length;
+        const present = historyRows.filter(
+          (row) => row.status === "present",
+        ).length;
+        const absent = historyRows.filter(
+          (row) => row.status === "absent",
+        ).length;
+        const other = total - present - absent;
+
+        document.getElementById("sum-total").textContent = total;
+        document.getElementById("sum-present").textContent = present;
+        document.getElementById("sum-absent").textContent = absent;
+        document.getElementById("sum-other").textContent = other;
+      }
+
+      function renderHistory() {
+        const body = document.getElementById("history-body");
+
+        if (!historyRows.length) {
+          body.innerHTML = `<tr><td colspan="6" class="employees-empty">${langIsEnglish() ? "No records found for this employee" : "لا توجد سجلات لهذا الموظف"}</td></tr>`;
+          updateSummary();
+          return;
+        }
+
+        body.innerHTML = historyRows
+          .map((row, index) => {
+            return `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${formatDate(row.date)}</td>
+                <td>${statusText(row.status)}</td>
+                <td>${row.checkIn || "-"}</td>
+                <td>${row.checkOut || "-"}</td>
+                <td>${row.notes || "-"}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        updateSummary();
+      }
+
+      function mapEmployee(raw) {
+        return {
+          id: raw._id || raw.id || "-",
+          name: raw.name || raw.username || "-",
+          email: raw.email || "-",
+          role: raw.role || "employee",
+          department: raw.dept || raw.deptEn || "-",
+          status: normalizeAccountStatus(raw),
+        };
+      }
+
+      function updateProfileStatusBadge() {
+        const statusEl = document.getElementById("profile-status");
+        if (!statusEl || !employee) return;
+
+        statusEl.className = `profile-status-badge status-badge ${accountStatusClass(employee.status)}`;
+        statusEl.textContent = accountStatusText(employee.status);
+      }
+
+      function fillAdminForm() {
+        if (!employee) return;
+        const nameEl = document.getElementById("edit-profile-name");
+        const emailEl = document.getElementById("edit-profile-email");
+        const roleEl = document.getElementById("edit-profile-role");
+        const deptEl = document.getElementById("edit-profile-dept");
+
+        if (nameEl) nameEl.value = employee.name || "";
+        if (emailEl) emailEl.value = employee.email || "";
+        if (roleEl)
+          roleEl.value = String(employee.role || "employee").toLowerCase();
+        if (deptEl) deptEl.value = employee.department || "";
+      }
+
+      function updateAdminActionButtons() {
+        const banBtn = document.getElementById("admin-ban-btn");
+        const unbanBtn = document.getElementById("admin-unban-btn");
+        if (!banBtn || !unbanBtn) return;
+
+        if (!canManageAccounts || !employee) {
+          banBtn.disabled = true;
+          unbanBtn.disabled = true;
+          return;
+        }
+
+        banBtn.disabled = employee.status !== "active";
+        unbanBtn.disabled = employee.status === "active";
+      }
+
+      function applyAdminAccess() {
+        const controls = document.getElementById("admin-controls");
+        const note = document.getElementById("admin-controls-note");
+        if (!controls) return;
+
+        controls.classList.toggle("is-disabled", !canManageAccounts);
+
+        controls
+          .querySelectorAll("input, select, button")
+          .forEach((element) => {
+            element.disabled = !canManageAccounts;
+          });
+
+        if (note) {
+          note.textContent = canManageAccounts
+            ? langIsEnglish()
+              ? "You can edit this account and run admin actions."
+              : "يمكنك تعديل بيانات الحساب وتنفيذ الإجراءات الإدارية."
+            : langIsEnglish()
+              ? "Editing is restricted to system admin accounts only."
+              : "التعديل متاح فقط لحسابات مسؤول النظام.";
+        }
+
+        updateAdminActionButtons();
+      }
+
+      function ensureAdminAccess() {
+        if (canManageAccounts) return true;
+        toast(
+          "warning",
+          langIsEnglish()
+            ? "Only system admin accounts can edit employee accounts."
+            : "فقط حسابات مسؤول النظام يمكنها تعديل الحسابات.",
+        );
+        return false;
+      }
+
+      function applyPageLanguage() {
+        const isEn = langIsEnglish();
+
+        const updateText = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+
+        updateText(
+          "admin-controls-title",
+          isEn ? "System Admin Controls" : "تحكمات مسؤول النظام",
+        );
+        updateText("admin-only-badge", isEn ? "System Admin" : "مسؤول النظام");
+        updateText("label-edit-name", isEn ? "Employee Name" : "اسم الموظف");
+        updateText("label-edit-email", isEn ? "Email" : "البريد الإلكتروني");
+        updateText("label-edit-role", isEn ? "Role" : "الدور الوظيفي");
+        updateText("label-edit-dept", isEn ? "Department" : "القسم");
+
+        updateText("role-option-employee", isEn ? "Employee" : "موظف");
+        updateText("role-option-supervisor", isEn ? "Supervisor" : "مشرف");
+        updateText("role-option-manager", isEn ? "Manager" : "مدير");
+        updateText("role-option-admin", isEn ? "System Admin" : "مسؤول نظام");
+
+        const saveBtn = document.getElementById("admin-save-btn");
+        if (saveBtn) {
+          saveBtn.innerHTML = isEn
+            ? '<i class="fa-solid fa-floppy-disk"></i> Save Changes'
+            : '<i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات';
+        }
+
+        const banBtn = document.getElementById("admin-ban-btn");
+        if (banBtn) {
+          banBtn.innerHTML = isEn
+            ? '<i class="fa-solid fa-lock"></i> Block Account'
+            : '<i class="fa-solid fa-lock"></i> حظر الحساب';
+        }
+
+        const unbanBtn = document.getElementById("admin-unban-btn");
+        if (unbanBtn) {
+          unbanBtn.innerHTML = isEn
+            ? '<i class="fa-solid fa-lock-open"></i> Unblock Account'
+            : '<i class="fa-solid fa-lock-open"></i> إلغاء الحظر';
+        }
+
+        const deleteBtn = document.getElementById("admin-delete-btn");
+        if (deleteBtn) {
+          deleteBtn.innerHTML = isEn
+            ? '<i class="fa-solid fa-trash"></i> Delete Account'
+            : '<i class="fa-solid fa-trash"></i> حذف الحساب';
+        }
+
+        updateText("history-from-label", isEn ? "From" : "من تاريخ");
+        updateText("history-to-label", isEn ? "To" : "إلى تاريخ");
+        updateText("history-status-label", isEn ? "Status" : "الحالة");
+        updateText("history-status-all", isEn ? "All Statuses" : "كل الحالات");
+        updateText("history-status-present", isEn ? "Present" : "حاضر");
+        updateText("history-status-absent", isEn ? "Absent" : "غائب");
+        updateText("history-status-late", isEn ? "Late" : "متأخر");
+        updateText("history-status-leave", isEn ? "Leave" : "إجازة");
+        updateText("history-apply-btn", isEn ? "Apply" : "تطبيق");
+        updateText("history-reset-btn", isEn ? "Reset" : "إعادة");
+
+        updateProfileStatusBadge();
+        applyAdminAccess();
+      }
+
+      async function loadEmployeeProfile() {
+        const params = new URLSearchParams(window.location.search);
+        const employeeId = params.get("id");
+
+        if (!employeeId) {
+          setFeedback(
+            "warning",
+            langIsEnglish()
+              ? "Missing employee id in URL"
+              : "لا يوجد معرّف موظف في الرابط",
+          );
+          return;
+        }
+
+        try {
+          const response = await API.employees.getAll();
+          const list = Array.isArray(response)
+            ? response
+            : Array.isArray(response?.employees)
+              ? response.employees
+              : Array.isArray(response?.data)
+                ? response.data
+                : [];
+
+          const found = list.find(
+            (row) => String(row._id || row.id) === String(employeeId),
+          );
+          if (!found) {
+            setFeedback(
+              "warning",
+              langIsEnglish() ? "Employee not found" : "الموظف غير موجود",
+            );
+            return;
+          }
+
+          employee = mapEmployee(found);
+          document.getElementById("profile-id").textContent = employee.id;
+          document.getElementById("profile-name").textContent = employee.name;
+          document.getElementById("profile-email").textContent = employee.email;
+          document.getElementById("profile-role").textContent = employee.role;
+          document.getElementById("profile-dept").textContent =
+            employee.department;
+          updateProfileStatusBadge();
+          fillAdminForm();
+          updateAdminActionButtons();
+
+          await loadEmployeeHistory();
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Failed to load profile"
+                : "تعذر تحميل ملف الموظف"),
+          );
+        }
+      }
+
+      function readHistoryFilters() {
+        return {
+          fromDate: document.getElementById("history-from-date")?.value || "",
+          toDate: document.getElementById("history-to-date")?.value || "",
+          status: document.getElementById("history-status-filter")?.value || "",
+        };
+      }
+
+      async function loadEmployeeHistory(filters = null) {
+        if (!employee) return;
+
+        const activeFilters = filters || readHistoryFilters();
+
+        try {
+          const response = await API.attendance.getHistory({
+            allDays: true,
+            employeeId: employee.id,
+            query: employee.name,
+            fromDate: activeFilters.fromDate || undefined,
+            toDate: activeFilters.toDate || undefined,
+            status: activeFilters.status || undefined,
+          });
+
+          const rows = Array.isArray(response)
+            ? response
+            : Array.isArray(response?.records)
+              ? response.records
+              : Array.isArray(response?.data)
+                ? response.data
+                : [];
+
+          historyRows = rows
+            .map((row) => ({
+              date: row.date || new Date().toISOString().slice(0, 10),
+              status: normalizeAttendanceStatus(row.status, row),
+              checkIn: row.checkIn || row.timeIn || "-",
+              checkOut: row.checkOut || row.timeOut || "-",
+              notes: row.notes || "-",
+              employeeId: String(row.employeeId || ""),
+              employeeName: row.employeeName || row.name || row.employee || "",
+            }))
+            .filter((row) => {
+              const belongsToEmployee =
+                String(row.employeeId) === String(employee.id) ||
+                String(row.employeeName).toLowerCase() ===
+                  String(employee.name).toLowerCase();
+
+              if (!belongsToEmployee) return false;
+
+              if (activeFilters.status && row.status !== activeFilters.status) {
+                return false;
+              }
+
+              if (activeFilters.fromDate && row.date < activeFilters.fromDate) {
+                return false;
+              }
+
+              if (activeFilters.toDate && row.date > activeFilters.toDate) {
+                return false;
+              }
+
+              return true;
+            });
+
+          renderHistory();
+        } catch (err) {
+          historyRows = [];
+          renderHistory();
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Failed to load attendance history"
+                : "تعذر تحميل السجل الفردي"),
+          );
+        }
+      }
+
+      async function applyHistoryFilters() {
+        const filters = readHistoryFilters();
+        if (
+          filters.fromDate &&
+          filters.toDate &&
+          filters.fromDate > filters.toDate
+        ) {
+          setFeedback(
+            "warning",
+            langIsEnglish()
+              ? "Invalid date range in history filters."
+              : "نطاق التاريخ في الفلاتر غير صحيح.",
+          );
+          return;
+        }
+        await loadEmployeeHistory(filters);
+      }
+
+      async function resetHistoryFilters() {
+        const from = document.getElementById("history-from-date");
+        const to = document.getElementById("history-to-date");
+        const status = document.getElementById("history-status-filter");
+
+        if (from) from.value = "";
+        if (to) to.value = "";
+        if (status) status.value = "";
+
+        await loadEmployeeHistory({ fromDate: "", toDate: "", status: "" });
+      }
+
+      async function refreshProfileData() {
+        await loadEmployeeProfile();
+        setFeedback(
+          "success",
+          langIsEnglish()
+            ? "Profile data refreshed successfully."
+            : "تم تحديث بيانات الملف بنجاح.",
+        );
+      }
+
+      async function saveAccountChanges() {
+        if (!ensureAdminAccess() || !employee) return;
+
+        const name = document.getElementById("edit-profile-name")?.value.trim();
+        const email = document
+          .getElementById("edit-profile-email")
+          ?.value.trim();
+        const role = document.getElementById("edit-profile-role")?.value.trim();
+        const dept = document.getElementById("edit-profile-dept")?.value.trim();
+
+        if (!name || !email || !role) {
+          setFeedback(
+            "warning",
+            langIsEnglish()
+              ? "Name, email, and role are required."
+              : "الاسم والبريد والدور حقول مطلوبة.",
+          );
+          return;
+        }
+
+        const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        if (!isEmailValid) {
+          setFeedback(
+            "warning",
+            langIsEnglish()
+              ? "Invalid email format."
+              : "صيغة البريد غير صحيحة.",
+          );
+          return;
+        }
+
+        try {
+          await API.employees.update(employee.id, { name, email, role, dept });
+          await logAdminAction(
+            "employee.update",
+            employee.id,
+            langIsEnglish()
+              ? `Updated employee account: ${employee.id}`
+              : `تم تحديث حساب الموظف: ${employee.id}`,
+            {
+              name,
+              email,
+              role,
+              dept,
+            },
+          );
+          await loadEmployeeProfile();
+          setFeedback(
+            "success",
+            langIsEnglish()
+              ? "Account updated successfully."
+              : "تم تحديث الحساب بنجاح.",
+          );
+        } catch (err) {
+          setFeedback(
+            "error",
+            friendlyError(
+              err,
+              "تعذر تحديث بيانات هذا الحساب.",
+              "Failed to update this account.",
+            ),
+          );
+        }
+      }
+
+      async function banEmployeeAccount() {
+        if (!ensureAdminAccess() || !employee) return;
+
+        confirmAction(
+          langIsEnglish()
+            ? "Block this account now?"
+            : "هل تريد حظر هذا الحساب الآن؟",
+          async () => {
+            try {
+              await API.employees.ban(employee.id);
+              await logAdminAction(
+                "employee.ban",
+                employee.id,
+                langIsEnglish()
+                  ? `Blocked employee account: ${employee.id}`
+                  : `تم حظر حساب الموظف: ${employee.id}`,
+                {
+                  employeeName: employee.name,
+                  employeeEmail: employee.email,
+                },
+                "warning",
+              );
+              await loadEmployeeProfile();
+              setFeedback(
+                "success",
+                langIsEnglish() ? "Account blocked." : "تم حظر الحساب.",
+              );
+            } catch (err) {
+              setFeedback(
+                "error",
+                friendlyError(err, "فشل تنفيذ الحظر.", "Block action failed."),
+              );
+            }
+          },
+        );
+      }
+
+      async function unbanEmployeeAccount() {
+        if (!ensureAdminAccess() || !employee) return;
+
+        confirmAction(
+          langIsEnglish()
+            ? "Unblock this account now?"
+            : "هل تريد إلغاء حظر هذا الحساب؟",
+          async () => {
+            try {
+              await API.employees.unban(employee.id);
+              await logAdminAction(
+                "employee.unban",
+                employee.id,
+                langIsEnglish()
+                  ? `Unblocked employee account: ${employee.id}`
+                  : `تم إلغاء حظر حساب الموظف: ${employee.id}`,
+                {
+                  employeeName: employee.name,
+                  employeeEmail: employee.email,
+                },
+                "info",
+              );
+              await loadEmployeeProfile();
+              setFeedback(
+                "success",
+                langIsEnglish() ? "Account unblocked." : "تم إلغاء حظر الحساب.",
+              );
+            } catch (err) {
+              setFeedback(
+                "error",
+                friendlyError(
+                  err,
+                  "فشل تنفيذ إلغاء الحظر.",
+                  "Unblock action failed.",
+                ),
+              );
+            }
+          },
+        );
+      }
+
+      async function deleteEmployeeAccount() {
+        if (!ensureAdminAccess() || !employee) return;
+
+        confirmAction(
+          langIsEnglish()
+            ? "Delete this account permanently?"
+            : "هل تريد حذف الحساب نهائياً؟",
+          async () => {
+            try {
+              await API.employees.delete(employee.id);
+              await logAdminAction(
+                "employee.delete",
+                employee.id,
+                langIsEnglish()
+                  ? `Deleted employee account: ${employee.id}`
+                  : `تم حذف حساب الموظف: ${employee.id}`,
+                {
+                  employeeName: employee.name,
+                  employeeEmail: employee.email,
+                },
+                "warning",
+              );
+              toast(
+                "success",
+                langIsEnglish()
+                  ? "Account deleted successfully."
+                  : "تم حذف الحساب بنجاح.",
+              );
+              window.location.href = "employees.html";
+            } catch (err) {
+              setFeedback(
+                "error",
+                friendlyError(err, "فشل تنفيذ الحذف.", "Delete action failed."),
+              );
+            }
+          },
+        );
+      }
+
+      async function exportEmployeeExcel() {
+        if (!employee) return;
+
+        if (!historyRows.length) {
+          setFeedback(
+            "warning",
+            langIsEnglish() ? "No rows to export" : "لا توجد سجلات للتصدير",
+          );
+          return;
+        }
+
+        if (typeof ExcelJS === "undefined") {
+          setFeedback(
+            "error",
+            langIsEnglish()
+              ? "Excel library not loaded"
+              : "مكتبة Excel غير متاحة",
+          );
+          return;
+        }
+
+        const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet("Employee History");
+
+        ws.columns = [
+          { header: "Date", key: "date", width: 18 },
+          { header: "Status", key: "status", width: 14 },
+          { header: "Check In", key: "checkIn", width: 14 },
+          { header: "Check Out", key: "checkOut", width: 14 },
+          { header: "Notes", key: "notes", width: 28 },
+        ];
+
+        historyRows.forEach((row) => {
+          ws.addRow({
+            date: row.date,
+            status: statusText(row.status),
+            checkIn: row.checkIn,
+            checkOut: row.checkOut,
+            notes: row.notes,
+          });
+        });
+
+        ws.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+        ws.getRow(1).fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "1F2937" },
+        };
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const fileName = `employee-${String(employee.id)}-history.xlsx`;
+        saveAs(new Blob([buffer]), fileName);
+
+        setFeedback(
+          "success",
+          langIsEnglish()
+            ? "Excel exported successfully"
+            : "تم تصدير ملف Excel بنجاح",
+        );
+      }
+
+      window.addEventListener("languageChanged", () => {
+        applyPageLanguage();
+        renderHistory();
+      });
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        if (!API.requireAuth()) return;
+        currentUser = API.auth.getUser() || null;
+        canManageAccounts = isSystemAdminUser(currentUser);
+        initHeaderControls();
+        applyPageLanguage();
+        applyAdminAccess();
+        await loadEmployeeProfile();
+      });
+    </script>
+  </body>
+</html>

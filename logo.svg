@@ -1,0 +1,30 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Left Gate -->
+  <g transform="translate(20, 30)">
+    <!-- Left gate frame -->
+    <path d="M10 160 L10 50 C10 30 30 15 50 10 L55 10 L55 50 L55 160" stroke="#6B9FFF" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Left gate top curve -->
+    <path d="M10 50 C10 30 30 15 55 10" stroke="#6B9FFF" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- Left gate bars -->
+    <line x1="20" y1="45" x2="20" y2="160" stroke="#6B9FFF" stroke-width="5" stroke-linecap="round"/>
+    <line x1="30" y1="35" x2="30" y2="160" stroke="#6B9FFF" stroke-width="5" stroke-linecap="round"/>
+    <line x1="40" y1="25" x2="40" y2="160" stroke="#6B9FFF" stroke-width="5" stroke-linecap="round"/>
+    <line x1="50" y1="15" x2="50" y2="160" stroke="#6B9FFF" stroke-width="5" stroke-linecap="round"/>
+    <!-- Left gate bottom bar -->
+    <line x1="10" y1="160" x2="55" y2="160" stroke="#6B9FFF" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <!-- Right Gate (mirrored) -->
+  <g transform="translate(100, 30)">
+    <!-- Right gate frame -->
+    <path d="M70 160 L70 50 C70 30 50 15 30 10 L25 10 L25 50 L25 160" stroke="#6B9FFF" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Right gate top curve -->
+    <path d="M70 50 C70 30 50 15 25 10" stroke="#6B9FFF" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- Right gate bars -->
+    <line x1="60" y1="45" x2="60" y2="160" stroke="#6B9FFF" stroke-width="5" stroke-linecap="round"/>
+    <line x1="50" y1="35" x2="50" y2="160" stroke="#6B9FFF" stroke-width="5" stroke-linecap="round"/>
+    <line x1="40" y1="25" x2="40" y2="160" stroke="#6B9FFF" stroke-width="5" stroke-linecap="round"/>
+    <line x1="30" y1="15" x2="30" y2="160" stroke="#6B9FFF" stroke-width="5" stroke-linecap="round"/>
+    <!-- Right gate bottom bar -->
+    <line x1="25" y1="160" x2="70" y2="160" stroke="#6B9FFF" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

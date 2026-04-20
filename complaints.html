@@ -1,0 +1,1113 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="إدارة الشكاوى - Be Ready" />
+    <meta name="author" content="Be Ready Egypt" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>الشكاوى - Be Ready</title>
+    <script src="api.js"></script>
+    <script src="notifications.js" defer></script>
+    <script src="language.js" defer></script>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      .page-header {
+        padding: 2.4rem 1.8rem 1rem;
+      }
+
+      .page-header h1 {
+        font-size: 2.1rem;
+      }
+
+      .page-header p {
+        color: var(--text-muted);
+        margin-top: 0.45rem;
+      }
+
+      .complaints-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+        gap: 0.9rem;
+      }
+
+      .complaint-form-card,
+      .complaint-list-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 1rem;
+      }
+
+      .complaint-form-card h2,
+      .complaint-list-card h2 {
+        margin-bottom: 0.7rem;
+        font-size: 1.05rem;
+      }
+
+      .complaint-form-actions {
+        margin-top: 0.7rem;
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .complaint-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 0.55rem;
+      }
+
+      .complaint-filter-bar {
+        margin-bottom: 0.85rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(160px, 190px) minmax(
+            170px,
+            210px
+          );
+        gap: 0.55rem;
+      }
+
+      .due-pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0.18rem 0.5rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+
+      .due-ok {
+        color: #166534;
+        background: rgba(22, 163, 74, 0.14);
+      }
+
+      .due-soon {
+        color: #92400e;
+        background: rgba(217, 119, 6, 0.16);
+      }
+
+      .due-overdue {
+        color: #991b1b;
+        background: rgba(220, 38, 38, 0.18);
+      }
+
+      .due-none {
+        color: #6b7280;
+        background: rgba(107, 114, 128, 0.14);
+      }
+
+      .severity-pill,
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0.25rem 0.55rem;
+        border: 1px solid var(--border-color);
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+
+      .severity-low {
+        color: #16a34a;
+        background: rgba(22, 163, 74, 0.1);
+      }
+
+      .severity-medium {
+        color: #d97706;
+        background: rgba(217, 119, 6, 0.1);
+      }
+
+      .severity-high,
+      .severity-critical {
+        color: #dc2626;
+        background: rgba(220, 38, 38, 0.1);
+      }
+
+      .status-open {
+        color: #2563eb;
+        background: rgba(37, 99, 235, 0.1);
+      }
+
+      .status-in-progress {
+        color: #d97706;
+        background: rgba(217, 119, 6, 0.1);
+      }
+
+      .status-resolved {
+        color: #16a34a;
+        background: rgba(22, 163, 74, 0.1);
+      }
+
+      .status-rejected {
+        color: #dc2626;
+        background: rgba(220, 38, 38, 0.1);
+      }
+
+      .complaint-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .complaint-actions .btn {
+        padding: 0.4rem 0.62rem;
+        font-size: 0.75rem;
+      }
+
+      .complaint-message {
+        max-width: 280px;
+        color: var(--text-muted);
+      }
+
+      .complaint-meta {
+        color: var(--text-muted);
+        font-size: 0.76rem;
+        line-height: 1.45;
+      }
+
+      .complaint-details-modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 23, 42, 0.62);
+        z-index: 2100;
+        padding: 1rem;
+      }
+
+      .complaint-details-modal.show {
+        display: flex;
+      }
+
+      .complaint-details-card {
+        width: min(760px, 100%);
+        max-height: 88vh;
+        overflow-y: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        background: var(--card-bg);
+        padding: 1rem;
+      }
+
+      .complaint-details-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .complaint-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 0.55rem;
+      }
+
+      .complaint-details-item {
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 0.55rem 0.65rem;
+        background: rgba(148, 163, 184, 0.08);
+      }
+
+      .complaint-details-label {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        margin-bottom: 0.2rem;
+      }
+
+      .complaint-details-value {
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .complaint-details-message {
+        margin-top: 0.75rem;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 0.65rem;
+        background: rgba(148, 163, 184, 0.08);
+        white-space: pre-wrap;
+      }
+
+      @media (max-width: 1024px) {
+        .complaints-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .page-header {
+          padding: 2rem 1rem 0.85rem;
+        }
+
+        .page-header h1 {
+          font-size: 1.7rem;
+        }
+
+        .complaint-filter-bar {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <a href="dashboard.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="dashboard.html"
+            ><i class="fa-solid fa-gauge-high"></i> Dashboard</a
+          >
+          <a href="login.html"
+            ><i class="fa-solid fa-right-to-bracket"></i> Login</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="Toggle right menu"
+          ></button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="Toggle theme"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <section class="page-header">
+          <h1><i class="fa-solid fa-circle-exclamation"></i> إدارة الشكاوى</h1>
+          <p>منصة مخصصة لإضافة الشكاوى ومتابعتها وتحديث حالتها بشكل لحظي.</p>
+        </section>
+
+        <section class="complaints-layout">
+          <article class="complaint-form-card">
+            <h2><i class="fa-solid fa-pen-to-square"></i> إضافة شكوى جديدة</h2>
+            <div class="form-group">
+              <label for="complaint-subject">العنوان</label>
+              <input
+                id="complaint-subject"
+                type="text"
+                title="complaint-subject"
+              />
+            </div>
+            <div class="form-group">
+              <label for="complaint-created-by">مقدّم الشكوى</label>
+              <input
+                id="complaint-created-by"
+                type="text"
+                title="complaint-created-by"
+              />
+            </div>
+            <div class="complaint-form-grid">
+              <div class="form-group">
+                <label for="complaint-category">التصنيف</label>
+                <select id="complaint-category" title="complaint-category">
+                  <option value="general">عام</option>
+                  <option value="security">أمني</option>
+                  <option value="operations">تشغيلي</option>
+                  <option value="vehicles">مركبات</option>
+                  <option value="attendance">حضور</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="complaint-department">القسم</label>
+                <input
+                  id="complaint-department"
+                  type="text"
+                  title="complaint-department"
+                  placeholder="مثال: الأمن"
+                />
+              </div>
+            </div>
+            <div class="complaint-form-grid">
+              <div class="form-group">
+                <label for="complaint-location">الموقع</label>
+                <input
+                  id="complaint-location"
+                  type="text"
+                  title="complaint-location"
+                  placeholder="مثال: البوابة الرئيسية"
+                />
+              </div>
+              <div class="form-group">
+                <label for="complaint-contact-number">رقم التواصل</label>
+                <input
+                  id="complaint-contact-number"
+                  type="text"
+                  title="complaint-contact-number"
+                  placeholder="مثال: 01000000000"
+                />
+              </div>
+            </div>
+            <div class="complaint-form-grid">
+              <div class="form-group">
+                <label for="complaint-assigned-to">المسؤول عن المتابعة</label>
+                <input
+                  id="complaint-assigned-to"
+                  type="text"
+                  title="complaint-assigned-to"
+                  placeholder="مثال: فريق العمليات"
+                />
+              </div>
+              <div class="form-group">
+                <label for="complaint-channel">قناة الاستقبال</label>
+                <select id="complaint-channel" title="complaint-channel">
+                  <option value="portal">النظام</option>
+                  <option value="phone">هاتف</option>
+                  <option value="email">بريد</option>
+                  <option value="on-site">ميداني</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="complaint-severity">درجة الأهمية</label>
+              <select id="complaint-severity" title="complaint-severity">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="complaint-due-date">موعد الإغلاق المستهدف</label>
+              <input
+                id="complaint-due-date"
+                type="date"
+                title="complaint-due-date"
+              />
+            </div>
+            <div class="form-group">
+              <label for="complaint-message">التفاصيل</label>
+              <textarea
+                id="complaint-message"
+                rows="5"
+                title="complaint-message"
+              ></textarea>
+            </div>
+            <div class="complaint-form-actions">
+              <button class="btn btn-primary" onclick="submitComplaint()">
+                <i class="fa-solid fa-paper-plane"></i> حفظ الشكوى
+              </button>
+              <button class="btn btn-secondary" onclick="resetComplaintForm()">
+                إعادة تعيين
+              </button>
+            </div>
+            <div
+              class="status-inline-msg"
+              id="complaints-feedback"
+              aria-live="polite"
+            ></div>
+          </article>
+
+          <article class="complaint-list-card">
+            <h2><i class="fa-solid fa-list"></i> سجل الشكاوى</h2>
+            <div class="complaint-filter-bar">
+              <input
+                id="complaint-search"
+                placeholder="ابحث بالعنوان أو المقدم أو التفاصيل"
+                oninput="scheduleComplaintsReload()"
+                title="complaint-search"
+              />
+              <select
+                id="complaint-status-filter"
+                onchange="loadComplaints()"
+                title="complaint-status-filter"
+              >
+                <option value="">جميع الحالات</option>
+                <option value="open">Open</option>
+                <option value="in-progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <select
+                id="complaint-sort"
+                onchange="renderComplaints()"
+                title="complaint-sort"
+              >
+                <option value="updated-desc">الأحدث تحديثاً</option>
+                <option value="priority-desc">الأولوية الأعلى</option>
+                <option value="due-asc">الأقرب استحقاقاً</option>
+                <option value="due-desc">الأبعد استحقاقاً</option>
+              </select>
+            </div>
+
+            <div class="users-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>العنوان</th>
+                    <th>التصنيف</th>
+                    <th>الأهمية</th>
+                    <th>الحالة</th>
+                    <th>المقدم</th>
+                    <th>المسؤول</th>
+                    <th>آخر تحديث</th>
+                    <th>ملخص</th>
+                    <th>الإجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="complaints-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <div
+      class="complaint-details-modal"
+      id="complaint-details-modal"
+      onclick="if (event.target === this) closeComplaintDetails();"
+    >
+      <div class="complaint-details-card">
+        <div class="complaint-details-head">
+          <h3 id="complaint-details-title">تفاصيل الشكوى</h3>
+          <button class="btn btn-secondary" onclick="closeComplaintDetails()">
+            إغلاق
+          </button>
+        </div>
+        <div class="complaint-details-grid" id="complaint-details-grid"></div>
+        <div
+          class="complaint-details-message"
+          id="complaint-details-message"
+        ></div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+      let complaintsRows = [];
+      let complaintReloadTimer = null;
+
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      async function logComplaintAudit(
+        action,
+        targetId,
+        message,
+        details = {},
+        level = "info",
+      ) {
+        try {
+          if (API?.audit?.log) {
+            await API.audit.log({
+              action,
+              targetId,
+              targetType: "complaint",
+              message,
+              details,
+              level,
+            });
+          }
+        } catch {
+          // Keep complaint flow smooth when audit API is unavailable.
+        }
+      }
+
+      function toast(type, message) {
+        if (window.Toast && typeof window.Toast[type] === "function") {
+          window.Toast[type](message, 3200);
+        }
+      }
+
+      function langIsEnglish() {
+        return getCurrentLanguage() === "en";
+      }
+
+      function setFeedback(type, message) {
+        const el = document.getElementById("complaints-feedback");
+        el.classList.remove("is-success", "is-error", "is-warning");
+        if (type) {
+          el.classList.add(`is-${type}`);
+        }
+        el.textContent = message || "";
+      }
+
+      function severityText(severity) {
+        const value = String(severity || "medium").toLowerCase();
+        if (langIsEnglish()) {
+          if (value === "low") return "Low";
+          if (value === "high") return "High";
+          if (value === "critical") return "Critical";
+          return "Medium";
+        }
+        if (value === "low") return "منخفض";
+        if (value === "high") return "مرتفع";
+        if (value === "critical") return "حرج";
+        return "متوسط";
+      }
+
+      function categoryText(category) {
+        const normalized = String(category || "general").toLowerCase();
+        const mapAr = {
+          general: "عام",
+          security: "أمني",
+          operations: "تشغيلي",
+          vehicles: "مركبات",
+          attendance: "حضور",
+        };
+        const mapEn = {
+          general: "General",
+          security: "Security",
+          operations: "Operations",
+          vehicles: "Vehicles",
+          attendance: "Attendance",
+        };
+
+        return langIsEnglish()
+          ? mapEn[normalized] || "General"
+          : mapAr[normalized] || "عام";
+      }
+
+      function channelText(channel) {
+        const normalized = String(channel || "portal").toLowerCase();
+        const mapAr = {
+          portal: "النظام",
+          phone: "هاتف",
+          email: "بريد",
+          "on-site": "ميداني",
+        };
+        const mapEn = {
+          portal: "Portal",
+          phone: "Phone",
+          email: "Email",
+          "on-site": "On-site",
+        };
+
+        return langIsEnglish()
+          ? mapEn[normalized] || "Portal"
+          : mapAr[normalized] || "النظام";
+      }
+
+      function statusText(status) {
+        const value = String(status || "open").toLowerCase();
+        if (langIsEnglish()) {
+          if (value === "in-progress") return "In Progress";
+          if (value === "resolved") return "Resolved";
+          if (value === "rejected") return "Rejected";
+          return "Open";
+        }
+        if (value === "in-progress") return "قيد المعالجة";
+        if (value === "resolved") return "تم الحل";
+        if (value === "rejected") return "مرفوضة";
+        return "مفتوحة";
+      }
+
+      function formatDate(value) {
+        if (!value) return "-";
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return "-";
+        return d.toLocaleString(langIsEnglish() ? "en-US" : "ar-SA");
+      }
+
+      function severityWeight(value) {
+        const normalized = String(value || "medium").toLowerCase();
+        if (normalized === "critical") return 4;
+        if (normalized === "high") return 3;
+        if (normalized === "medium") return 2;
+        return 1;
+      }
+
+      function dueDateStamp(value) {
+        const source = String(value || "").trim();
+        if (!source) return Number.POSITIVE_INFINITY;
+
+        const date = new Date(source);
+        if (Number.isNaN(date.getTime())) return Number.POSITIVE_INFINITY;
+        return date.getTime();
+      }
+
+      function dueDateMeta(value) {
+        const stamp = dueDateStamp(value);
+        if (!Number.isFinite(stamp)) {
+          return {
+            className: "due-none",
+            text: langIsEnglish() ? "No due date" : "بدون موعد",
+          };
+        }
+
+        const now = new Date();
+        const today = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+        ).getTime();
+        const dayDiff = Math.floor((stamp - today) / 86400000);
+
+        if (dayDiff < 0) {
+          return {
+            className: "due-overdue",
+            text: langIsEnglish() ? "Overdue" : "متأخر",
+          };
+        }
+
+        if (dayDiff <= 2) {
+          return {
+            className: "due-soon",
+            text: langIsEnglish() ? "Due soon" : "قريباً",
+          };
+        }
+
+        return {
+          className: "due-ok",
+          text: langIsEnglish() ? "On track" : "ضمن الموعد",
+        };
+      }
+
+      function sortComplaintsRows(rows) {
+        const mode =
+          document.getElementById("complaint-sort")?.value || "updated-desc";
+        const list = Array.isArray(rows) ? [...rows] : [];
+
+        if (mode === "priority-desc") {
+          return list.sort((a, b) => {
+            const severityDiff =
+              severityWeight(b.severity) - severityWeight(a.severity);
+            if (severityDiff !== 0) return severityDiff;
+            return dueDateStamp(a.dueDate) - dueDateStamp(b.dueDate);
+          });
+        }
+
+        if (mode === "due-asc") {
+          return list.sort(
+            (a, b) => dueDateStamp(a.dueDate) - dueDateStamp(b.dueDate),
+          );
+        }
+
+        if (mode === "due-desc") {
+          return list.sort(
+            (a, b) => dueDateStamp(b.dueDate) - dueDateStamp(a.dueDate),
+          );
+        }
+
+        return list.sort((a, b) => {
+          const bTime =
+            new Date(b.updatedAt || b.createdAt || 0).getTime() || 0;
+          const aTime =
+            new Date(a.updatedAt || a.createdAt || 0).getTime() || 0;
+          return bTime - aTime;
+        });
+      }
+
+      function scheduleComplaintsReload(delayMs = 260) {
+        if (complaintReloadTimer) {
+          clearTimeout(complaintReloadTimer);
+        }
+
+        complaintReloadTimer = setTimeout(() => {
+          loadComplaints();
+        }, delayMs);
+      }
+
+      async function loadComplaints() {
+        const query = document.getElementById("complaint-search").value.trim();
+        const status = document.getElementById("complaint-status-filter").value;
+
+        try {
+          complaintsRows = await API.complaints.getAll({ query, status });
+          renderComplaints();
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Failed to load complaints"
+                : "تعذر تحميل الشكاوى"),
+          );
+        }
+      }
+
+      function renderComplaints() {
+        const tbody = document.getElementById("complaints-body");
+        const sortedRows = sortComplaintsRows(complaintsRows);
+
+        if (!sortedRows.length) {
+          tbody.innerHTML = `<tr><td colspan="10" class="employees-empty">${langIsEnglish() ? "No complaints found" : "لا توجد شكاوى حالياً"}</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = sortedRows
+          .map((row, index) => {
+            const dueMeta = dueDateMeta(row.dueDate);
+            const summary = `
+              <div class="complaint-meta">${langIsEnglish() ? "Dept" : "القسم"}: ${escapeHtml(row.department || "-")}</div>
+              <div class="complaint-meta">${langIsEnglish() ? "Location" : "الموقع"}: ${escapeHtml(row.location || "-")}</div>
+              <div class="complaint-meta">${langIsEnglish() ? "Channel" : "القناة"}: ${escapeHtml(channelText(row.channel))}</div>
+              <div class="complaint-meta">${langIsEnglish() ? "Due" : "الموعد المستهدف"}: ${escapeHtml(row.dueDate || "-")} <span class="due-pill ${dueMeta.className}">${escapeHtml(dueMeta.text)}</span></div>
+            `;
+
+            return `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${row.subject}</td>
+                <td>${categoryText(row.category)}</td>
+                <td><span class="severity-pill severity-${row.severity}">${severityText(row.severity)}</span></td>
+                <td><span class="status-pill status-${row.status}">${statusText(row.status)}</span></td>
+                <td>${row.createdBy}</td>
+                <td>${row.assignedTo || "-"}</td>
+                <td>${formatDate(row.updatedAt || row.createdAt)}</td>
+                <td class="complaint-message">${summary}</td>
+                <td>
+                  <div class="complaint-actions">
+                    <button class="btn btn-secondary" onclick="openComplaintDetails('${row.id}')">${langIsEnglish() ? "Details" : "تفاصيل"}</button>
+                    <button class="btn btn-secondary" onclick="updateComplaintStatus('${row.id}', 'in-progress')">${langIsEnglish() ? "Progress" : "معالجة"}</button>
+                    <button class="btn btn-secondary" onclick="updateComplaintStatus('${row.id}', 'resolved')">${langIsEnglish() ? "Resolve" : "حل"}</button>
+                    <button class="btn btn-secondary" onclick="updateComplaintStatus('${row.id}', 'rejected')">${langIsEnglish() ? "Reject" : "رفض"}</button>
+                    <button class="btn btn-secondary" onclick="deleteComplaint('${row.id}')">${langIsEnglish() ? "Delete" : "حذف"}</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function closeComplaintDetails() {
+        document
+          .getElementById("complaint-details-modal")
+          .classList.remove("show");
+      }
+
+      function openComplaintDetails(id) {
+        const row = complaintsRows.find(
+          (item) => String(item.id) === String(id),
+        );
+        if (!row) return;
+
+        const isEn = langIsEnglish();
+        const title = document.getElementById("complaint-details-title");
+        const grid = document.getElementById("complaint-details-grid");
+        const message = document.getElementById("complaint-details-message");
+
+        title.textContent = isEn
+          ? `Complaint Details - ${row.subject}`
+          : `تفاصيل الشكوى - ${row.subject}`;
+
+        const fields = [
+          {
+            label: isEn ? "Category" : "التصنيف",
+            value: categoryText(row.category),
+          },
+          {
+            label: isEn ? "Severity" : "الأهمية",
+            value: severityText(row.severity),
+          },
+          {
+            label: isEn ? "Status" : "الحالة",
+            value: statusText(row.status),
+          },
+          {
+            label: isEn ? "Submitted By" : "مقدم الشكوى",
+            value: row.createdBy || "-",
+          },
+          {
+            label: isEn ? "Department" : "القسم",
+            value: row.department || "-",
+          },
+          {
+            label: isEn ? "Location" : "الموقع",
+            value: row.location || "-",
+          },
+          {
+            label: isEn ? "Contact Number" : "رقم التواصل",
+            value: row.contactNumber || "-",
+          },
+          {
+            label: isEn ? "Assigned To" : "المسؤول",
+            value: row.assignedTo || "-",
+          },
+          {
+            label: isEn ? "Channel" : "قناة الاستقبال",
+            value: channelText(row.channel),
+          },
+          {
+            label: isEn ? "Target Due Date" : "الموعد المستهدف",
+            value: row.dueDate || "-",
+          },
+          {
+            label: isEn ? "Created At" : "تاريخ الإنشاء",
+            value: formatDate(row.createdAt),
+          },
+          {
+            label: isEn ? "Last Update" : "آخر تحديث",
+            value: formatDate(row.updatedAt),
+          },
+        ];
+
+        grid.innerHTML = fields
+          .map(
+            (field) => `
+              <div class="complaint-details-item">
+                <div class="complaint-details-label">${escapeHtml(field.label)}</div>
+                <div class="complaint-details-value">${escapeHtml(field.value)}</div>
+              </div>
+            `,
+          )
+          .join("");
+
+        message.textContent =
+          row.message || (isEn ? "No details" : "لا توجد تفاصيل");
+
+        document
+          .getElementById("complaint-details-modal")
+          .classList.add("show");
+      }
+
+      function resetComplaintForm() {
+        document.getElementById("complaint-subject").value = "";
+        document.getElementById("complaint-created-by").value = "";
+        document.getElementById("complaint-message").value = "";
+        document.getElementById("complaint-category").value = "general";
+        document.getElementById("complaint-department").value = "";
+        document.getElementById("complaint-location").value = "";
+        document.getElementById("complaint-contact-number").value = "";
+        document.getElementById("complaint-assigned-to").value = "";
+        document.getElementById("complaint-channel").value = "portal";
+        document.getElementById("complaint-due-date").value = "";
+        document.getElementById("complaint-severity").value = "medium";
+      }
+
+      async function submitComplaint() {
+        const subject = document
+          .getElementById("complaint-subject")
+          .value.trim();
+        const createdBy = document
+          .getElementById("complaint-created-by")
+          .value.trim();
+        const category = document.getElementById("complaint-category").value;
+        const department = document
+          .getElementById("complaint-department")
+          .value.trim();
+        const location = document
+          .getElementById("complaint-location")
+          .value.trim();
+        const contactNumber = document
+          .getElementById("complaint-contact-number")
+          .value.trim();
+        const assignedTo = document
+          .getElementById("complaint-assigned-to")
+          .value.trim();
+        const channel = document.getElementById("complaint-channel").value;
+        const dueDate = document.getElementById("complaint-due-date").value;
+        const severity = document.getElementById("complaint-severity").value;
+        const message = document
+          .getElementById("complaint-message")
+          .value.trim();
+
+        if (!subject || !message) {
+          const msg = langIsEnglish()
+            ? "Please add complaint subject and details"
+            : "يرجى إدخال عنوان الشكوى والتفاصيل";
+          setFeedback("warning", msg);
+          toast("warning", msg);
+          return;
+        }
+
+        try {
+          const created = await API.complaints.add({
+            subject,
+            createdBy:
+              createdBy || (langIsEnglish() ? "Anonymous" : "غير معروف"),
+            category,
+            department,
+            location,
+            contactNumber,
+            assignedTo,
+            channel,
+            dueDate,
+            severity,
+            message,
+          });
+
+          await logComplaintAudit(
+            "complaint.create",
+            created?.id || subject,
+            langIsEnglish()
+              ? `Created complaint: ${subject}`
+              : `تم إنشاء شكوى جديدة: ${subject}`,
+            {
+              subject,
+              category,
+              severity,
+              department,
+              location,
+              assignedTo,
+            },
+          );
+
+          resetComplaintForm();
+          setFeedback(
+            "success",
+            langIsEnglish()
+              ? "Complaint saved successfully"
+              : "تم حفظ الشكوى بنجاح",
+          );
+          await loadComplaints();
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish()
+                ? "Failed to save complaint"
+                : "تعذر حفظ الشكوى"),
+          );
+        }
+      }
+
+      async function updateComplaintStatus(id, status) {
+        try {
+          const updated = await API.complaints.updateStatus(id, status);
+          await logComplaintAudit(
+            "complaint.update_status",
+            id,
+            langIsEnglish()
+              ? `Updated complaint status to ${status}`
+              : `تم تحديث حالة الشكوى إلى ${status}`,
+            {
+              status,
+              subject: updated?.subject || "",
+              severity: updated?.severity || "",
+            },
+            status === "rejected" ? "warning" : "info",
+          );
+          await loadComplaints();
+          setFeedback(
+            "success",
+            langIsEnglish()
+              ? "Complaint status updated"
+              : "تم تحديث حالة الشكوى",
+          );
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish() ? "Status update failed" : "تعذر تحديث الحالة"),
+          );
+        }
+      }
+
+      async function deleteComplaint(id) {
+        const msg = langIsEnglish()
+          ? "Delete this complaint?"
+          : "هل تريد حذف هذه الشكوى؟";
+
+        if (window.Toast && typeof window.Toast.confirm === "function") {
+          Toast.confirm(msg, async () => {
+            await removeComplaintRow(id);
+          });
+          return;
+        }
+
+        if (confirm(msg)) {
+          await removeComplaintRow(id);
+        }
+      }
+
+      async function removeComplaintRow(id) {
+        try {
+          const row = complaintsRows.find(
+            (item) => String(item.id) === String(id),
+          );
+          await API.complaints.delete(id);
+          await logComplaintAudit(
+            "complaint.delete",
+            id,
+            langIsEnglish()
+              ? `Deleted complaint: ${row?.subject || id}`
+              : `تم حذف الشكوى: ${row?.subject || id}`,
+            {
+              subject: row?.subject || "",
+              severity: row?.severity || "",
+            },
+            "warning",
+          );
+          await loadComplaints();
+          setFeedback(
+            "success",
+            langIsEnglish() ? "Complaint deleted" : "تم حذف الشكوى",
+          );
+        } catch (err) {
+          setFeedback(
+            "error",
+            err.message ||
+              (langIsEnglish() ? "Deletion failed" : "تعذر حذف الشكوى"),
+          );
+        }
+      }
+
+      window.addEventListener("languageChanged", () => {
+        renderComplaints();
+      });
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        if (!API.requireAuth()) return;
+        initHeaderControls();
+        await loadComplaints();
+      });
+    </script>
+  </body>
+</html>

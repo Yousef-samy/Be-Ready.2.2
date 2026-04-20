@@ -1,0 +1,1054 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="تسجيل الدخول إلى Be Ready - نظام أمان الشركة الذكي"
+    />
+    <meta
+      name="keywords"
+      content="تسجيل الدخول, Be Ready, أمان الشركات, نظام حماية, مصر"
+    />
+    <meta name="author" content="Be Ready Egypt" />
+    <!-- meta name="theme-color" removed for linting -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="#0f172a" />
+    <meta property="og:title" content="الدخول - Be Ready" />
+    <meta
+      property="og:description"
+      content="تسجيل الدخول إلى نظام أمان Be Ready - حماية متكاملة لشركتك"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="logo.svg" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>الدخول - Be Ready</title>
+    <script src="api.js"></script>
+    <script src="notifications.js" defer></script>
+    <script src="validation.js" defer></script>
+    <script src="language.js" defer></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* === Login Page Specific Styles === */
+      main.container-constrained {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding: 1.2rem 1.5rem 2rem;
+        width: 100%;
+        max-width: none;
+        margin-inline: auto;
+      }
+
+      main.container-constrained > .page-header,
+      main.container-constrained > .security-badges,
+      main.container-constrained > .auth-container,
+      main.container-constrained > .benefits-section {
+        width: min(100%, 620px);
+        margin-inline: auto;
+      }
+
+      .page-header {
+        text-align: center;
+        margin-bottom: 0.9rem;
+      }
+
+      .page-header h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        background: linear-gradient(
+          135deg,
+          var(--neon-blue) 0%,
+          var(--neon-cyan) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+      }
+
+      .page-header p {
+        color: var(--text-muted);
+        font-size: 1rem;
+        max-width: 500px;
+        margin: 0 auto;
+        line-height: 1.6;
+      }
+
+      /* Security Badges */
+      .security-badges {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .security-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.42rem 0.78rem;
+        background: var(--social-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .security-badge .badge-icon {
+        font-size: 1.1rem;
+        background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        filter: drop-shadow(0 0 4px rgba(14, 165, 233, 0.35));
+      }
+
+      /* Auth Container */
+      .auth-container {
+        display: block;
+        align-items: initial;
+        justify-content: initial;
+        gap: 0;
+        max-width: 620px;
+        width: 100%;
+        margin-inline: auto;
+      }
+
+      .auth-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 2rem;
+        width: 100%;
+        max-width: 620px;
+        margin-inline: auto;
+        position: relative;
+        overflow: hidden;
+        box-shadow:
+          0 8px 32px var(--shadow-color),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        -webkit-backdrop-filter: blur(16px) saturate(160%);
+        backdrop-filter: blur(16px) saturate(160%);
+      }
+
+      .auth-card h2,
+      .auth-card .card-subtitle,
+      .auth-card .auth-note {
+        text-align: center;
+      }
+
+      /* Gradient top border */
+      .auth-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--neon-blue),
+          var(--neon-cyan),
+          transparent
+        );
+        z-index: 1;
+      }
+
+      .auth-card:hover {
+        border-color: rgba(14, 165, 233, 0.2);
+        box-shadow:
+          0 16px 48px var(--shadow-color),
+          0 0 0 1px rgba(14, 165, 233, 0.06);
+      }
+
+      body.light-mode .auth-card {
+        box-shadow:
+          0 4px 24px rgba(0, 0, 0, 0.08),
+          0 1px 4px rgba(0, 0, 0, 0.04);
+      }
+
+      .auth-card h2 {
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(
+          135deg,
+          var(--neon-blue) 0%,
+          var(--neon-cyan) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        position: relative;
+        z-index: 1;
+      }
+
+      .auth-card .card-subtitle {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Form Groups (override shared) */
+      .auth-card .form-group {
+        margin-bottom: 1.25rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      .auth-card .form-group input {
+        width: 100%;
+        padding: 0.875rem 0;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        color: var(--text-light);
+        font-size: 0.95rem;
+      }
+
+      .auth-card .form-group input:focus {
+        outline: none;
+        background: transparent;
+      }
+
+      .auth-card .form-group input::placeholder {
+        color: var(--text-muted);
+        opacity: 0.7;
+      }
+
+      /* Input Icons */
+      .input-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        background: var(--input-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding-inline: 0.95rem;
+        transition:
+          border-color 0.2s ease,
+          background 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .input-wrapper:focus-within {
+        border-color: var(--neon-blue);
+        background: var(--input-focus-bg);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+      }
+
+      .input-wrapper .input-icon {
+        flex: 0 0 2rem;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        background: rgba(14, 165, 233, 0.12);
+        border: 1px solid rgba(14, 165, 233, 0.2);
+        color: var(--neon-blue);
+        pointer-events: none;
+      }
+
+      .input-wrapper input {
+        min-width: 0;
+      }
+
+      .input-wrapper.has-password-toggle input {
+        padding-inline-end: 0.15rem;
+      }
+
+      .password-toggle {
+        position: static;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 32px;
+        z-index: 1;
+        transition:
+          color 0.2s ease,
+          background 0.2s ease;
+      }
+
+      .password-toggle:hover,
+      .password-toggle:focus-visible,
+      .password-toggle.active {
+        color: var(--neon-blue);
+        background: var(--social-bg);
+        outline: none;
+      }
+
+      /* Password Strength */
+      .password-strength {
+        display: flex;
+        gap: 4px;
+        margin-top: 0.5rem;
+      }
+
+      .strength-bar {
+        flex: 1;
+        height: 3px;
+        background: var(--border-color);
+        border-radius: 2px;
+      }
+
+      .strength-bar.active {
+        background: var(--neon-blue);
+      }
+
+      .strength-bar.weak {
+        background: #ef4444;
+      }
+
+      .strength-bar.medium {
+        background: #f59e0b;
+      }
+
+      .strength-bar.strong {
+        background: #10b981;
+      }
+
+      .strength-text {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+      }
+
+      /* Checkbox */
+      .checkbox-group {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        margin-bottom: 1.25rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      .checkbox-group input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: var(--neon-blue);
+      }
+
+      .checkbox-group label {
+        margin-bottom: 0;
+        cursor: pointer;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      /* Forgot Password */
+      .forgot-password {
+        text-align: right;
+        margin-bottom: 1.5rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      html[dir="ltr"] .forgot-password {
+        text-align: left;
+      }
+
+      .forgot-password a {
+        color: var(--neon-blue);
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      /* Auth Buttons */
+      .auth-card .btn {
+        width: 100%;
+        margin-top: 0.5rem;
+      }
+
+      .auth-note {
+        margin-top: 0.85rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: 10px;
+        border: 1px dashed var(--border-color);
+        background: rgba(14, 165, 233, 0.08);
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-align: center;
+      }
+
+      .btn.loading {
+        pointer-events: none;
+        opacity: 0.8;
+      }
+
+      .btn.loading::after {
+        content: "";
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+
+      /* Divider */
+      .divider {
+        text-align: center;
+        color: var(--text-muted);
+        margin: 1.25rem 0;
+        position: relative;
+        font-size: 0.85rem;
+      }
+
+      .divider::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        width: 30%;
+        height: 1px;
+        background: var(--border-color);
+      }
+
+      .divider::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 50%;
+        width: 30%;
+        height: 1px;
+        background: var(--border-color);
+      }
+
+      /* Benefits Section */
+      .benefits-section {
+        max-width: 620px;
+        width: 100%;
+        margin-top: 1.25rem;
+        margin-inline: auto;
+      }
+
+      .benefits-grid {
+        margin-top: 0.25rem;
+      }
+
+      .benefits-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+      }
+
+      .benefit-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+      }
+
+      body.light-mode .benefit-item {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .benefit-icon {
+        font-size: 1.5rem;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(
+          135deg,
+          rgba(14, 165, 233, 0.15),
+          rgba(6, 182, 212, 0.15)
+        );
+        border: 1px solid rgba(14, 165, 233, 0.2);
+        border-radius: 10px;
+        flex-shrink: 0;
+        color: var(--neon-cyan);
+        text-shadow: 0 0 8px rgba(6, 182, 212, 0.4);
+      }
+
+      .benefit-text {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 500;
+        line-height: 1.4;
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        main.container-constrained {
+          padding: 1rem 1.1rem 1.6rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        main.container-constrained {
+          padding: 1rem 0.95rem 1.35rem;
+        }
+
+        .auth-container {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+        }
+
+        .page-header h1 {
+          font-size: 1.6rem;
+        }
+
+        .page-header p {
+          font-size: 0.9rem;
+        }
+
+        .security-badges {
+          gap: 0.5rem;
+          margin-bottom: 1rem;
+        }
+
+        .security-badge {
+          padding: 0.4rem 0.8rem;
+          font-size: 0.75rem;
+        }
+
+        .auth-card {
+          padding: 1.4rem;
+        }
+
+        .auth-card h2 {
+          font-size: 1.5rem;
+        }
+
+        .benefits-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 480px) {
+        main.container-constrained {
+          padding: 0.85rem 0.7rem 1.1rem;
+        }
+
+        .page-header h1 {
+          font-size: 1.4rem;
+        }
+
+        .page-header p {
+          font-size: 0.85rem;
+        }
+
+        .security-badges {
+          gap: 0.5rem;
+        }
+
+        .security-badge {
+          padding: 0.35rem 0.6rem;
+          font-size: 0.7rem;
+        }
+
+        .auth-card {
+          padding: 1.1rem;
+        }
+
+        .auth-card h2 {
+          font-size: 1.3rem;
+        }
+
+        .benefits-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .benefit-item {
+          padding: 0.75rem;
+        }
+
+        .benefit-text {
+          font-size: 0.8rem;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .page-header h1 {
+          font-size: 1.2rem;
+        }
+
+        .auth-card {
+          padding: 1rem;
+        }
+
+        .auth-card h2 {
+          font-size: 1.1rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>
+      <div class="inline-482053f1">
+        يجب تفعيل JavaScript لاستخدام هذا الموقع | JavaScript must be enabled to
+        use this site
+      </div>
+    </noscript>
+    <!-- Header -->
+    <header>
+      <div class="header-content">
+        <a href="index.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="التنقل الرئيسي">
+          <a href="index.html" data-i18n="navHome"
+            ><i class="fa-solid fa-house"></i> الرئيسية</a
+          >
+          <a href="features.html" data-i18n="navFeatures"
+            ><i class="fa-solid fa-star"></i> المميزات</a
+          >
+          <a href="dashboard.html" data-i18n="navDashboard"
+            ><i class="fa-solid fa-gauge-high"></i> لوحة التحكم</a
+          >
+          <a href="accounts.html" data-i18n="navAccounts"
+            ><i class="fa-solid fa-user-gear"></i> الحسابات</a
+          >
+          <a href="employees.html" data-i18n="navEmployees"
+            ><i class="fa-solid fa-users"></i> الموظفون</a
+          >
+          <a href="attendance.html" data-i18n="navAttendance"
+            ><i class="fa-solid fa-clipboard-check"></i> الحضور</a
+          >
+          <a
+            href="login.html"
+            class="active"
+            aria-current="page"
+            data-i18n="navLogin"
+            ><i class="fa-solid fa-right-to-bracket"></i> الدخول</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="تغيير مكان القائمة"
+            title="تغيير مكان القائمة"
+          >
+            <i class="fa-solid fa-border-top"></i>
+          </button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="تبديل المظهر"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Forms Section -->
+    <main class="container-constrained">
+      <!-- Title -->
+      <section class="page-header">
+        <h1 data-i18n="loginPageTitle">مرحباً بك في Be Ready</h1>
+        <p data-i18n="loginPageSubtitle">
+          قم بتسجيل الدخول للوصول إلى لوحة التحكم وإدارة نظام الأمان بسهولة
+        </p>
+      </section>
+
+      <div class="security-badges">
+        <div class="security-badge">
+          <span class="badge-icon"><i class="fa-solid fa-lock"></i></span>
+          <span data-i18n="badgeSSL">تشفير SSL 256-bit</span>
+        </div>
+        <div class="security-badge">
+          <span class="badge-icon"
+            ><i class="fa-solid fa-fingerprint"></i
+          ></span>
+          <span data-i18n="badge2FA">مصادقة ثنائية</span>
+        </div>
+        <div class="security-badge">
+          <span class="badge-icon"
+            ><i class="fa-solid fa-check-circle"></i
+          ></span>
+          <span data-i18n="badgeGDPR">متوافق مع GDPR</span>
+        </div>
+        <div class="security-badge">
+          <span class="badge-icon"
+            ><i class="fa-solid fa-user-shield"></i
+          ></span>
+          <span data-i18n="badgePrivacy">خصوصية تامة</span>
+        </div>
+      </div>
+
+      <div class="auth-container">
+        <!-- Login Card -->
+        <div class="auth-card">
+          <h2 data-i18n="loginTitle">
+            <i class="fa-solid fa-lock"></i> تسجيل الدخول
+          </h2>
+          <p class="card-subtitle" data-i18n="loginSubtitle">
+            ادخل بياناتك للوصول إلى حسابك
+          </p>
+
+          <div class="form-group">
+            <label for="login-email" data-i18n="loginEmail"
+              >البريد الإلكتروني</label
+            >
+            <div class="input-wrapper">
+              <span class="input-icon"
+                ><i class="fa-solid fa-envelope"></i
+              ></span>
+              <input
+                type="email"
+                id="login-email"
+                placeholder="your@email.com"
+                data-i18n-placeholder="loginEmailPlaceholder"
+                autocomplete="email"
+                required
+                title="login-email"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password" data-i18n="loginPassword"
+              >كلمة المرور</label
+            >
+            <div class="input-wrapper has-password-toggle">
+              <span class="input-icon"><i class="fa-solid fa-key"></i></span>
+              <input
+                type="password"
+                id="login-password"
+                placeholder="أدخل كلمة المرور"
+                data-i18n-placeholder="loginPasswordPlaceholder"
+                autocomplete="current-password"
+                required
+                title="login-password"
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                id="toggle-login-password"
+                aria-label="إظهار كلمة المرور"
+                title="إظهار كلمة المرور"
+              >
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="checkbox-group">
+            <input type="checkbox" id="remember" title="remember" />
+            <label for="remember" data-i18n="loginRemember">تذكرني</label>
+          </div>
+
+          <div class="forgot-password">
+            <a
+              href="https://beready.com.eg/forgot-password"
+              onclick="
+                forgotPassword();
+                return false;
+              "
+              data-i18n="loginForgot"
+              >هل نسيت كلمة المرور؟</a
+            >
+          </div>
+
+          <button
+            class="btn btn-primary"
+            id="login-btn"
+            onclick="handleLogin()"
+            data-i18n="btnSignIn"
+          >
+            دخول
+          </button>
+
+          <div class="auth-note" data-i18n="nativeAuthOnly">
+            الدخول متاح عبر البريد الإلكتروني وكلمة المرور فقط
+          </div>
+        </div>
+      </div>
+
+      <!-- Benefits -->
+      <div class="benefits-section">
+        <div class="benefits-grid">
+          <div class="benefit-item">
+            <div class="benefit-icon"><i class="fa-solid fa-rocket"></i></div>
+            <div class="benefit-text" data-i18n="benefitFast">
+              إعداد سريع في أقل من 5 دقائق
+            </div>
+          </div>
+
+          <div class="benefit-item">
+            <div class="benefit-icon"><i class="fa-solid fa-headset"></i></div>
+            <div class="benefit-text" data-i18n="benefitSupport">
+              دعم فني على مدار الساعة
+            </div>
+          </div>
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <i class="fa-solid fa-rotate-left"></i>
+            </div>
+            <div class="benefit-text" data-i18n="benefitCancel">
+              إلغاء الاشتراك في أي وقت
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            data-i18n="footerPrivacy"
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            data-i18n="footerTerms"
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            data-i18n="footerContact"
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+      /* Login-specific functions */
+
+      const messages = {
+        enterEmail: {
+          ar: "يرجى إدخال البريد الإلكتروني",
+          en: "Please enter email",
+        },
+        invalidEmail: {
+          ar: "البريد الإلكتروني غير صالح",
+          en: "Invalid email",
+        },
+        gmailOnly: {
+          ar: "حالياً، استعادة كلمة المرور تتطلب بريد Gmail",
+          en: "Currently, password recovery requires a Gmail address",
+        },
+        enterPassword: {
+          ar: "يرجى إدخال كلمة المرور",
+          en: "Please enter password",
+        },
+        weakPassword: {
+          ar: "كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي رموزاً متنوعة",
+          en: "Password must be 8+ chars with mixed symbols",
+        },
+        enterName: {
+          ar: "يرجى إدخال الاسم الكامل",
+          en: "Please enter your full name",
+        },
+        shortName: {
+          ar: "الاسم يجب أن يكون 3 أحرف على الأقل",
+          en: "Name must be at least 3 characters",
+        },
+        passwordsMismatch: {
+          ar: "كلمة المرور وتأكيدها غير متطابقتين",
+          en: "Passwords do not match",
+        },
+        acceptTerms: {
+          ar: "يجب الموافقة على الشروط والأحكام",
+          en: "You must accept the terms",
+        },
+        resetLink: {
+          ar: "تم إرسال رابط إعادة التعيين إلى بريدك",
+          en: "Reset link sent to your email",
+        },
+      };
+
+      function t(key, fallback) {
+        const lang = getCurrentLanguage();
+        return messages[key]?.[lang] || fallback || messages[key]?.ar || "";
+      }
+
+      function showToast(type, keyOrMessage, fallback) {
+        const msg = messages[keyOrMessage]
+          ? t(keyOrMessage, fallback)
+          : keyOrMessage;
+        if (Toast?.[type]) {
+          Toast[type](msg);
+        }
+      }
+
+      function setupPasswordToggle(inputId, toggleId) {
+        const input = document.getElementById(inputId);
+        const toggle = document.getElementById(toggleId);
+        if (!input || !toggle) return;
+
+        const icon = toggle.querySelector("i");
+
+        function updateToggleUi() {
+          const visible = input.type === "text";
+          const lang = getCurrentLanguage();
+          const label = visible
+            ? lang === "en"
+              ? "Hide password"
+              : "إخفاء كلمة المرور"
+            : lang === "en"
+              ? "Show password"
+              : "إظهار كلمة المرور";
+
+          if (icon) {
+            icon.className = visible
+              ? "fa-solid fa-eye-slash"
+              : "fa-solid fa-eye";
+          }
+
+          toggle.classList.toggle("active", visible);
+          toggle.setAttribute("aria-label", label);
+          toggle.setAttribute("title", label);
+        }
+
+        toggle.addEventListener("click", (event) => {
+          event.preventDefault();
+          input.type = input.type === "password" ? "text" : "password";
+          updateToggleUi();
+          input.focus();
+        });
+
+        window.addEventListener("languageChanged", updateToggleUi);
+        updateToggleUi();
+      }
+
+      // ── LOGIN ──────────────────────────────────────────
+      async function handleLogin() {
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+        const btn = document.getElementById("login-btn");
+        const lang = getCurrentLanguage();
+
+        if (!email) return showToast("warning", "enterEmail");
+        if (!Validation.email(email)) return showToast("error", "invalidEmail");
+        if (!password) return showToast("warning", "enterPassword");
+
+        const btnOriginal = btn.textContent;
+        btn.classList.add("loading");
+        btn.disabled = true;
+        btn.textContent =
+          lang === "en" ? "Signing in..." : "جاري تسجيل الدخول...";
+
+        try {
+          await API.auth.login(email, password);
+          showToast(
+            "success",
+            lang === "en"
+              ? "✅ Signed in successfully!"
+              : "✅ تم تسجيل الدخول بنجاح!",
+          );
+          setTimeout(() => {
+            window.location.href = "dashboard.html";
+          }, 800);
+        } catch (err) {
+          showToast(
+            "error",
+            err.message ||
+              (lang === "en" ? "Login failed" : "فشل تسجيل الدخول"),
+          );
+          btn.classList.remove("loading");
+          btn.disabled = false;
+          btn.textContent = btnOriginal;
+        }
+      }
+
+      // ── FORGOT PASSWORD ───────────────────────────────
+      async function forgotPassword() {
+        const lang = getCurrentLanguage();
+        const email = document.getElementById("login-email").value.trim();
+        if (!email) {
+          showToast("warning", "enterEmail");
+          document.getElementById("login-email").focus();
+          return;
+        }
+        if (!Validation.email(email)) return showToast("error", "invalidEmail");
+        if (
+          typeof Validation.emailAuth === "function" &&
+          !Validation.emailAuth(email)
+        ) {
+          return showToast("warning", "gmailOnly");
+        }
+
+        try {
+          await API.auth.forgotPassword(email);
+          showToast(
+            "success",
+            lang === "en"
+              ? `📧 OTP sent to ${email}. Check your inbox.`
+              : `📧 تم إرسال رمز OTP إلى ${email}. تحقق من بريدك.`,
+          );
+        } catch (err) {
+          showToast(
+            "error",
+            err.message ||
+              (lang === "en" ? "Failed to send OTP" : "فشل إرسال رمز التحقق"),
+          );
+        }
+      }
+
+      // Enter key support
+      document.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+          const card = document.activeElement?.closest(".auth-card");
+          if (card) {
+            handleLogin();
+          }
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", () => {
+        initHeaderControls();
+        setupPasswordToggle("login-password", "toggle-login-password");
+      });
+    </script>
+  </body>
+</html>

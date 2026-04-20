@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="سجل الأحداث التفصيلي - Be Ready" />
+    <meta name="author" content="Be Ready Egypt" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>سجل الأحداث - Be Ready</title>
+    <script src="api.js"></script>
+    <script src="notifications.js" defer></script>
+    <script src="language.js" defer></script>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      .page-header {
+        padding: 2.3rem 1.8rem 1rem;
+      }
+
+      .page-header h1 {
+        font-size: 2rem;
+      }
+
+      .logs-layout {
+        display: grid;
+        gap: 0.9rem;
+      }
+
+      .filters-card,
+      .logs-table-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 1rem;
+      }
+
+      .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 0.6rem;
+      }
+
+      .filters-actions {
+        margin-top: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .export-hub {
+        position: relative;
+        display: inline-flex;
+      }
+
+      .export-hub-toggle {
+        min-width: 160px;
+        justify-content: space-between;
+      }
+
+      .export-hub-menu {
+        position: absolute;
+        top: calc(100% + 0.45rem);
+        inset-inline-end: 0;
+        min-width: 180px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--card-bg);
+        box-shadow: 0 14px 28px rgba(2, 6, 23, 0.3);
+        padding: 0.35rem;
+        display: none;
+        z-index: 20;
+      }
+
+      .export-hub-menu.show {
+        display: grid;
+      }
+
+      .export-hub-menu .btn {
+        width: 100%;
+        justify-content: flex-start;
+        margin: 0;
+      }
+
+      .level-pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0.24rem 0.55rem;
+        font-size: 0.73rem;
+        font-weight: 700;
+      }
+
+      .level-info {
+        color: #2563eb;
+        background: rgba(37, 99, 235, 0.12);
+      }
+
+      .level-warning {
+        color: #d97706;
+        background: rgba(217, 119, 6, 0.12);
+      }
+
+      .level-error {
+        color: #dc2626;
+        background: rgba(220, 38, 38, 0.12);
+      }
+
+      .level-success {
+        color: #16a34a;
+        background: rgba(22, 163, 74, 0.12);
+      }
+
+      .logs-message {
+        max-width: 320px;
+        color: var(--text-muted);
+      }
+
+      .logs-meta {
+        color: var(--text-muted);
+        font-size: 0.78rem;
+      }
+
+      .log-modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 23, 42, 0.65);
+        z-index: 2200;
+        padding: 1rem;
+      }
+
+      .log-modal.show {
+        display: flex;
+      }
+
+      .log-modal-card {
+        width: min(820px, 100%);
+        max-height: 88vh;
+        overflow-y: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        background: var(--card-bg);
+        padding: 1rem;
+      }
+
+      .log-modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 0.7rem;
+      }
+
+      .log-json {
+        margin: 0;
+        background: rgba(15, 23, 42, 0.88);
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        color: #e2e8f0;
+        padding: 0.7rem;
+        font-size: 0.82rem;
+        line-height: 1.5;
+        direction: ltr;
+        text-align: left;
+        overflow-x: auto;
+      }
+
+      @media (max-width: 768px) {
+        .page-header {
+          padding: 2rem 1rem 0.8rem;
+        }
+
+        .page-header h1 {
+          font-size: 1.6rem;
+        }
+
+        .filters-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <a href="dashboard.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="dashboard.html"
+            ><i class="fa-solid fa-gauge-high"></i> Dashboard</a
+          >
+          <a href="login.html"
+            ><i class="fa-solid fa-right-to-bracket"></i> Login</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="Toggle right menu"
+          ></button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="Toggle theme"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <section class="page-header">
+          <h1>
+            <i class="fa-solid fa-clipboard-list"></i> سجل الأحداث التفصيلي
+          </h1>
+          <p>
+            صفحة مستقلة تعرض بيانات حقيقية من سجل التدقيق (Audit) مع فلترة
+            متقدمة وعرض كامل للتفاصيل.
+          </p>
+        </section>
+
+        <section class="logs-layout">
+          <article class="filters-card">
+            <div class="filters-grid">
+              <div class="form-group">
+                <label for="log-query">بحث</label>
+                <input
+                  id="log-query"
+                  title="log-query"
+                  placeholder="ابحث بالرسالة أو الفعل أو المستخدم"
+                />
+              </div>
+              <div class="form-group">
+                <label for="log-level">المستوى</label>
+                <select id="log-level" title="log-level">
+                  <option value="">كل المستويات</option>
+                  <option value="info">Info</option>
+                  <option value="success">Success</option>
+                  <option value="warning">Warning</option>
+                  <option value="error">Error</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="log-action">الفعل</label>
+                <input
+                  id="log-action"
+                  title="log-action"
+                  placeholder="مثال: complaint.create"
+                />
+              </div>
+              <div class="form-group">
+                <label for="log-from">من تاريخ</label>
+                <input id="log-from" type="date" title="log-from" />
+              </div>
+              <div class="form-group">
+                <label for="log-to">إلى تاريخ</label>
+                <input id="log-to" type="date" title="log-to" />
+              </div>
+            </div>
+
+            <div class="filters-actions">
+              <button class="btn btn-primary" onclick="loadEventLogs()">
+                <i class="fa-solid fa-filter"></i> تطبيق الفلتر
+              </button>
+              <div class="export-hub">
+                <button
+                  class="btn btn-secondary export-hub-toggle"
+                  onclick="toggleLogsExportMenu(event)"
+                  id="logs-export-btn"
+                >
+                  <span><i class="fa-solid fa-file-export"></i> تصدير</span>
+                  <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="export-hub-menu" id="logs-export-menu">
+                  <button
+                    class="btn btn-secondary"
+                    onclick="
+                      exportLogsCsv();
+                      closeLogsExportMenu();
+                    "
+                  >
+                    <i class="fa-solid fa-file-csv"></i> CSV
+                  </button>
+                  <button
+                    class="btn btn-secondary"
+                    onclick="
+                      exportLogsExcel();
+                      closeLogsExportMenu();
+                    "
+                  >
+                    <i class="fa-solid fa-file-excel"></i> Excel
+                  </button>
+                  <button
+                    class="btn btn-secondary"
+                    onclick="
+                      exportLogsPdf();
+                      closeLogsExportMenu();
+                    "
+                  >
+                    <i class="fa-solid fa-file-pdf"></i> PDF
+                  </button>
+                </div>
+              </div>
+              <button class="btn btn-secondary" onclick="resetLogFilters()">
+                إعادة ضبط
+              </button>
+              <button class="btn btn-secondary" onclick="clearLogs()">
+                <i class="fa-solid fa-trash"></i> مسح السجل
+              </button>
+            </div>
+            <div
+              class="status-inline-msg"
+              id="logs-feedback"
+              aria-live="polite"
+            ></div>
+          </article>
+
+          <article class="logs-table-card">
+            <h2><i class="fa-solid fa-list-check"></i> السجلات</h2>
+            <div class="users-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>الوقت</th>
+                    <th>الفعل</th>
+                    <th>المستوى</th>
+                    <th>المنفذ</th>
+                    <th>الهدف</th>
+                    <th>الرسالة</th>
+                    <th>التفاصيل</th>
+                  </tr>
+                </thead>
+                <tbody id="logs-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <div
+      class="log-modal"
+      id="log-modal"
+      onclick="if (event.target === this) closeLogDetails();"
+    >
+      <div class="log-modal-card">
+        <div class="log-modal-head">
+          <h3 id="log-modal-title">تفاصيل السجل</h3>
+          <button class="btn btn-secondary" onclick="closeLogDetails()">
+            إغلاق
+          </button>
+        </div>
+        <pre class="log-json" id="log-modal-json"></pre>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+      let logsRows = [];
+
+      function langIsEnglish() {
+        return getCurrentLanguage() === "en";
+      }
+
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function setFeedback(type, message) {
+        const el = document.getElementById("logs-feedback");
+        el.classList.remove("is-success", "is-error", "is-warning");
+        if (type) {
+          el.classList.add(`is-${type}`);
+        }
+        el.textContent = message || "";
+      }
+
+      function closeLogsExportMenu() {
+        document.getElementById("logs-export-menu")?.classList.remove("show");
+      }
+
+      function toggleLogsExportMenu(event) {
+        event?.stopPropagation();
+        const menu = document.getElementById("logs-export-menu");
+        if (!menu) return;
+        menu.classList.toggle("show");
+      }
+
+      function normalizeLogRows(payload) {
+        const source = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.records)
+            ? payload.records
+            : Array.isArray(payload?.data)
+              ? payload.data
+              : [];
+
+        return source.map((row, index) => ({
+          id: String(row?.id || row?._id || `log-${index}`),
+          createdAt: String(row?.createdAt || row?.timestamp || ""),
+          action: String(row?.action || "unknown"),
+          level: String(row?.level || "info").toLowerCase(),
+          message: String(row?.message || ""),
+          targetId: String(row?.targetId || ""),
+          targetType: String(row?.targetType || ""),
+          actor: {
+            id: String(row?.actor?.id || row?.actorId || ""),
+            name: String(row?.actor?.name || row?.actorName || ""),
+            role: String(row?.actor?.role || row?.actorRole || ""),
+            email: String(row?.actor?.email || row?.actorEmail || ""),
+          },
+          details:
+            row?.details && typeof row.details === "object" ? row.details : {},
+        }));
+      }
+
+      function formatDateTime(value) {
+        if (!value) return "-";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return value;
+        return date.toLocaleString(langIsEnglish() ? "en-US" : "ar-SA");
+      }
+
+      function levelClass(level) {
+        const value = String(level || "info").toLowerCase();
+        if (["warning", "error", "success", "info"].includes(value)) {
+          return `level-${value}`;
+        }
+        return "level-info";
+      }
+
+      function levelText(level) {
+        const value = String(level || "info").toLowerCase();
+        const ar = {
+          info: "معلومة",
+          success: "نجاح",
+          warning: "تحذير",
+          error: "خطأ",
+        };
+        const en = {
+          info: "Info",
+          success: "Success",
+          warning: "Warning",
+          error: "Error",
+        };
+        return langIsEnglish() ? en[value] || "Info" : ar[value] || "معلومة";
+      }
+
+      function actorLabel(actor) {
+        const name = String(actor?.name || "").trim();
+        const email = String(actor?.email || "").trim();
+        const role = String(actor?.role || "").trim();
+
+        if (!name && !email) {
+          return langIsEnglish() ? "Unknown" : "غير معروف";
+        }
+
+        return [name, email, role].filter(Boolean).join(" | ");
+      }
+
+      function getFilters() {
+        return {
+          query: document.getElementById("log-query").value.trim(),
+          level: document.getElementById("log-level").value,
+          action: document.getElementById("log-action").value.trim(),
+          fromDate: document.getElementById("log-from").value,
+          toDate: document.getElementById("log-to").value,
+        };
+      }
+
+      function renderLogsTable() {
+        const tbody = document.getElementById("logs-body");
+
+        if (!logsRows.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="employees-empty">${langIsEnglish() ? "No logs found" : "لا توجد سجلات حالياً"}</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = logsRows
+          .map((row, index) => {
+            const target =
+              [row.targetType, row.targetId].filter(Boolean).join(" / ") || "-";
+            return `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHtml(formatDateTime(row.createdAt))}</td>
+                <td>${escapeHtml(row.action)}</td>
+                <td><span class="level-pill ${levelClass(row.level)}">${escapeHtml(levelText(row.level))}</span></td>
+                <td class="logs-meta">${escapeHtml(actorLabel(row.actor))}</td>
+                <td class="logs-meta">${escapeHtml(target)}</td>
+                <td class="logs-message">${escapeHtml(row.message || "-")}</td>
+                <td>
+                  <button class="btn btn-secondary" onclick="openLogDetails('${escapeHtml(row.id)}')">
+                    ${langIsEnglish() ? "Details" : "تفاصيل"}
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function openLogDetails(logId) {
+        const row = logsRows.find((item) => String(item.id) === String(logId));
+        if (!row) return;
+
+        const modal = document.getElementById("log-modal");
+        const title = document.getElementById("log-modal-title");
+        const jsonEl = document.getElementById("log-modal-json");
+
+        title.textContent = `${langIsEnglish() ? "Log Details" : "تفاصيل السجل"} - ${row.action}`;
+
+        const full = {
+          id: row.id,
+          createdAt: row.createdAt,
+          action: row.action,
+          level: row.level,
+          message: row.message,
+          targetType: row.targetType,
+          targetId: row.targetId,
+          actor: row.actor,
+          details: row.details,
+        };
+
+        jsonEl.textContent = JSON.stringify(full, null, 2);
+        modal.classList.add("show");
+      }
+
+      function closeLogDetails() {
+        document.getElementById("log-modal").classList.remove("show");
+      }
+
+      async function loadEventLogs() {
+        const filters = getFilters();
+
+        if (
+          filters.fromDate &&
+          filters.toDate &&
+          filters.fromDate > filters.toDate
+        ) {
+          setFeedback(
+            "warning",
+            langIsEnglish() ? "Invalid date range" : "نطاق التاريخ غير صحيح",
+          );
+          return;
+        }
+
+        setFeedback(
+          "",
+          langIsEnglish() ? "Loading logs..." : "جاري تحميل السجلات...",
+        );
+
+        try {
+          const payload = await API.audit.getAll(filters);
+          logsRows = normalizeLogRows(payload);
+          renderLogsTable();
+          setFeedback(
+            "success",
+            langIsEnglish()
+              ? `Loaded ${logsRows.length} log(s)`
+              : `تم تحميل ${logsRows.length} سجل`,
+          );
+        } catch (error) {
+          logsRows = [];
+          renderLogsTable();
+          setFeedback(
+            "error",
+            error?.message ||
+              (langIsEnglish() ? "Failed to load logs" : "تعذر تحميل السجلات"),
+          );
+        }
+      }
+
+      async function clearLogs() {
+        const question = langIsEnglish()
+          ? "Delete all event logs?"
+          : "هل تريد حذف جميع سجلات الأحداث؟";
+
+        const onConfirm = async () => {
+          try {
+            await API.audit.clear();
+            await loadEventLogs();
+            setFeedback(
+              "success",
+              langIsEnglish() ? "Logs cleared" : "تم مسح السجلات",
+            );
+          } catch (error) {
+            setFeedback(
+              "error",
+              error?.message ||
+                (langIsEnglish() ? "Failed to clear logs" : "تعذر مسح السجلات"),
+            );
+          }
+        };
+
+        if (window.Toast && typeof window.Toast.confirm === "function") {
+          window.Toast.confirm(question, onConfirm);
+          return;
+        }
+
+        if (confirm(question)) {
+          await onConfirm();
+        }
+      }
+
+      function exportLogsCsv() {
+        if (!logsRows.length) {
+          setFeedback(
+            "warning",
+            langIsEnglish() ? "No logs to export" : "لا توجد سجلات للتصدير",
+          );
+          return;
+        }
+
+        const lines = [
+          "Time,Action,Level,ActorName,ActorEmail,ActorRole,TargetType,TargetId,Message,Details",
+        ];
+
+        logsRows.forEach((row) => {
+          lines.push(
+            [
+              row.createdAt,
+              row.action,
+              row.level,
+              row.actor?.name || "",
+              row.actor?.email || "",
+              row.actor?.role || "",
+              row.targetType || "",
+              row.targetId || "",
+              row.message || "",
+              JSON.stringify(row.details || {}),
+            ]
+              .map((cell) => `\"${String(cell || "").replace(/\"/g, '""')}\"`)
+              .join(","),
+          );
+        });
+
+        const blob = new Blob([lines.join("\n")], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `event-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setFeedback(
+          "success",
+          langIsEnglish() ? "CSV exported" : "تم تصدير CSV",
+        );
+      }
+
+      function exportLogsExcel() {
+        if (!logsRows.length) {
+          setFeedback(
+            "warning",
+            langIsEnglish() ? "No logs to export" : "لا توجد سجلات للتصدير",
+          );
+          return;
+        }
+
+        const header = [
+          langIsEnglish() ? "Time" : "الوقت",
+          langIsEnglish() ? "Action" : "الفعل",
+          langIsEnglish() ? "Level" : "المستوى",
+          langIsEnglish() ? "Actor" : "المنفذ",
+          langIsEnglish() ? "Target" : "الهدف",
+          langIsEnglish() ? "Message" : "الرسالة",
+        ];
+
+        const rows = logsRows
+          .map(
+            (row) => `
+              <tr>
+                <td>${escapeHtml(formatDateTime(row.createdAt))}</td>
+                <td>${escapeHtml(row.action)}</td>
+                <td>${escapeHtml(levelText(row.level))}</td>
+                <td>${escapeHtml(actorLabel(row.actor))}</td>
+                <td>${escapeHtml([row.targetType, row.targetId].filter(Boolean).join(" / ") || "-")}</td>
+                <td>${escapeHtml(row.message || "-")}</td>
+              </tr>
+            `,
+          )
+          .join("");
+
+        const html = `
+          <table border="1">
+            <thead><tr>${header.map((cell) => `<th>${escapeHtml(cell)}</th>`).join("")}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+
+        const blob = new Blob([`\ufeff${html}`], {
+          type: "application/vnd.ms-excel;charset=utf-8;",
+        });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `event-logs-${new Date().toISOString().slice(0, 10)}.xls`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setFeedback(
+          "success",
+          langIsEnglish() ? "Excel exported" : "تم تصدير Excel",
+        );
+      }
+
+      function exportLogsPdf() {
+        if (!logsRows.length) {
+          setFeedback(
+            "warning",
+            langIsEnglish() ? "No logs to export" : "لا توجد سجلات للتصدير",
+          );
+          return;
+        }
+
+        const rowsHtml = logsRows
+          .map(
+            (row, index) => `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHtml(formatDateTime(row.createdAt))}</td>
+                <td>${escapeHtml(row.action)}</td>
+                <td>${escapeHtml(levelText(row.level))}</td>
+                <td>${escapeHtml(actorLabel(row.actor))}</td>
+                <td>${escapeHtml(row.message || "-")}</td>
+              </tr>
+            `,
+          )
+          .join("");
+
+        const printWindow = window.open("", "_blank", "width=1160,height=760");
+        if (!printWindow) {
+          setFeedback(
+            "error",
+            langIsEnglish()
+              ? "Please allow popups to export PDF"
+              : "يرجى السماح بالنوافذ المنبثقة لتصدير PDF",
+          );
+          return;
+        }
+
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>${langIsEnglish() ? "Event Logs" : "سجل الأحداث"}</title>
+              <style>
+                body { font-family: Segoe UI, Tahoma, sans-serif; padding: 20px; }
+                h1 { margin: 0 0 6px; }
+                p { margin: 0 0 14px; color: #475569; }
+                table { width: 100%; border-collapse: collapse; }
+                th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+                th { background: #e2e8f0; }
+              </style>
+            </head>
+            <body>
+              <h1>${langIsEnglish() ? "Be Ready Event Logs" : "سجل أحداث Be Ready"}</h1>
+              <p>${langIsEnglish() ? "Generated" : "تاريخ الإنشاء"}: ${new Date().toLocaleString(langIsEnglish() ? "en-US" : "ar-SA")}</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>${langIsEnglish() ? "Time" : "الوقت"}</th>
+                    <th>${langIsEnglish() ? "Action" : "الفعل"}</th>
+                    <th>${langIsEnglish() ? "Level" : "المستوى"}</th>
+                    <th>${langIsEnglish() ? "Actor" : "المنفذ"}</th>
+                    <th>${langIsEnglish() ? "Message" : "الرسالة"}</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+
+        setFeedback(
+          "success",
+          langIsEnglish() ? "PDF export started" : "تم بدء تصدير PDF",
+        );
+      }
+
+      function resetLogFilters() {
+        document.getElementById("log-query").value = "";
+        document.getElementById("log-level").value = "";
+        document.getElementById("log-action").value = "";
+        document.getElementById("log-from").value = "";
+        document.getElementById("log-to").value = "";
+        loadEventLogs();
+      }
+
+      window.addEventListener("languageChanged", () => {
+        renderLogsTable();
+      });
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        if (!API.requireAuth()) return;
+        initHeaderControls();
+        document.addEventListener("click", (event) => {
+          if (!event.target.closest(".export-hub")) {
+            closeLogsExportMenu();
+          }
+        });
+        await loadEventLogs();
+      });
+    </script>
+  </body>
+</html>

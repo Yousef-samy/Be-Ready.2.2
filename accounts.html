@@ -1,0 +1,2224 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="إدارة حسابك في Be Ready - الملف الشخصي والأمان والإعدادات"
+    />
+    <meta name="author" content="Be Ready Egypt" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>إدارة الحساب - Be Ready</title>
+    <script src="api.js"></script>
+    <script src="notifications.js" defer></script>
+    <script src="language.js" defer></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* === Accounts Page Specific Styles === */
+      .page-header {
+        padding: 3rem 2rem;
+        animation: depthSlide 0.8s ease;
+        transform-style: preserve-3d;
+        perspective: 1200px;
+      }
+
+      .page-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(
+          135deg,
+          var(--neon-blue) 0%,
+          var(--neon-cyan) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-shadow: 0 0 30px rgba(14, 165, 233, 0.3);
+        transform: translateZ(15px);
+      }
+
+      .page-header p {
+        color: var(--text-muted);
+        font-size: 1rem;
+      }
+
+      /* Tabs */
+      .tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.6s ease 0.2s both;
+      }
+
+      .tab-btn {
+        padding: 0.75rem 1.5rem;
+        background: var(--social-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .tab-btn:hover {
+        border-color: var(--neon-blue);
+        color: var(--neon-blue);
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 4px 15px rgba(14, 165, 233, 0.1);
+      }
+
+      .tab-btn.active {
+        background: linear-gradient(
+          135deg,
+          var(--neon-blue) 0%,
+          var(--success-blue) 100%
+        );
+        color: #fff;
+        border-color: transparent;
+        box-shadow:
+          0 6px 20px rgba(14, 165, 233, 0.35),
+          0 0 15px rgba(14, 165, 233, 0.1);
+        transform: translateY(-2px);
+      }
+
+      /* Tab Content */
+      .tab-content {
+        display: none;
+        animation: fadeInUp 0.5s ease;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      /* Profile Section */
+      .profile-section {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 2rem;
+        animation: slideUp 0.8s ease 0.3s both;
+      }
+
+      .profile-avatar-card {
+        background: var(--card-bg);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 8px 32px var(--shadow-color);
+        transform-style: preserve-3d;
+      }
+
+      body.light-mode .profile-avatar-card {
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      }
+
+      .avatar-wrapper {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 1.5rem;
+      }
+
+      .avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: #fff;
+        border: 3px solid var(--neon-blue);
+        box-shadow: 0 0 30px rgba(14, 165, 233, 0.3);
+      }
+
+      .avatar-edit {
+        position: absolute;
+        bottom: 4px;
+        right: 4px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(
+          135deg,
+          var(--neon-blue),
+          var(--success-blue)
+        );
+        border: 2px solid var(--primary-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        color: #fff;
+      }
+
+      .avatar-edit:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 15px rgba(14, 165, 233, 0.5);
+      }
+
+      .profile-name {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        color: var(--text-light);
+      }
+
+      .profile-role {
+        color: var(--neon-blue);
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+      }
+
+      .profile-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        text-align: right;
+      }
+
+      html[dir="ltr"] .profile-meta {
+        text-align: left;
+      }
+
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .meta-item:last-child {
+        border-bottom: none;
+      }
+
+      .meta-icon {
+        font-size: 1rem;
+        width: 24px;
+        text-align: center;
+      }
+
+      /* Profile Form */
+      .profile-form-card {
+        background: var(--card-bg);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px var(--shadow-color);
+        transform-style: preserve-3d;
+      }
+
+      body.light-mode .profile-form-card {
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      }
+
+      .section-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-light);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .form-row .form-group {
+        margin-bottom: 0;
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+      }
+
+      .form-actions .btn {
+        min-width: 140px;
+      }
+
+      /* Security Section */
+      .security-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2rem;
+      }
+
+      .security-card {
+        background: var(--card-bg);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px var(--shadow-color);
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        animation: depthSlide 0.6s ease forwards;
+        opacity: 0;
+        transform-style: preserve-3d;
+      }
+
+      body.light-mode .security-card {
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      }
+
+      .security-card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+      .security-card:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .security-card:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      .security-card:nth-child(4) {
+        animation-delay: 0.4s;
+      }
+
+      .security-card:hover {
+        border-color: var(--neon-blue);
+        transform: translateY(-5px) rotateX(2deg);
+        box-shadow:
+          0 15px 40px var(--shadow-color),
+          0 0 25px rgba(14, 165, 233, 0.12);
+      }
+
+      .security-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+
+      .security-card-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-light);
+      }
+
+      .security-card-title .icon {
+        font-size: 1.3rem;
+      }
+
+      .security-card p {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        line-height: 1.6;
+        margin-bottom: 1.25rem;
+      }
+
+      /* Toggle Switch */
+      .toggle-switch {
+        position: relative;
+        width: 48px;
+        height: 26px;
+      }
+
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--border-color);
+        border-radius: 26px;
+        transition: 0.3s;
+      }
+
+      .toggle-slider::before {
+        content: "";
+        position: absolute;
+        height: 20px;
+        width: 20px;
+        left: 3px;
+        bottom: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: 0.3s;
+      }
+
+      .toggle-switch input:checked + .toggle-slider {
+        background: linear-gradient(
+          135deg,
+          var(--neon-blue),
+          var(--success-blue)
+        );
+      }
+
+      .toggle-switch input:checked + .toggle-slider::before {
+        transform: translateX(22px);
+      }
+
+      /* Devices Section */
+      .devices-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .device-card {
+        background: var(--card-bg);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        animation: depthSlide 0.6s ease forwards;
+        opacity: 0;
+        box-shadow: 0 8px 32px var(--shadow-color);
+        transform-style: preserve-3d;
+      }
+
+      body.light-mode .device-card {
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      }
+
+      .device-card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+      .device-card:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .device-card:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      .device-card:nth-child(4) {
+        animation-delay: 0.4s;
+      }
+
+      .device-card:hover {
+        border-color: var(--neon-blue);
+        transform: translateY(-6px) rotateX(2deg) scale(1.01);
+        box-shadow:
+          0 15px 40px var(--shadow-color),
+          0 0 20px rgba(14, 165, 233, 0.1);
+      }
+
+      .device-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(
+          135deg,
+          rgba(14, 165, 233, 0.2),
+          rgba(6, 182, 212, 0.2)
+        );
+        border: 2px solid var(--neon-blue);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+        box-shadow: 0 0 15px rgba(14, 165, 233, 0.15);
+        transform: translateZ(8px);
+      }
+
+      .device-info {
+        flex: 1;
+      }
+
+      .device-name {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--text-light);
+        margin-bottom: 0.25rem;
+      }
+
+      .device-detail {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        line-height: 1.4;
+      }
+
+      .device-status {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-top: 0.25rem;
+      }
+
+      .device-status.online {
+        color: #22c55e;
+      }
+      .device-status.offline {
+        color: var(--text-muted);
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      .status-dot.online {
+        background: #22c55e;
+        box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+        animation: pulse-dot 2s infinite;
+      }
+
+      .status-dot.offline {
+        background: var(--text-muted);
+      }
+
+      @keyframes pulse-dot {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+        }
+      }
+
+      .device-action {
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        padding: 0.4rem 0.6rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+      }
+
+      .device-action:hover {
+        border-color: #ef4444;
+        color: #ef4444;
+      }
+
+      /* Activity Log */
+      .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1.25rem 1.5rem;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 0;
+        transition: all 0.3s ease;
+        animation: fadeInUp 0.4s ease forwards;
+        opacity: 0;
+      }
+
+      .activity-item:first-child {
+        border-radius: 16px 16px 0 0;
+      }
+
+      .activity-item:last-child {
+        border-radius: 0 0 16px 16px;
+      }
+
+      .activity-item:only-child {
+        border-radius: 16px;
+      }
+
+      .activity-item + .activity-item {
+        border-top: none;
+      }
+
+      .activity-item:nth-child(1) {
+        animation-delay: 0.05s;
+      }
+      .activity-item:nth-child(2) {
+        animation-delay: 0.1s;
+      }
+      .activity-item:nth-child(3) {
+        animation-delay: 0.15s;
+      }
+      .activity-item:nth-child(4) {
+        animation-delay: 0.2s;
+      }
+      .activity-item:nth-child(5) {
+        animation-delay: 0.25s;
+      }
+      .activity-item:nth-child(6) {
+        animation-delay: 0.3s;
+      }
+      .activity-item:nth-child(7) {
+        animation-delay: 0.35s;
+      }
+      .activity-item:nth-child(8) {
+        animation-delay: 0.4s;
+      }
+
+      .activity-item:hover {
+        background: rgba(14, 165, 233, 0.03);
+      }
+
+      .activity-icon-wrap {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+
+      .activity-icon-wrap.login {
+        background: rgba(34, 197, 94, 0.15);
+      }
+      .activity-icon-wrap.security {
+        background: rgba(245, 158, 11, 0.15);
+      }
+      .activity-icon-wrap.profile {
+        background: rgba(14, 165, 233, 0.15);
+      }
+      .activity-icon-wrap.device {
+        background: rgba(168, 85, 247, 0.15);
+      }
+      .activity-icon-wrap.alert {
+        background: rgba(239, 68, 68, 0.15);
+      }
+
+      .activity-info {
+        flex: 1;
+      }
+
+      .activity-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-light);
+        margin-bottom: 0.2rem;
+      }
+
+      .activity-desc {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        line-height: 1.4;
+      }
+
+      .activity-time {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* Danger Zone */
+      .danger-zone {
+        background: var(--card-bg);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 16px;
+        padding: 2rem;
+        margin-top: 2rem;
+      }
+
+      .danger-zone .section-title {
+        color: #ef4444;
+      }
+
+      .danger-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .btn-danger {
+        padding: 0.75rem 1.5rem;
+        background: transparent;
+        border: 1px solid #ef4444;
+        color: #ef4444;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.1);
+        box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+      }
+
+      .btn-danger.filled {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: #fff;
+        border: none;
+      }
+
+      .btn-danger.filled:hover {
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        transform: translateY(-2px);
+      }
+
+      .no-js-warning {
+        background: #dc2626;
+        color: #fff;
+        text-align: center;
+        padding: 1rem;
+        font-size: 1.1rem;
+      }
+
+      .form-group-spaced {
+        margin-bottom: 1rem;
+      }
+
+      .btn-full {
+        width: 100%;
+      }
+
+      .danger-note {
+        color: var(--text-muted);
+        margin-bottom: 1.25rem;
+        font-size: 0.9rem;
+      }
+
+      .section-title-spaced {
+        margin-bottom: 1.5rem;
+      }
+
+      .section-title-tight {
+        margin-bottom: 1rem;
+      }
+
+      .device-current-label {
+        color: var(--neon-blue);
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .center-actions {
+        margin-top: 1.5rem;
+        text-align: center;
+      }
+
+      .text-muted-spaced {
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+      }
+
+      .profile-card-spaced {
+        margin-bottom: 2rem;
+      }
+
+      .request-textarea {
+        resize: vertical;
+        min-height: 120px;
+      }
+
+      .request-status-pending {
+        color: #f59e0b;
+        font-weight: 600;
+      }
+
+      .request-status-approved {
+        color: #22c55e;
+        font-weight: 600;
+      }
+
+      /* Responsive */
+      @media (max-width: 1024px) {
+        .profile-section {
+          grid-template-columns: 250px 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .page-header {
+          padding: 2rem 1rem;
+        }
+        .page-header h1 {
+          font-size: 2rem;
+        }
+
+        .profile-section {
+          grid-template-columns: 1fr;
+        }
+
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+
+        .security-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .devices-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .tabs {
+          gap: 0.35rem;
+          overflow-x: auto;
+          flex-wrap: nowrap;
+          padding-bottom: 0.25rem;
+        }
+
+        .tabs::-webkit-scrollbar {
+          display: none;
+        }
+
+        .tab-btn {
+          padding: 0.6rem 1rem;
+          font-size: 0.8rem;
+          flex-shrink: 0;
+        }
+
+        .form-actions {
+          flex-direction: column;
+        }
+
+        .form-actions .btn {
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .page-header {
+          padding: 1.5rem 0.75rem;
+        }
+        .page-header h1 {
+          font-size: 1.6rem;
+        }
+
+        .tab-btn {
+          padding: 0.5rem 0.75rem;
+          font-size: 0.75rem;
+        }
+
+        .profile-avatar-card {
+          padding: 1.5rem;
+        }
+
+        .avatar {
+          width: 100px;
+          height: 100px;
+          font-size: 2.5rem;
+        }
+
+        .avatar-wrapper {
+          width: 100px;
+          height: 100px;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .page-header h1 {
+          font-size: 1.4rem;
+        }
+        .tab-btn {
+          padding: 0.4rem 0.6rem;
+          font-size: 0.7rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript
+      ><div class="no-js-warning">
+        يجب تفعيل JavaScript لاستخدام هذا الموقع | JavaScript must be enabled to
+        use this site
+      </div></noscript
+    >
+    <!-- Header -->
+    <header>
+      <div class="header-content">
+        <a href="index.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="التنقل الرئيسي">
+          <a href="index.html" data-i18n="navHome"
+            ><i class="fa-solid fa-house"></i> الرئيسية</a
+          >
+          <a href="features.html" data-i18n="navFeatures"
+            ><i class="fa-solid fa-star"></i> المميزات</a
+          >
+          <a href="dashboard.html" data-i18n="navDashboard"
+            ><i class="fa-solid fa-gauge-high"></i> لوحة التحكم</a
+          >
+          <a
+            href="accounts.html"
+            class="active"
+            aria-current="page"
+            data-i18n="navAccounts"
+            ><i class="fa-solid fa-user-gear"></i> الحسابات</a
+          >
+          <a href="employees.html" data-i18n="navEmployees"
+            ><i class="fa-solid fa-users"></i> الموظفون</a
+          >
+          <a href="attendance.html" data-i18n="navAttendance"
+            ><i class="fa-solid fa-clipboard-check"></i> الحضور</a
+          >
+          <a href="login.html" data-i18n="navLogin"
+            ><i class="fa-solid fa-right-to-bracket"></i> الدخول</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="layout-toggle"
+            onclick="toggleLayout()"
+            aria-label="تغيير مكان القائمة"
+            title="تغيير مكان القائمة"
+          >
+            <i class="fa-solid fa-border-top"></i>
+          </button>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="تبديل المظهر"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      <div class="container container-constrained">
+        <section class="page-header">
+          <h1 data-i18n="accountsTitle">
+            <i class="fa-solid fa-user-gear"></i> إدارة الحساب
+          </h1>
+          <p data-i18n="accountsSubtitle">
+            عرض وتعديل إعدادات حسابك وأمانه وأجهزتك المتصلة
+          </p>
+        </section>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button
+            class="tab-btn active"
+            onclick="switchTab('profile')"
+            data-i18n="tabProfile"
+          >
+            <span><i class="fa-solid fa-user"></i></span> الملف الشخصي
+          </button>
+          <button
+            class="tab-btn"
+            onclick="switchTab('security')"
+            data-i18n="tabSecurity"
+          >
+            <span><i class="fa-solid fa-shield-halved"></i></span> الأمان
+          </button>
+          <button
+            class="tab-btn"
+            onclick="switchTab('devices')"
+            data-i18n="tabDevices"
+          >
+            <span><i class="fa-solid fa-laptop"></i></span> الأجهزة
+          </button>
+          <button
+            class="tab-btn"
+            onclick="switchTab('activity')"
+            data-i18n="tabActivity"
+          >
+            <span><i class="fa-solid fa-clock-rotate-left"></i></span> سجل
+            النشاط
+          </button>
+          <button
+            class="tab-btn"
+            onclick="switchTab('notifications')"
+            data-i18n="notifTitle"
+          >
+            <span><i class="fa-solid fa-bell"></i></span> الإشعارات
+          </button>
+          <button
+            class="tab-btn"
+            onclick="switchTab('requests')"
+            data-i18n="reqTitle"
+          >
+            <span><i class="fa-solid fa-envelope-open-text"></i></span> طلبات
+            التعديل
+          </button>
+        </div>
+
+        <!-- Tab: Profile -->
+        <div class="tab-content active" id="tab-profile">
+          <div class="profile-section">
+            <!-- Avatar Card -->
+            <div class="profile-avatar-card">
+              <div class="avatar-wrapper">
+                <div class="avatar" id="user-avatar">
+                  <i class="fa-regular fa-circle-user"></i>
+                </div>
+                <button
+                  class="avatar-edit"
+                  onclick="changeAvatar()"
+                  title="تغيير الصورة"
+                >
+                  <i class="fa-solid fa-camera"></i>
+                </button>
+              </div>
+              <div class="profile-name" id="display-name">المستخدم</div>
+              <div class="profile-role" id="user-role">مشرف النظام</div>
+              <div class="profile-meta">
+                <div class="meta-item">
+                  <span class="meta-icon"
+                    ><i class="fa-solid fa-envelope"></i
+                  ></span>
+                  <span id="meta-email">user@example.com</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-icon"
+                    ><i class="fa-solid fa-phone"></i
+                  ></span>
+                  <span id="meta-phone" dir="ltr">+20 10 000 0000</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-icon"
+                    ><i class="fa-solid fa-calendar"></i
+                  ></span>
+                  <span data-i18n="accJoinDate">انضم في يناير 2024</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-icon"
+                    ><i class="fa-solid fa-location-dot"></i
+                  ></span>
+                  <span data-i18n="accLocation">القاهرة، مصر</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Profile Form -->
+            <div class="profile-form-card">
+              <div class="section-title" data-i18n="accPersonalInfo">
+                <i class="fa-solid fa-list"></i> المعلومات الشخصية
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="first-name" data-i18n="accFirstName"
+                    >الاسم الأول</label
+                  >
+                  <input
+                    type="text"
+                    id="first-name"
+                    value="أحمد"
+                    title="الاسم الأول"
+                    data-i18n-placeholder="accFirstNamePh"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="last-name" data-i18n="accLastName"
+                    >اسم العائلة</label
+                  >
+                  <input
+                    type="text"
+                    id="last-name"
+                    value="محمد"
+                    title="اسم العائلة"
+                    data-i18n-placeholder="accLastNamePh"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-email" data-i18n="accEmail"
+                    >البريد الإلكتروني</label
+                  >
+                  <input
+                    type="email"
+                    id="profile-email"
+                    value="ahmed@beready.com.eg"
+                    title="البريد الإلكتروني"
+                    placeholder="name@example.com"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="profile-phone" data-i18n="accPhone"
+                    >رقم الهاتف</label
+                  >
+                  <input
+                    type="tel"
+                    id="profile-phone"
+                    value="+20 10 123 4567"
+                    title="رقم الهاتف"
+                    placeholder="+20 10 123 4567"
+                    dir="ltr"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-timezone" data-i18n="accTimezone"
+                    >المنطقة الزمنية</label
+                  >
+                  <select id="profile-timezone" title="المنطقة الزمنية">
+                    <option value="EET" selected>
+                      (UTC+2) Egypt Standard Time
+                    </option>
+                    <option value="AST">(UTC+3) Arabian Standard Time</option>
+                    <option value="EST">(UTC-5) Eastern Time</option>
+                    <option value="GMT">(UTC+0) Greenwich Mean Time</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="profile-lang" data-i18n="accLanguage"
+                    >اللغة المفضلة</label
+                  >
+                  <select id="profile-lang" title="اللغة المفضلة">
+                    <option value="ar" data-i18n="accLangAr">العربية</option>
+                    <option value="en" data-i18n="accLangEn">English</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button
+                  class="btn btn-secondary"
+                  onclick="resetProfile()"
+                  data-i18n="accBtnReset"
+                >
+                  إلغاء التغييرات
+                </button>
+                <button
+                  class="btn btn-primary"
+                  onclick="saveProfile()"
+                  data-i18n="accBtnSave"
+                >
+                  <i class="fa-solid fa-floppy-disk"></i> حفظ التغييرات
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Security -->
+        <div class="tab-content" id="tab-security">
+          <div class="security-grid">
+            <!-- Change Password -->
+            <div class="security-card">
+              <div class="security-card-header">
+                <div class="security-card-title">
+                  <span class="icon"><i class="fa-solid fa-key"></i></span>
+                  <span data-i18n="accChangePassword">تغيير كلمة المرور</span>
+                </div>
+              </div>
+              <p data-i18n="accChangePasswordDesc">
+                قم بتحديث كلمة المرور الخاصة بك لضمان أمان حسابك
+              </p>
+              <div class="form-group form-group-spaced">
+                <label for="current-password" data-i18n="accCurrentPassword"
+                  >كلمة المرور الحالية</label
+                >
+                <input
+                  type="password"
+                  id="current-password"
+                  placeholder="••••••••"
+                />
+              </div>
+              <div class="form-group form-group-spaced">
+                <label for="new-password" data-i18n="accNewPassword"
+                  >كلمة المرور الجديدة</label
+                >
+                <input
+                  type="password"
+                  id="new-password"
+                  placeholder="••••••••"
+                />
+              </div>
+              <div class="form-group form-group-spaced">
+                <label
+                  for="confirm-new-password"
+                  data-i18n="accConfirmNewPassword"
+                  >تأكيد كلمة المرور الجديدة</label
+                >
+                <input
+                  type="password"
+                  id="confirm-new-password"
+                  placeholder="••••••••"
+                />
+              </div>
+              <button
+                class="btn btn-primary btn-full"
+                onclick="changePassword()"
+                data-i18n="accBtnUpdatePassword"
+              >
+                <i class="fa-solid fa-key"></i> تحديث كلمة المرور
+              </button>
+            </div>
+
+            <!-- Two-Factor Auth -->
+            <div class="security-card">
+              <div class="security-card-header">
+                <div class="security-card-title">
+                  <span class="icon"
+                    ><i class="fa-solid fa-fingerprint"></i
+                  ></span>
+                  <span data-i18n="acc2FA">المصادقة الثنائية</span>
+                </div>
+                <label class="toggle-switch">
+                  <input
+                    type="checkbox"
+                    id="toggle-2fa"
+                    checked
+                    onchange="toggle2FA(this)"
+                  />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <p data-i18n="acc2FADesc">
+                أضف طبقة أمان إضافية لحسابك عند تسجيل الدخول من أجهزة جديدة
+              </p>
+              <button
+                class="btn btn-secondary btn-full"
+                onclick="setup2FA()"
+                data-i18n="accBtnSetup2FA"
+              >
+                <i class="fa-solid fa-toggle-on"></i> إعداد المصادقة الثنائية
+              </button>
+            </div>
+
+            <!-- Login Notifications -->
+            <div class="security-card">
+              <div class="security-card-header">
+                <div class="security-card-title">
+                  <span class="icon"
+                    ><i class="fa-solid fa-users-viewfinder"></i
+                  ></span>
+                  <span data-i18n="accLoginNotify">إشعارات تسجيل الدخول</span>
+                </div>
+                <label class="toggle-switch">
+                  <input
+                    type="checkbox"
+                    id="toggle-login-notify"
+                    checked
+                    onchange="toggleLoginNotify(this)"
+                  />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <p data-i18n="accLoginNotifyDesc">
+                احصل على إشعار فوري عند تسجيل الدخول إلى حسابك من جهاز أو موقع
+                جديد
+              </p>
+            </div>
+
+            <!-- Session Timeout -->
+            <div class="security-card">
+              <div class="security-card-header">
+                <div class="security-card-title">
+                  <span class="icon"
+                    ><i class="fa-solid fa-file-shield"></i
+                  ></span>
+                  <span data-i18n="accSessionTimeout">مهلة الجلسة</span>
+                </div>
+              </div>
+              <p data-i18n="accSessionTimeoutDesc">
+                تسجيل الخروج التلقائي بعد فترة من عدم النشاط لحماية حسابك
+              </p>
+              <div class="form-group">
+                <select
+                  id="session-timeout"
+                  onchange="changeSessionTimeout(this)"
+                >
+                  <option value="15" data-i18n="accTimeout15">15 دقيقة</option>
+                  <option value="30" selected data-i18n="accTimeout30">
+                    30 دقيقة
+                  </option>
+                  <option value="60" data-i18n="accTimeout60">
+                    ساعة واحدة
+                  </option>
+                  <option value="never" data-i18n="accTimeoutNever">
+                    بدون مهلة
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="danger-zone">
+            <div class="section-title">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <span data-i18n="accDangerZone">منطقة الخطر</span>
+            </div>
+            <p class="danger-note" data-i18n="accDangerDesc">
+              هذه الإجراءات لا يمكن التراجع عنها. يرجى التأكد قبل المتابعة.
+            </p>
+            <div class="danger-actions">
+              <button
+                class="btn-danger"
+                onclick="deactivateAccount()"
+                data-i18n="accBtnDeactivate"
+              >
+                <i class="fa-solid fa-pause"></i> تعطيل الحساب
+              </button>
+              <button
+                class="btn-danger filled"
+                onclick="deleteAccount()"
+                data-i18n="accBtnDelete"
+              >
+                <i class="fa-solid fa-trash"></i> حذف الحساب نهائياً
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Devices -->
+        <div class="tab-content" id="tab-devices">
+          <div
+            class="section-title section-title-spaced"
+            data-i18n="accConnectedDevices"
+          >
+            <i class="fa-solid fa-laptop"></i> الأجهزة المتصلة
+          </div>
+          <div class="devices-grid">
+            <div class="device-card">
+              <div class="device-icon"><i class="fa-solid fa-desktop"></i></div>
+              <div class="device-info">
+                <div class="device-name">Windows PC</div>
+                <div class="device-detail">Chrome · Cairo, EG</div>
+                <div class="device-status online">
+                  <span class="status-dot online"></span>
+                  <span data-i18n="accDeviceOnline">متصل الآن</span>
+                </div>
+              </div>
+              <span class="device-current-label" data-i18n="accDeviceCurrent"
+                >الجهاز الحالي</span
+              >
+            </div>
+
+            <div class="device-card">
+              <div class="device-icon">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+              </div>
+              <div class="device-info">
+                <div class="device-name">iPhone 15 Pro</div>
+                <div class="device-detail">Be Ready App · Cairo, EG</div>
+                <div class="device-status online">
+                  <span class="status-dot online"></span>
+                  <span data-i18n="accDeviceOnline">متصل الآن</span>
+                </div>
+              </div>
+              <button
+                class="device-action"
+                onclick="removeDevice('iPhone 15 Pro')"
+                data-i18n="accBtnRemoveDevice"
+              >
+                إزالة
+              </button>
+            </div>
+
+            <div class="device-card">
+              <div class="device-icon">
+                <i class="fa-solid fa-tablet-screen-button"></i>
+              </div>
+              <div class="device-info">
+                <div class="device-name">iPad Air</div>
+                <div class="device-detail">Safari · Jeddah, SA</div>
+                <div class="device-status offline">
+                  <span class="status-dot offline"></span>
+                  <span data-i18n="accDeviceOffline">غير متصل</span>
+                </div>
+              </div>
+              <button
+                class="device-action"
+                onclick="removeDevice('iPad Air')"
+                data-i18n="accBtnRemoveDevice"
+              >
+                إزالة
+              </button>
+            </div>
+
+            <div class="device-card">
+              <div class="device-icon"><i class="fa-solid fa-laptop"></i></div>
+              <div class="device-info">
+                <div class="device-name">MacBook Pro</div>
+                <div class="device-detail">Firefox · Dubai, AE</div>
+                <div class="device-status offline">
+                  <span class="status-dot offline"></span>
+                  <span data-i18n="accDeviceOffline">غير متصل</span>
+                </div>
+              </div>
+              <button
+                class="device-action"
+                onclick="removeDevice('MacBook Pro')"
+                data-i18n="accBtnRemoveDevice"
+              >
+                إزالة
+              </button>
+            </div>
+          </div>
+
+          <div class="center-actions">
+            <button
+              class="btn btn-secondary"
+              onclick="logoutAllDevices()"
+              data-i18n="accBtnLogoutAll"
+            >
+              <i class="fa-solid fa-power-off"></i> تسجيل الخروج من جميع الأجهزة
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab: Activity -->
+        <div class="tab-content" id="tab-activity">
+          <div
+            class="section-title section-title-spaced"
+            data-i18n="accActivityLog"
+          >
+            <i class="fa-solid fa-clock-rotate-left"></i> سجل الأنشطة الأخيرة
+          </div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-icon-wrap login">
+                <i class="fa-solid fa-right-to-bracket"></i>
+              </div>
+              <div class="activity-info">
+                <div class="activity-title" data-i18n="actLogin">
+                  تسجيل دخول ناجح
+                </div>
+                <div class="activity-desc">Windows PC · Chrome · Cairo, EG</div>
+              </div>
+              <div class="activity-time" data-i18n="actNow">الآن</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon-wrap profile">
+                <i class="fa-solid fa-gear"></i>
+              </div>
+              <div class="activity-info">
+                <div class="activity-title" data-i18n="actProfileUpdate">
+                  تحديث الملف الشخصي
+                </div>
+                <div class="activity-desc" data-i18n="actProfileUpdateDesc">
+                  تم تغيير رقم الهاتف والمنطقة الزمنية
+                </div>
+              </div>
+              <div class="activity-time" data-i18n="act2h">منذ ساعتين</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon-wrap security">
+                <i class="fa-solid fa-key"></i>
+              </div>
+              <div class="activity-info">
+                <div class="activity-title" data-i18n="actPasswordChange">
+                  تغيير كلمة المرور
+                </div>
+                <div class="activity-desc" data-i18n="actPasswordChangeDesc">
+                  تم تحديث كلمة المرور بنجاح
+                </div>
+              </div>
+              <div class="activity-time" data-i18n="actYesterday">أمس</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon-wrap device">
+                <i class="fa-solid fa-laptop"></i>
+              </div>
+              <div class="activity-info">
+                <div class="activity-title" data-i18n="actNewDevice">
+                  جهاز جديد متصل
+                </div>
+                <div class="activity-desc">iPhone 15 Pro · Be Ready App</div>
+              </div>
+              <div class="activity-time" data-i18n="act2d">منذ يومين</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon-wrap security">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <div class="activity-info">
+                <div class="activity-title" data-i18n="act2FAEnabled">
+                  تفعيل المصادقة الثنائية
+                </div>
+                <div class="activity-desc" data-i18n="act2FAEnabledDesc">
+                  تم تفعيل المصادقة عبر تطبيق التحقق
+                </div>
+              </div>
+              <div class="activity-time" data-i18n="act3d">منذ 3 أيام</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon-wrap login">
+                <i class="fa-solid fa-right-to-bracket"></i>
+              </div>
+              <div class="activity-info">
+                <div class="activity-title" data-i18n="actLogin">
+                  تسجيل دخول ناجح
+                </div>
+                <div class="activity-desc">iPad Air · Safari · Jeddah, SA</div>
+              </div>
+              <div class="activity-time" data-i18n="act5d">منذ 5 أيام</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon-wrap alert">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+              <div class="activity-info">
+                <div class="activity-title" data-i18n="actFailedLogin">
+                  محاولة دخول فاشلة
+                </div>
+                <div class="activity-desc" data-i18n="actFailedLoginDesc">
+                  محاولة دخول من عنوان IP غير معروف - تم الحظر
+                </div>
+              </div>
+              <div class="activity-time" data-i18n="act1w">منذ أسبوع</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon-wrap profile">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div class="activity-info">
+                <div class="activity-title" data-i18n="actEmailChange">
+                  تغيير البريد الإلكتروني
+                </div>
+                <div class="activity-desc" data-i18n="actEmailChangeDesc">
+                  تم تحديث البريد الإلكتروني للحساب
+                </div>
+              </div>
+              <div class="activity-time" data-i18n="act2w">منذ أسبوعين</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Notifications -->
+        <div class="tab-content" id="tab-notifications">
+          <div
+            class="section-title section-title-spaced"
+            data-i18n="notifTitle"
+          >
+            <i class="fa-solid fa-bell"></i> الإشعارات الفورية
+          </div>
+          <p class="text-muted-spaced" data-i18n="notifSubtitle">
+            تلقّ جميع التنبيهات والإشعارات المهمة
+          </p>
+
+          <div class="security-grid">
+            <div class="security-card">
+              <div class="security-card-header">
+                <div class="security-card-title">
+                  <span class="icon"><i class="fa-solid fa-envelope"></i></span>
+                  <span data-i18n="notifEmail">إشعارات البريد الإلكتروني</span>
+                </div>
+                <label class="toggle-switch">
+                  <input
+                    type="checkbox"
+                    id="toggle-notif-email"
+                    checked
+                    onchange="toggleNotif('email', this)"
+                  />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <p data-i18n="notifEmailDesc">استلام التنبيهات عبر البريد</p>
+            </div>
+
+            <div class="security-card">
+              <div class="security-card-header">
+                <div class="security-card-title">
+                  <span class="icon"
+                    ><i class="fa-solid fa-comment-sms"></i
+                  ></span>
+                  <span data-i18n="notifSMS">إشعارات SMS</span>
+                </div>
+                <label class="toggle-switch">
+                  <input
+                    type="checkbox"
+                    id="toggle-notif-sms"
+                    onchange="toggleNotif('sms', this)"
+                  />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <p data-i18n="notifSMSDesc">استلام رسائل نصية فورية</p>
+            </div>
+
+            <div class="security-card">
+              <div class="security-card-header">
+                <div class="security-card-title">
+                  <span class="icon"
+                    ><i class="fa-solid fa-mobile-screen-button"></i
+                  ></span>
+                  <span data-i18n="notifPush">إشعارات التطبيق</span>
+                </div>
+                <label class="toggle-switch">
+                  <input
+                    type="checkbox"
+                    id="toggle-notif-push"
+                    checked
+                    onchange="toggleNotif('push', this)"
+                  />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <p data-i18n="notifPushDesc">إشعارات فورية على الهاتف</p>
+            </div>
+
+            <div class="security-card">
+              <div class="security-card-header">
+                <div class="security-card-title">
+                  <span class="icon"
+                    ><i class="fa-solid fa-triangle-exclamation"></i
+                  ></span>
+                  <span data-i18n="notifSecurity">تنبيهات أمنية</span>
+                </div>
+                <label class="toggle-switch">
+                  <input
+                    type="checkbox"
+                    id="toggle-notif-security"
+                    checked
+                    onchange="toggleNotif('security', this)"
+                  />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <p data-i18n="notifSecurityDesc">إشعار عند اكتشاف نشاط مشبوه</p>
+            </div>
+          </div>
+
+          <div class="center-actions">
+            <button
+              class="btn btn-primary"
+              onclick="saveNotifSettings()"
+              data-i18n="notifSave"
+            >
+              <i class="fa-solid fa-floppy-disk"></i> حفظ إعدادات الإشعارات
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab: Requests -->
+        <div class="tab-content" id="tab-requests">
+          <div class="section-title section-title-spaced" data-i18n="reqTitle">
+            <i class="fa-solid fa-envelope-open-text"></i> طلبات تعديل الحسابات
+          </div>
+          <p class="text-muted-spaced" data-i18n="reqSubtitle">
+            أرسل طلب لتعديل بيانات حسابك أو طلب صلاحيات إضافية
+          </p>
+
+          <div class="profile-form-card profile-card-spaced">
+            <div class="form-group form-group-spaced">
+              <label for="req-type" data-i18n="reqType">نوع الطلب</label>
+              <select id="req-type">
+                <option value="name" data-i18n="reqTypeChangeName">
+                  تغيير الاسم
+                </option>
+                <option value="email" data-i18n="reqTypeChangeEmail">
+                  تغيير البريد الإلكتروني
+                </option>
+                <option value="role" data-i18n="reqTypeChangeRole">
+                  تغيير الصلاحيات
+                </option>
+                <option value="phone" data-i18n="reqTypeChangePhone">
+                  تغيير رقم الهاتف
+                </option>
+                <option value="other" data-i18n="reqTypeOther">طلب آخر</option>
+              </select>
+            </div>
+            <div class="form-group form-group-spaced">
+              <label for="req-details" data-i18n="reqDetails"
+                >تفاصيل الطلب</label
+              >
+              <textarea
+                id="req-details"
+                rows="4"
+                class="request-textarea"
+                placeholder="اكتب تفاصيل طلبك هنا..."
+                data-i18n-placeholder="reqDetailsPlaceholder"
+              ></textarea>
+            </div>
+            <button
+              class="btn btn-primary btn-full"
+              onclick="submitRequest()"
+              data-i18n="reqSubmit"
+            >
+              <i class="fa-solid fa-paper-plane"></i> إرسال الطلب
+            </button>
+          </div>
+
+          <div class="section-title section-title-tight" data-i18n="reqPending">
+            طلباتك السابقة
+          </div>
+          <div class="activity-list" id="requests-list">
+            <div class="activity-item">
+              <div class="activity-icon-wrap profile">
+                <i class="fa-solid fa-user-pen"></i>
+              </div>
+              <div class="activity-info">
+                <div class="activity-title" data-i18n="reqTypeChangeName">
+                  تغيير الاسم
+                </div>
+                <div class="activity-desc">أحمد محمد ← أحمد محمد السعيد</div>
+              </div>
+              <div
+                class="activity-time request-status-pending"
+                data-i18n="reqStatusPending"
+              >
+                قيد المراجعة
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon-wrap security">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div class="activity-info">
+                <div class="activity-title" data-i18n="reqTypeChangeEmail">
+                  تغيير البريد الإلكتروني
+                </div>
+                <div class="activity-desc">
+                  ahmed@beready.com.eg → ahmed.new@beready.com.eg
+                </div>
+              </div>
+              <div
+                class="activity-time request-status-approved"
+                data-i18n="reqStatusApproved"
+              >
+                تمت الموافقة
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="https://beready.com.eg/privacy"
+            onclick="
+              showFooterModal('privacy');
+              return false;
+            "
+            data-i18n="footerPrivacy"
+            >سياسة الخصوصية</a
+          >
+          <a
+            href="https://beready.com.eg/terms"
+            onclick="
+              showFooterModal('terms');
+              return false;
+            "
+            data-i18n="footerTerms"
+            >الشروط والأحكام</a
+          >
+          <a
+            href="mailto:support@beready.com.eg"
+            onclick="
+              showFooterModal('contact');
+              return false;
+            "
+            data-i18n="footerContact"
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+      // Protect page immediately
+      if (typeof API !== "undefined") API.requireAuth();
+
+      async function saveProfile() {
+        const firstName = document.getElementById("first-name").value.trim();
+        const lastName = document.getElementById("last-name").value.trim();
+        const email = document.getElementById("profile-email").value.trim();
+        const phone = document.getElementById("profile-phone").value.trim();
+        const lang = getCurrentLanguage();
+
+        if (!firstName || !lastName || !email) {
+          toast(
+            "warning",
+            lang === "en"
+              ? "Please fill in all required fields"
+              : "يرجى ملء جميع الحقول المطلوبة",
+          );
+          return;
+        }
+
+        const user = API.auth.getUser();
+        if (!user || (!user._id && !user.id)) {
+          toast(
+            "error",
+            lang === "en"
+              ? "User ID not found"
+              : "لم يتم العثور على معرّف المستخدم",
+          );
+          return;
+        }
+
+        const btn = document.activeElement;
+        const originalText = btn.innerHTML;
+        btn.innerHTML =
+          lang === "en"
+            ? '<i class="fa-solid fa-spinner fa-spin"></i> Saving...'
+            : '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...';
+        btn.disabled = true;
+
+        try {
+          const userId = user._id || user.id;
+          const newName = firstName + " " + lastName;
+          await API.employees.update(userId, { name: newName, email, phone });
+
+          // Update local storage user data
+          user.name = newName;
+          user.email = email;
+          user.phone = phone;
+          localStorage.setItem("currentUser", JSON.stringify(user));
+
+          loadCurrentUser(); // Refresh UI
+
+          toast(
+            "success",
+            lang === "en"
+              ? "✅ Profile updated successfully!"
+              : "✅ تم تحديث الملف الشخصي بنجاح!",
+          );
+        } catch (err) {
+          toast(
+            "error",
+            err.message ||
+              (lang === "en" ? "Failed to save profile" : "فشل حفظ التعديلات"),
+          );
+        } finally {
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        }
+      }
+
+      // Minimal toast helpers to replace blocking alerts/confirms
+      function toast(type, message) {
+        if (window.Toast && typeof Toast[type] === "function") {
+          Toast[type](message, 3200);
+        } else {
+          alert(message);
+        }
+      }
+
+      function confirmAction(message, onConfirm, onCancel) {
+        if (window.Toast && typeof Toast.confirm === "function") {
+          Toast.confirm(message, onConfirm, onCancel);
+        } else if (confirm(message)) {
+          onConfirm?.();
+        } else {
+          onCancel?.();
+        }
+      }
+
+      /* ---- Tab Switching ---- */
+      function switchTab(tabId) {
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((c) => c.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById("tab-" + tabId).classList.add("active");
+        document
+          .querySelector(`.tab-btn[onclick*="'${tabId}'"]`)
+          .classList.add("active");
+      }
+
+      /* ---- Profile ---- */
+      function changeAvatar() {
+        const emojis = [
+          '<i class="fa-regular fa-circle-user"></i>',
+          '<i class="fa-solid fa-user-astronaut"></i>',
+          '<i class="fa-solid fa-user-ninja"></i>',
+          '<i class="fa-solid fa-user-secret"></i>',
+          '<i class="fa-solid fa-user-tie"></i>',
+          '<i class="fa-solid fa-user-graduate"></i>',
+          '<i class="fa-solid fa-robot"></i>',
+          '<i class="fa-solid fa-ghost"></i>',
+        ];
+        const current = document.getElementById("user-avatar").innerHTML;
+        let next;
+        do {
+          next = emojis[Math.floor(Math.random() * emojis.length)];
+        } while (next === current);
+        document.getElementById("user-avatar").innerHTML = next;
+      }
+
+      function resetProfile() {
+        loadCurrentUser();
+      }
+
+      /* ---- Security ---- */
+      async function changePassword() {
+        const current = document.getElementById("current-password").value;
+        const newPass = document.getElementById("new-password").value;
+        const confirmPass = document.getElementById(
+          "confirm-new-password",
+        ).value;
+        const lang = getCurrentLanguage();
+
+        if (!current) {
+          toast(
+            "warning",
+            lang === "en"
+              ? "Enter current password"
+              : "أدخل كلمة المرور الحالية",
+          );
+          return;
+        }
+        if (!newPass || newPass.length < 6) {
+          toast(
+            "error",
+            lang === "en"
+              ? "New password must be at least 6 characters"
+              : "كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل",
+          );
+          return;
+        }
+        if (newPass !== confirmPass) {
+          toast(
+            "error",
+            lang === "en"
+              ? "Passwords do not match"
+              : "كلمة المرور وتأكيدها غير متطابقتين",
+          );
+          return;
+        }
+
+        const btn = document.activeElement;
+        const originalText = btn.innerHTML;
+        btn.innerHTML =
+          lang === "en"
+            ? '<i class="fa-solid fa-spinner fa-spin"></i> Updating...'
+            : '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحديث...';
+        btn.disabled = true;
+
+        try {
+          // Assuming API.auth.changePassword only requires newPassword as per api.js
+          // Backend should ideally verify current password but we send what api.js accepts
+          await API.auth.changePassword(newPass);
+          toast(
+            "success",
+            lang === "en"
+              ? "✅ Password updated successfully!"
+              : "✅ تم تحديث كلمة المرور بنجاح!",
+          );
+          document.getElementById("current-password").value = "";
+          document.getElementById("new-password").value = "";
+          document.getElementById("confirm-new-password").value = "";
+        } catch (err) {
+          toast(
+            "error",
+            err.message ||
+              (lang === "en"
+                ? "Failed to change password"
+                : "فشل تغيير كلمة المرور"),
+          );
+        } finally {
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        }
+      }
+
+      function toggle2FA(checkbox) {
+        const lang = getCurrentLanguage();
+        const state = checkbox.checked;
+        toast(
+          state ? "success" : "warning",
+          state
+            ? lang === "en"
+              ? "🛡️ Two-Factor Authentication enabled"
+              : "🛡️ تم تفعيل المصادقة الثنائية"
+            : lang === "en"
+              ? "⚠️ Two-Factor Authentication disabled"
+              : "⚠️ تم تعطيل المصادقة الثنائية",
+        );
+      }
+
+      /* ---- Devices ---- */
+      function removeDevice(deviceName) {
+        const lang = getCurrentLanguage();
+        const msg =
+          lang === "en"
+            ? `Remove ${deviceName} from trusted devices?`
+            : `هل تريد إزالة ${deviceName} من الأجهزة الموثوقة؟`;
+        confirmAction(msg, () => {
+          const card = document.activeElement.closest(".device-card");
+          if (!card) return;
+          card.style.opacity = "0";
+          card.style.transform = "scale(0.9)";
+          setTimeout(() => card.remove(), 300);
+        });
+      }
+
+      function logoutAllDevices() {
+        const lang = getCurrentLanguage();
+        const msg =
+          lang === "en"
+            ? "Logout from all devices except this one?"
+            : "تسجيل الخروج من جميع الأجهزة ما عدا هذا الجهاز؟";
+        confirmAction(msg, () => {
+          toast(
+            "success",
+            lang === "en"
+              ? "✅ Logged out from all other devices"
+              : "✅ تم تسجيل الخروج من جميع الأجهزة الأخرى",
+          );
+        });
+      }
+
+      /* ---- Danger Zone ---- */
+      function deactivateAccount() {
+        const lang = getCurrentLanguage();
+        const msg =
+          lang === "en"
+            ? "⚠️ Are you sure you want to deactivate your account?"
+            : "⚠️ هل أنت متأكد من تعطيل حسابك؟";
+        confirmAction(msg, () => {
+          toast(
+            "info",
+            lang === "en"
+              ? "Account deactivated. You can reactivate anytime."
+              : "تم تعطيل الحساب. يمكنك إعادة تفعيله في أي وقت.",
+          );
+        });
+      }
+
+      function deleteAccount() {
+        const lang = getCurrentLanguage();
+        const msg =
+          lang === "en"
+            ? "🚨 WARNING: This will permanently delete your account and all data. This cannot be undone. Are you sure?"
+            : "🚨 تحذير: سيؤدي هذا إلى حذف حسابك وجميع بياناتك نهائياً. لا يمكن التراجع عن هذا الإجراء. هل أنت متأكد؟";
+        confirmAction(msg, () => {
+          toast(
+            "error",
+            lang === "en"
+              ? "Account deleted. Redirecting..."
+              : "تم حذف الحساب. جاري إعادة التوجيه...",
+          );
+          setTimeout(() => {
+            window.location.href = "index.html";
+          }, 1500);
+        });
+      }
+
+      /* ---- 2FA Setup ---- */
+      function setup2FA() {
+        const lang = getCurrentLanguage();
+        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+        toast(
+          "info",
+          lang === "en"
+            ? `⚙️ 2FA Setup\nYour verification code: ${code}\nUse your authenticator app or enter it manually.`
+            : `⚙️ إعداد المصادقة الثنائية\nرمز التحقق: ${code}\nاستخدم تطبيق التحقق أو أدخل الرمز يدوياً.`,
+        );
+      }
+
+      /* ---- Notifications ---- */
+      function toggleNotif(type, checkbox) {
+        const lang = getCurrentLanguage();
+        const labels = {
+          email: lang === "en" ? "Email notifications" : "إشعارات البريد",
+          sms: lang === "en" ? "SMS notifications" : "إشعارات SMS",
+          push: lang === "en" ? "Push notifications" : "إشعارات التطبيق",
+          security: lang === "en" ? "Security alerts" : "التنبيهات الأمنية",
+        };
+        const state = checkbox.checked;
+        toast(
+          state ? "success" : "warning",
+          state
+            ? lang === "en"
+              ? `✅ ${labels[type]} enabled`
+              : `✅ تم تفعيل ${labels[type]}`
+            : lang === "en"
+              ? `⚠️ ${labels[type]} disabled`
+              : `⚠️ تم تعطيل ${labels[type]}`,
+        );
+      }
+
+      function saveNotifSettings() {
+        const lang = getCurrentLanguage();
+        toast(
+          "success",
+          lang === "en"
+            ? "✅ Notification settings saved successfully!"
+            : "✅ تم حفظ إعدادات الإشعارات بنجاح!",
+        );
+      }
+
+      /* ---- Account Requests ---- */
+      function submitRequest() {
+        const lang = getCurrentLanguage();
+        const type = document.getElementById("req-type").value;
+        const details = document.getElementById("req-details").value.trim();
+
+        if (!details) {
+          toast(
+            "warning",
+            lang === "en"
+              ? "Please enter request details"
+              : "يرجى إدخال تفاصيل الطلب",
+          );
+          return;
+        }
+
+        const typeLabels = {
+          name: lang === "en" ? "Change Name" : "تغيير الاسم",
+          email: lang === "en" ? "Change Email" : "تغيير البريد الإلكتروني",
+          role: lang === "en" ? "Change Permissions" : "تغيير الصلاحيات",
+          phone: lang === "en" ? "Change Phone" : "تغيير رقم الهاتف",
+          other: lang === "en" ? "Other" : "طلب آخر",
+        };
+
+        const list = document.getElementById("requests-list");
+        const item = document.createElement("div");
+        item.className = "activity-item";
+        item.style.animation = "fadeInUp 0.4s ease";
+        item.innerHTML = `
+                <div class="activity-icon-wrap profile"><i class="fa-solid fa-gear"></i></div>
+                <div class="activity-info">
+                    <div class="activity-title">${typeLabels[type]}</div>
+                    <div class="activity-desc">${details.substring(0, 80)}${details.length > 80 ? "..." : ""}</div>
+                </div>
+            <div class="activity-time request-status-pending">${lang === "en" ? "Under Review" : "قيد المراجعة"}</div>
+            `;
+        list.insertBefore(item, list.firstChild);
+
+        document.getElementById("req-details").value = "";
+        toast(
+          "success",
+          lang === "en"
+            ? "✅ Request submitted successfully! We will review it shortly."
+            : "✅ تم إرسال الطلب بنجاح! سنقوم بمراجعته قريباً.",
+        );
+      }
+
+      /* ---- Login Notifications ---- */
+      function toggleLoginNotify(checkbox) {
+        const lang = getCurrentLanguage();
+        const state = checkbox.checked;
+        toast(
+          state ? "success" : "warning",
+          state
+            ? lang === "en"
+              ? "✅ Login notifications enabled"
+              : "✅ تم تفعيل إشعارات تسجيل الدخول"
+            : lang === "en"
+              ? "⚠️ Login notifications disabled"
+              : "⚠️ تم تعطيل إشعارات تسجيل الدخول",
+        );
+      }
+
+      /* ---- Session Timeout ---- */
+      function changeSessionTimeout(select) {
+        const lang = getCurrentLanguage();
+        const val = select.value;
+        const labels = {
+          15: lang === "en" ? "15 minutes" : "15 دقيقة",
+          30: lang === "en" ? "30 minutes" : "30 دقيقة",
+          60: lang === "en" ? "1 hour" : "ساعة واحدة",
+          never: lang === "en" ? "No timeout" : "بدون مهلة",
+        };
+        toast(
+          "info",
+          lang === "en"
+            ? `✅ Session timeout set to: ${labels[val]}`
+            : `✅ تم تعيين مهلة الجلسة إلى: ${labels[val]}`,
+        );
+      }
+
+      /* ---- Auth Guard & Session ---- */
+      function checkAdminLogin() {
+        // Handled at top of script
+      }
+
+      function logoutAdmin() {
+        API.auth.logout(); // clears token + redirects to login.html
+      }
+
+      /* ---- Populate Profile from stored user data ---- */
+      function loadCurrentUser() {
+        const user = API.auth.getUser();
+        if (!user) return;
+
+        // Sidebar / header display
+        const displayName = document.getElementById("display-name");
+        const userRole = document.getElementById("user-role");
+        const metaEmail = document.getElementById("meta-email");
+        const metaPhone = document.getElementById("meta-phone");
+
+        if (displayName)
+          displayName.textContent = user.name || user.email || "المستخدم";
+        let roleStr = "موظف";
+        if (user.role === "admin") roleStr = "مشرف النظام";
+        if (userRole) userRole.textContent = roleStr;
+        if (metaEmail) metaEmail.textContent = user.email || "";
+        if (metaPhone) metaPhone.textContent = user.phone || "+20 10 000 0000";
+
+        // Profile form fields
+        const nameParts = (user.name || "").split(" ");
+        const fnEl = document.getElementById("first-name");
+        const lnEl = document.getElementById("last-name");
+        const emEl = document.getElementById("profile-email");
+        const phEl = document.getElementById("profile-phone");
+        if (fnEl) fnEl.value = nameParts[0] || "";
+        if (lnEl) lnEl.value = nameParts.slice(1).join(" ") || "";
+        if (emEl) emEl.value = user.email || "";
+        if (phEl) phEl.value = user.phone || "";
+      }
+
+      /* ---- Init ---- */
+      document.addEventListener("DOMContentLoaded", () => {
+        checkAdminLogin();
+        loadCurrentUser();
+        initHeaderControls();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="خطط التسعير - Be Ready" />
+    <meta name="author" content="Be Ready Egypt" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="apple-touch-icon" href="logo.svg" />
+    <title>خطط التسعير - Be Ready</title>
+    <script src="notifications.js" defer></script>
+    <script src="language.js" defer></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .pricing-header {
+        padding: 3rem 2rem;
+        text-align: center;
+        animation: depthSlide 0.8s ease;
+      }
+
+      .pricing-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(
+          135deg,
+          var(--neon-blue) 0%,
+          var(--neon-cyan) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 800;
+      }
+
+      .pricing-header p {
+        color: var(--text-muted);
+        font-size: 1rem;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .pricing-content {
+        padding: 2rem 0;
+      }
+
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+      }
+
+      .pricing-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+        transition:
+          transform 0.22s ease,
+          box-shadow 0.22s ease,
+          border-color 0.22s ease;
+        will-change: transform;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .pricing-card:hover {
+        transform: translateY(-2px) scale(1.01);
+        box-shadow: 0 18px 40px var(--shadow-color);
+        border-color: var(--neon-blue);
+      }
+
+      .pricing-badge {
+        display: inline-block;
+        background: var(--social-bg);
+        color: var(--neon-blue);
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        width: fit-content;
+      }
+
+      .pricing-card.featured .pricing-badge {
+        background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+        color: #ffffff;
+      }
+
+      .pricing-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-light);
+        margin-bottom: 0.5rem;
+      }
+
+      .pricing-desc {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .pricing-amount {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--neon-blue);
+        margin-bottom: 0.3rem;
+      }
+
+      .pricing-period {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .pricing-features {
+        list-style: none;
+        margin-bottom: 1.5rem;
+        flex: 1;
+      }
+
+      .pricing-features li {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6rem 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .pricing-features li:last-child {
+        border-bottom: none;
+      }
+
+      .pricing-features i {
+        color: var(--neon-green);
+        width: 18px;
+        text-align: center;
+      }
+
+      .pricing-action {
+        display: flex;
+        gap: 0.75rem;
+      }
+
+      .pricing-action .btn {
+        flex: 1;
+      }
+
+      .pricing-card.featured {
+        border-color: var(--neon-blue);
+        box-shadow: 0 12px 40px rgba(30, 64, 175, 0.15);
+        transform: scale(1.02);
+      }
+
+      .pricing-card.featured:hover {
+        transform: scale(1.03) translateY(-3px);
+      }
+
+      @media (max-width: 768px) {
+        .pricing-header {
+          padding: 2rem 1rem;
+        }
+
+        .pricing-header h1 {
+          font-size: 2rem;
+        }
+
+        .pricing-grid {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+        }
+
+        .pricing-card.featured {
+          transform: scale(1);
+        }
+
+        .pricing-card.featured:hover {
+          transform: translateY(-2px) scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>
+      <div
+        style="
+          background: #dc2626;
+          color: #fff;
+          text-align: center;
+          padding: 1rem;
+          font-size: 1.1rem;
+        "
+      >
+        يجب تفعيل JavaScript | JavaScript must be enabled
+      </div>
+    </noscript>
+
+    <header>
+      <div class="header-content">
+        <a href="index.html" class="logo">
+          <div class="logo-icon"><img src="logo.svg" alt="Be Ready" /></div>
+          <span>Be Ready</span>
+        </a>
+        <nav aria-label="Navigation">
+          <a href="index.html" data-i18n="navHome"
+            ><i class="fa-solid fa-house"></i> الرئيسية</a
+          >
+          <a href="features.html" data-i18n="navFeatures"
+            ><i class="fa-solid fa-star"></i> المميزات</a
+          >
+          <a href="pricing.html" class="active" data-i18n="navPricing"
+            ><i class="fa-solid fa-tag"></i> الأسعار</a
+          >
+        </nav>
+        <div class="controls">
+          <div class="language-selector">
+            <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">
+              العربية
+            </button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">
+              English
+            </button>
+          </div>
+          <button
+            class="theme-toggle"
+            onclick="toggleTheme()"
+            aria-label="تبديل المظهر"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="pricing-header">
+        <h1 data-i18n="pricingTitle">اختر خطتك المثالية</h1>
+        <p data-i18n="pricingSubtitle">
+          حلول أمنية متكاملة بأسعار تنافسية لجميع أحجام الشركات
+        </p>
+      </div>
+
+      <section class="pricing-content">
+        <div class="pricing-grid">
+          <!-- Starter Plan -->
+          <div class="pricing-card">
+            <div class="pricing-badge" data-i18n="starterBadge">للبدء</div>
+            <h3 class="pricing-title" data-i18n="starterPlan">
+              الخطة الأساسية
+            </h3>
+            <p class="pricing-desc" data-i18n="starterDesc">
+              مثالية للشركات الصغيرة
+            </p>
+            <div class="pricing-amount">29</div>
+            <div class="pricing-period" data-i18n="priceMonth">/شهر</div>
+            <ul class="pricing-features">
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature1">مراقبة 5 بوابات</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature2">إدارة 50 موظف</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature3">تقارير أساسية</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature4">دعم بريد إلكتروني</span>
+              </li>
+            </ul>
+            <div class="pricing-action">
+              <button
+                class="btn btn-secondary"
+                onclick="selectPlan('starter')"
+                data-i18n="choosePlan"
+              >
+                اختر الخطة
+              </button>
+            </div>
+          </div>
+
+          <!-- Professional Plan (Featured) -->
+          <div class="pricing-card featured">
+            <div class="pricing-badge" data-i18n="popularBadge">
+              الأكثر شهرة
+            </div>
+            <h3 class="pricing-title" data-i18n="proPlan">الخطة الاحترافية</h3>
+            <p class="pricing-desc" data-i18n="proDesc">للشركات المتنامية</p>
+            <div class="pricing-amount">79</div>
+            <div class="pricing-period" data-i18n="priceMonth">/شهر</div>
+            <ul class="pricing-features">
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature5">مراقبة 20 بوابة</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature6">إدارة 500 موظف</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature7">تقارير متقدمة</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature8">دعم أولويات</span>
+              </li>
+            </ul>
+            <div class="pricing-action">
+              <button
+                class="btn btn-primary"
+                onclick="selectPlan('professional')"
+                data-i18n="choosePlan"
+              >
+                اختر الخطة
+              </button>
+            </div>
+          </div>
+
+          <!-- Enterprise Plan -->
+          <div class="pricing-card">
+            <div class="pricing-badge" data-i18n="enterpriseBadge">
+              للمؤسسات
+            </div>
+            <h3 class="pricing-title" data-i18n="enterprisePlan">
+              الخطة المؤسسية
+            </h3>
+            <p class="pricing-desc" data-i18n="enterpriseDesc">
+              للشركات الكبرى
+            </p>
+            <div class="pricing-amount">199</div>
+            <div class="pricing-period" data-i18n="priceMonth">/شهر</div>
+            <ul class="pricing-features">
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature9">مراقبة غير محدودة</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature10">إدارة موظفين غير محدودة</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature11">تقارير مخصصة</span>
+              </li>
+              <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="feature12">دعم 24/7 مخصص</span>
+              </li>
+            </ul>
+            <div class="pricing-action">
+              <button
+                class="btn btn-secondary"
+                onclick="selectPlan('enterprise')"
+                data-i18n="choosePlan"
+              >
+                اختر الخطة
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a href="https://beready.com.eg/privacy" data-i18n="footerPrivacy"
+            >سياسة الخصوصية</a
+          >
+          <a href="https://beready.com.eg/terms" data-i18n="footerTerms"
+            >الشروط والأحكام</a
+          >
+          <a href="mailto:support@beready.com.eg" data-i18n="footerContact"
+            >اتصل بنا</a
+          >
+        </div>
+        <p>&copy; 2026 Be Ready.</p>
+      </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script>
+      function selectPlan(planName) {
+        localStorage.setItem("selectedPlan", planName);
+        window.location.href = "register-user.html";
+      }
+    </script>
+  </body>
+</html>
